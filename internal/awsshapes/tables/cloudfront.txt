@@ -231,6 +231,7 @@ ConnectionGroup structure
 .RoutingEndpoint string
 .Status string
 .Tags Tags
+.ViewerFallback ViewerFallback
 ConnectionGroupAssociationFilter structure
 .AnycastIpListId string
 ConnectionGroupSummary structure
@@ -245,6 +246,7 @@ ConnectionGroupSummary structure
 .Name string
 .RoutingEndpoint string
 .Status string
+.ViewerFallback ViewerFallback
 ConnectionGroupSummaryList list m=ConnectionGroupSummary mxml=ConnectionGroupSummary
 ConnectionMode enum
 ContentTypeProfile structure
@@ -344,6 +346,7 @@ CreateConnectionGroupRequest structure
 .Ipv6Enabled boolean
 .Name string
 .Tags Tags
+.ViewerFallback ViewerFallback
 CreateConnectionGroupResult structure
 .ConnectionGroup ConnectionGroup payload
 .ETag string header=ETag
@@ -370,6 +373,7 @@ CreateDistributionTenantRequest structure
 .Enabled boolean
 .ManagedCertificateRequest ManagedCertificateRequest
 .Name string
+.OnDomainTakeover OnDomainTakeover
 .Parameters Parameters
 .Tags Tags
 CreateDistributionTenantResult structure
@@ -526,6 +530,7 @@ CustomOriginConfig structure
 .HTTPPort integer
 .HTTPSPort integer
 .IpAddressType IpAddressType
+.OriginHttpVersion OriginHttpVersion
 .OriginKeepaliveTimeout integer
 .OriginMtlsConfig OriginMtlsConfig
 .OriginProtocolPolicy OriginProtocolPolicy
@@ -831,9 +836,11 @@ DomainConflict structure
 DomainConflictsList list m=DomainConflict mxml=DomainConflicts
 DomainItem structure
 .Domain string
+.ServeOn ServeOn
 DomainList list m=DomainItem
 DomainResult structure
 .Domain string
+.ServeOn ServeOn
 .Status DomainStatus
 DomainResultList list m=DomainResult
 DomainStatus enum
@@ -1701,6 +1708,7 @@ NoSuchResponseHeadersPolicy structure error=client code=404
 .Message string
 NoSuchStreamingDistribution structure error=client code=404
 .Message string
+OnDomainTakeover enum
 Origin structure
 .ConnectionAttempts integer
 .ConnectionTimeout integer
@@ -1767,6 +1775,7 @@ OriginGroupSelectionCriteria enum
 OriginGroups structure
 .Items OriginGroupList
 .Quantity integer
+OriginHttpVersion enum
 OriginList list m=Origin mxml=Origin
 OriginMtlsConfig structure
 .ClientCertificateArn string
@@ -2037,6 +2046,7 @@ S3OriginConfig structure
 .OriginReadTimeout integer
 SSLSupportMethod enum
 SamplingRate double
+ServeOn enum
 ServerCertificateId string
 SessionStickinessConfig structure
 .IdleTTL integer
@@ -2342,6 +2352,7 @@ UpdateConnectionGroupRequest structure
 .Id string label
 .IfMatch string header=If-Match
 .Ipv6Enabled boolean
+.ViewerFallback ViewerFallback
 UpdateConnectionGroupResult structure
 .ConnectionGroup ConnectionGroup payload
 .ETag string header=ETag
@@ -2353,7 +2364,7 @@ UpdateContinuousDeploymentPolicyRequest structure
 UpdateContinuousDeploymentPolicyResult structure
 .ContinuousDeploymentPolicy ContinuousDeploymentPolicy payload
 .ETag string header=ETag
-UpdateDistribution operation in=UpdateDistributionRequest out=UpdateDistributionResult err=AccessDenied,CNAMEAlreadyExists,ContinuousDeploymentPolicyInUse,EntityNotFound,IllegalFieldLevelEncryptionConfigAssociationWithCacheBehavior,IllegalOriginAccessConfiguration,IllegalUpdate,InconsistentQuantities,InvalidArgument,InvalidDefaultRootObject,InvalidDomainNameForOriginAccessControl,InvalidErrorCode,InvalidForwardCookies,InvalidFunctionAssociation,InvalidGeoRestrictionParameter,InvalidHeadersForS3Origin,InvalidIfMatchVersion,InvalidLambdaFunctionAssociation,InvalidLocationCode,InvalidMinimumProtocolVersion,InvalidOriginAccessControl,InvalidOriginAccessIdentity,InvalidOriginKeepaliveTimeout,InvalidOriginReadTimeout,InvalidQueryStringParameters,InvalidRelativePath,InvalidRequiredProtocol,InvalidResponseCode,InvalidTTLOrder,InvalidViewerCertificate,InvalidWebACLId,MissingBody,NoSuchCachePolicy,NoSuchContinuousDeploymentPolicy,NoSuchDistribution,NoSuchFieldLevelEncryptionConfig,NoSuchOrigin,NoSuchOriginRequestPolicy,NoSuchRealtimeLogConfig,NoSuchResponseHeadersPolicy,PreconditionFailed,RealtimeLogConfigOwnerMismatch,StagingDistributionInUse,TooManyCacheBehaviors,TooManyCertificates,TooManyCookieNamesInWhiteList,TooManyDistributionCNAMEs,TooManyDistributionsAssociatedToCachePolicy,TooManyDistributionsAssociatedToFieldLevelEncryptionConfig,TooManyDistributionsAssociatedToKeyGroup,TooManyDistributionsAssociatedToOriginAccessControl,TooManyDistributionsAssociatedToOriginRequestPolicy,TooManyDistributionsAssociatedToResponseHeadersPolicy,TooManyDistributionsWithFunctionAssociations,TooManyDistributionsWithLambdaAssociations,TooManyDistributionsWithSingleFunctionARN,TooManyFunctionAssociations,TooManyHeadersInForwardedValues,TooManyKeyGroupsAssociatedToDistribution,TooManyLambdaFunctionAssociations,TooManyOriginCustomHeaders,TooManyOriginGroupsPerDistribution,TooManyOrigins,TooManyQueryStringParameters,TooManyTrustedSigners,TrustedKeyGroupDoesNotExist,TrustedSignerDoesNotExist method=PUT uri=/2020-05-31/distribution/{Id}/config code=200
+UpdateDistribution operation in=UpdateDistributionRequest out=UpdateDistributionResult err=AccessDenied,CNAMEAlreadyExists,ContinuousDeploymentPolicyInUse,EntityLimitExceeded,EntityNotFound,IllegalFieldLevelEncryptionConfigAssociationWithCacheBehavior,IllegalOriginAccessConfiguration,IllegalUpdate,InconsistentQuantities,InvalidArgument,InvalidDefaultRootObject,InvalidDomainNameForOriginAccessControl,InvalidErrorCode,InvalidForwardCookies,InvalidFunctionAssociation,InvalidGeoRestrictionParameter,InvalidHeadersForS3Origin,InvalidIfMatchVersion,InvalidLambdaFunctionAssociation,InvalidLocationCode,InvalidMinimumProtocolVersion,InvalidOriginAccessControl,InvalidOriginAccessIdentity,InvalidOriginKeepaliveTimeout,InvalidOriginReadTimeout,InvalidQueryStringParameters,InvalidRelativePath,InvalidRequiredProtocol,InvalidResponseCode,InvalidTTLOrder,InvalidViewerCertificate,InvalidWebACLId,MissingBody,NoSuchCachePolicy,NoSuchContinuousDeploymentPolicy,NoSuchDistribution,NoSuchFieldLevelEncryptionConfig,NoSuchOrigin,NoSuchOriginRequestPolicy,NoSuchRealtimeLogConfig,NoSuchResponseHeadersPolicy,PreconditionFailed,RealtimeLogConfigOwnerMismatch,StagingDistributionInUse,TooManyCacheBehaviors,TooManyCertificates,TooManyCookieNamesInWhiteList,TooManyDistributionCNAMEs,TooManyDistributionsAssociatedToCachePolicy,TooManyDistributionsAssociatedToFieldLevelEncryptionConfig,TooManyDistributionsAssociatedToKeyGroup,TooManyDistributionsAssociatedToOriginAccessControl,TooManyDistributionsAssociatedToOriginRequestPolicy,TooManyDistributionsAssociatedToResponseHeadersPolicy,TooManyDistributionsWithFunctionAssociations,TooManyDistributionsWithLambdaAssociations,TooManyDistributionsWithSingleFunctionARN,TooManyFunctionAssociations,TooManyHeadersInForwardedValues,TooManyKeyGroupsAssociatedToDistribution,TooManyLambdaFunctionAssociations,TooManyOriginCustomHeaders,TooManyOriginGroupsPerDistribution,TooManyOrigins,TooManyQueryStringParameters,TooManyTrustedSigners,TrustedKeyGroupDoesNotExist,TrustedSignerDoesNotExist method=PUT uri=/2020-05-31/distribution/{Id}/config code=200
 UpdateDistributionRequest structure
 .DistributionConfig DistributionConfig payload xml=DistributionConfig
 .Id string label
@@ -2371,6 +2382,7 @@ UpdateDistributionTenantRequest structure
 .Id string label
 .IfMatch string header=If-Match
 .ManagedCertificateRequest ManagedCertificateRequest
+.OnDomainTakeover OnDomainTakeover
 .Parameters Parameters
 UpdateDistributionTenantResult structure
 .DistributionTenant DistributionTenant payload
@@ -2383,7 +2395,7 @@ UpdateDistributionWithStagingConfigRequest structure
 UpdateDistributionWithStagingConfigResult structure
 .Distribution Distribution payload
 .ETag string header=ETag
-UpdateDomainAssociation operation in=UpdateDomainAssociationRequest out=UpdateDomainAssociationResult err=AccessDenied,EntityNotFound,IllegalUpdate,InvalidArgument,InvalidIfMatchVersion,PreconditionFailed method=POST uri=/2020-05-31/domain-association code=200
+UpdateDomainAssociation operation in=UpdateDomainAssociationRequest out=UpdateDomainAssociationResult err=AccessDenied,EntityLimitExceeded,EntityNotFound,IllegalUpdate,InvalidArgument,InvalidAssociation,InvalidIfMatchVersion,PreconditionFailed method=POST uri=/2020-05-31/domain-association code=200
 UpdateDomainAssociationRequest structure
 .Domain string
 .IfMatch string header=If-Match
@@ -2519,6 +2531,8 @@ ViewerCertificate structure
 .IAMCertificateId ServerCertificateId
 .MinimumProtocolVersion MinimumProtocolVersion
 .SSLSupportMethod SSLSupportMethod
+ViewerFallback structure
+.DistributionId string
 ViewerMtlsConfig structure
 .Mode ViewerMtlsMode
 .TrustStoreConfig TrustStoreConfig
@@ -2534,6 +2548,7 @@ VpcOrigin structure
 .Status string
 .VpcOriginEndpointConfig VpcOriginEndpointConfig
 VpcOriginConfig structure
+.OriginHttpVersion OriginHttpVersion
 .OriginKeepaliveTimeout integer
 .OriginReadTimeout integer
 .OwnerAccountId string

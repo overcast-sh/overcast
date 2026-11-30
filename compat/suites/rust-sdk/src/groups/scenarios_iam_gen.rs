@@ -6572,7 +6572,7 @@ fn test_iam_gen_probe_get_open_id_connect_provider(client: &aws_sdk_iam::Client)
         },
         assert: vec![
             scenario::response_field(vec![
-                scenario::non_empty("$.Url"),
+                scenario::non_empty("$.IdentityCenterInstanceArn"),
             ]),
         ],
     }
@@ -6692,7 +6692,7 @@ fn test_iam_gen_probe_get_saml_provider(client: &aws_sdk_iam::Client) -> Test {
         },
         assert: vec![
             scenario::response_field(vec![
-                scenario::non_empty("$.AssertionEncryptionMode"),
+                scenario::non_empty("$.IdentityCenterInstanceArn"),
             ]),
         ],
     }

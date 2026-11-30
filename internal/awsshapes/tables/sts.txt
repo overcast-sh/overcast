@@ -1,5 +1,5 @@
 service AWSQuery version=2011-06-15 ns=https://sts.amazonaws.com/doc/2011-06-15/
-AssumeRole operation in=AssumeRoleRequest out=AssumeRoleResponse err=ExpiredTokenException,MalformedPolicyDocumentException,PackedPolicyTooLargeException,RegionDisabledException
+AssumeRole operation in=AssumeRoleRequest out=AssumeRoleResponse err=ExpiredTokenException,InvalidContextAssertionException,MalformedPolicyDocumentException,PackedPolicyTooLargeException,RegionDisabledException
 AssumeRoleRequest structure
 .DurationSeconds roleDurationSecondsType
 .ExternalId externalIdType
@@ -42,6 +42,7 @@ AssumeRoleWithSAMLResponse structure
 .SourceIdentity sourceIdentityType
 .Subject Subject
 .SubjectType SubjectType
+.TrustedIdentityPropagationContext TrustedIdentityPropagationContext
 AssumeRoleWithWebIdentity operation in=AssumeRoleWithWebIdentityRequest out=AssumeRoleWithWebIdentityResponse err=ExpiredTokenException,IDPCommunicationErrorException,IDPRejectedClaimException,InvalidIdentityTokenException,MalformedPolicyDocumentException,PackedPolicyTooLargeException,RegionDisabledException
 AssumeRoleWithWebIdentityRequest structure
 .DurationSeconds roleDurationSecondsType
@@ -62,6 +63,7 @@ AssumeRoleWithWebIdentityResponse structure
 .SessionTokenUtilization sessionTokenUtilizationType
 .SourceIdentity sourceIdentityType
 .SubjectFromWebIdentityToken webIdentitySubjectType
+.TrustedIdentityPropagationContext TrustedIdentityPropagationContext
 AssumeRoot operation in=AssumeRootRequest out=AssumeRootResponse err=ExpiredTokenException,RegionDisabledException
 AssumeRootRequest structure
 .DurationSeconds RootDurationSecondsType
@@ -126,6 +128,19 @@ GetFederationTokenResponse structure
 .PackedPolicySize nonNegativeIntegerType
 .SessionTokenSize sessionTokenSizeType
 .SessionTokenUtilization sessionTokenUtilizationType
+GetScopedCredentials operation in=GetScopedCredentialsRequest out=GetScopedCredentialsResponse err=InsufficientSessionLifetimeException,InvalidSubjectCredentialsException,MalformedPolicyDocumentException,PackedPolicyTooLargeException
+GetScopedCredentialsRequest structure
+.DurationSeconds scopedCredentialDurationSecondsType
+.MinimumSessionTokenSize minimumSessionTokenSizeType
+.Policy sessionPolicyDocumentType
+.ScopedSessionDescription scopedSessionDescriptionType
+GetScopedCredentialsResponse structure
+.Credentials Credentials
+.ScopedPoliciesCount scopedPoliciesCountType
+.SessionInfo ScopedSession
+.SessionTokenSize sessionTokenSizeType
+.SessionTokenUtilization sessionTokenUtilizationType
+.SourceIdentity sourceIdentityType
 GetSessionToken operation in=GetSessionTokenRequest out=GetSessionTokenResponse err=RegionDisabledException
 GetSessionTokenRequest structure
 .DurationSeconds durationSecondsType
@@ -140,7 +155,9 @@ GetWebIdentityToken operation in=GetWebIdentityTokenRequest out=GetWebIdentityTo
 GetWebIdentityTokenRequest structure
 .Audience webIdentityTokenAudienceListType
 .DurationSeconds webIdentityTokenDurationSecondsType
+.Scope webIdentityTokenScopeType
 .SigningAlgorithm jwtAlgorithmType
+.SubjectMode webIdentityTokenSubjectModeType
 .Tags tagListType
 GetWebIdentityTokenResponse structure
 .Expiration dateType
@@ -149,10 +166,18 @@ IDPCommunicationErrorException structure qerr=IDPCommunicationError error=client
 .message idpCommunicationErrorMessage
 IDPRejectedClaimException structure qerr=IDPRejectedClaim error=client code=403
 .message idpRejectedClaimMessage
+InsufficientSessionLifetimeException structure qerr=InsufficientSessionLifetime error=client code=400
+.message insufficientSessionLifetimeMessage
 InvalidAuthorizationMessageException structure qerr=InvalidAuthorizationMessageException error=client code=400
 .message invalidAuthorizationMessage
+InvalidContextAssertionException structure qerr=InvalidContextAssertion error=client code=400
+.message InvalidContextAssertionMessage
+InvalidContextAssertionMessage string
 InvalidIdentityTokenException structure qerr=InvalidIdentityToken error=client code=400
 .message invalidIdentityTokenMessage
+InvalidSubjectCredentialsException structure qerr=InvalidSubjectCredentials error=client code=400
+.message InvalidSubjectCredentialsMessage
+InvalidSubjectCredentialsMessage string
 Issuer string
 JWTPayloadSizeExceededException structure qerr=JWTPayloadSizeExceededException error=client code=400
 .message JWTPayloadSizeExceededException2
@@ -160,6 +185,11 @@ JWTPayloadSizeExceededException2 string
 MalformedPolicyDocumentException structure qerr=MalformedPolicyDocument error=client code=400
 .message malformedPolicyDocumentMessage
 NameQualifier string
+OriginIdentity structure
+.FederatedProviderArn arnType
+.Issuer originIdentityIssuerType
+.Subject originIdentitySubjectType
+.SubjectType originIdentitySubjectTypeType
 OutboundWebIdentityFederationDisabledException structure qerr=OutboundWebIdentityFederationDisabledException error=client code=403
 .message OutboundWebIdentityFederationDisabledException2
 OutboundWebIdentityFederationDisabledException2 string
@@ -175,6 +205,9 @@ RegionDisabledException structure qerr=RegionDisabledException error=client code
 .message regionDisabledMessage
 RootDurationSecondsType integer
 SAMLAssertionType string
+ScopedSession structure
+.Arn arnType
+.ScopedSessionId scopedSessionIdType
 SessionDurationEscalationException structure qerr=SessionDurationEscalationException error=client code=403
 .message SessionDurationEscalationException2
 SessionDurationEscalationException2 string
@@ -184,6 +217,11 @@ Tag structure
 .Key tagKeyType
 .Value tagValueType
 TargetPrincipalType string
+TransactionContext structure
+.IdentityProvider transactionContextIdentityProviderMapType
+TrustedIdentityPropagationContext structure
+.OriginIdentity OriginIdentity
+.TransactionContext TransactionContext
 accessKeyIdType string
 accessKeySecretType string
 accountType string
@@ -201,17 +239,25 @@ externalIdType string
 federatedIdType string
 idpCommunicationErrorMessage string
 idpRejectedClaimMessage string
+insufficientSessionLifetimeMessage string
 invalidAuthorizationMessage string
 invalidIdentityTokenMessage string
 jwtAlgorithmType string
 malformedPolicyDocumentMessage string
 minimumSessionTokenSizeType integer
 nonNegativeIntegerType integer
+originIdentityIssuerType string
+originIdentitySubjectType string
+originIdentitySubjectTypeType string
 packedPolicyTooLargeMessage string
 policyDescriptorListType list m=PolicyDescriptorType
 regionDisabledMessage string
 roleDurationSecondsType integer
 roleSessionNameType string
+scopedCredentialDurationSecondsType integer
+scopedPoliciesCountType integer
+scopedSessionDescriptionType string
+scopedSessionIdType string
 serialNumberType string
 sessionPolicyDocumentType string
 sessionTokenSizeType integer
@@ -224,6 +270,9 @@ tagValueType string
 tokenCodeType string
 tokenType string
 tradeInTokenType string
+transactionContextIdentityProviderMapType map k=transactionContextKeyType v=transactionContextValueType
+transactionContextKeyType string
+transactionContextValueType string
 unrestrictedSessionPolicyDocumentType string
 urlType string
 userIdType string
@@ -232,4 +281,6 @@ webIdentitySubjectType string
 webIdentityTokenAudienceListType list m=webIdentityTokenAudienceStringType
 webIdentityTokenAudienceStringType string
 webIdentityTokenDurationSecondsType integer
+webIdentityTokenScopeType string
+webIdentityTokenSubjectModeType enum
 webIdentityTokenType string

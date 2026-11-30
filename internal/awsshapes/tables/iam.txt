@@ -97,6 +97,14 @@ ContextKeyNamesResultListType list m=ContextKeyNameType
 ContextKeyTypeEnum enum
 ContextKeyValueListType list m=ContextKeyValueType
 ContextKeyValueType string
+ContextProvider structure
+.KeyDefinitionList keyDefinitionListType
+.SubjectSourceKey contextProviderSourceKeyType
+.SubjectTypeSourceKey contextProviderSourceKeyType
+.SubjectTypeValue subjectTypeValueType
+ContextProviderKeyDefinition structure
+.SourceKey contextProviderSourceKeyType
+.TargetKey contextProviderTargetKeyType
 CreateAccessKey operation in=CreateAccessKeyRequest out=CreateAccessKeyResponse err=LimitExceededException,NoSuchEntityException,ServiceFailureException
 CreateAccessKeyRequest structure
 .UserName existingUserNameType
@@ -134,6 +142,7 @@ CreateInstanceProfileResponse structure
 .InstanceProfile InstanceProfile
 CreateLoginProfile operation in=CreateLoginProfileRequest out=CreateLoginProfileResponse err=EntityAlreadyExistsException,LimitExceededException,NoSuchEntityException,PasswordPolicyViolationException,ServiceFailureException
 CreateLoginProfileRequest structure
+.MaxSigninSessionDuration maxSigninSessionDurationType
 .Password passwordType
 .PasswordResetRequired booleanType
 .UserName userNameType
@@ -142,6 +151,8 @@ CreateLoginProfileResponse structure
 CreateOpenIDConnectProvider operation in=CreateOpenIDConnectProviderRequest out=CreateOpenIDConnectProviderResponse err=ConcurrentModificationException,EntityAlreadyExistsException,InvalidInputException,LimitExceededException,OpenIdIdpCommunicationErrorException,ServiceFailureException
 CreateOpenIDConnectProviderRequest structure
 .ClientIDList clientIDListType
+.ContextProvider ContextProvider
+.IdentityCenterInstanceArn identityCenterInstanceArnType
 .Tags tagListType
 .ThumbprintList thumbprintListType
 .Url OpenIDConnectProviderUrlType
@@ -169,6 +180,7 @@ CreateRoleRequest structure
 .AssumeRolePolicyDocument policyDocumentType
 .Description roleDescriptionType
 .MaxSessionDuration roleMaxSessionDurationType
+.MaxSigninSessionDuration maxSigninSessionDurationType
 .Path pathType
 .PermissionsBoundary arnType
 .RoleName roleNameType
@@ -179,6 +191,8 @@ CreateSAMLProvider operation in=CreateSAMLProviderRequest out=CreateSAMLProvider
 CreateSAMLProviderRequest structure
 .AddPrivateKey privateKeyType
 .AssertionEncryptionMode assertionEncryptionModeType
+.ContextProvider ContextProvider
+.IdentityCenterInstanceArn identityCenterInstanceArnType
 .Name SAMLProviderNameType
 .SAMLMetadataDocument SAMLMetadataDocumentType
 .Tags tagListType
@@ -271,7 +285,7 @@ DeleteInstanceProfileRequest structure
 DeleteLoginProfile operation in=DeleteLoginProfileRequest out=~Unit err=EntityTemporarilyUnmodifiableException,LimitExceededException,NoSuchEntityException,ServiceFailureException
 DeleteLoginProfileRequest structure
 .UserName userNameType
-DeleteOpenIDConnectProvider operation in=DeleteOpenIDConnectProviderRequest out=~Unit err=InvalidInputException,NoSuchEntityException,ServiceFailureException
+DeleteOpenIDConnectProvider operation in=DeleteOpenIDConnectProviderRequest out=~Unit err=ConcurrentModificationException,InvalidInputException,NoSuchEntityException,ServiceFailureException
 DeleteOpenIDConnectProviderRequest structure
 .OpenIDConnectProviderArn arnType
 DeletePolicy operation in=DeletePolicyRequest out=~Unit err=DeleteConflictException,InvalidInputException,LimitExceededException,NoSuchEntityException,ServiceFailureException
@@ -291,7 +305,7 @@ DeleteRolePolicyRequest structure
 .RoleName roleNameType
 DeleteRoleRequest structure
 .RoleName roleNameType
-DeleteSAMLProvider operation in=DeleteSAMLProviderRequest out=~Unit err=InvalidInputException,LimitExceededException,NoSuchEntityException,ServiceFailureException
+DeleteSAMLProvider operation in=DeleteSAMLProviderRequest out=~Unit err=ConcurrentModificationException,InvalidInputException,LimitExceededException,NoSuchEntityException,ServiceFailureException
 DeleteSAMLProviderRequest structure
 .SAMLProviderArn arnType
 DeleteSSHPublicKey operation in=DeleteSSHPublicKeyRequest out=~Unit err=NoSuchEntityException
@@ -533,7 +547,10 @@ GetOpenIDConnectProviderRequest structure
 .OpenIDConnectProviderArn arnType
 GetOpenIDConnectProviderResponse structure
 .ClientIDList clientIDListType
+.ContextProvider ContextProvider
 .CreateDate dateType
+.IdentityCenterInstanceArn identityCenterInstanceArnType
+.IdentityStoreArn arnType
 .Tags tagListType
 .ThumbprintList thumbprintListType
 .Url OpenIDConnectProviderUrlType
@@ -592,8 +609,12 @@ GetSAMLProviderRequest structure
 .SAMLProviderArn arnType
 GetSAMLProviderResponse structure
 .AssertionEncryptionMode assertionEncryptionModeType
+.ContextProvider ContextProvider
 .CreateDate dateType
+.IdentityCenterInstanceArn identityCenterInstanceArnType
+.IdentityStoreArn arnType
 .PrivateKeyList privateKeyList
+.SAMLKeyHashes SAMLKeyHashListType
 .SAMLMetadataDocument SAMLMetadataDocumentType
 .SAMLProviderUUID privateKeyIdType
 .Tags tagListType
@@ -696,6 +717,7 @@ InvalidPublicKeyException structure qerr=InvalidPublicKey error=client code=400
 .message invalidPublicKeyMessage
 InvalidUserTypeException structure qerr=InvalidUserType error=client code=400
 .message invalidUserTypeMessage
+KeyHashListType list m=stringType
 KeyPairMismatchException structure qerr=KeyPairMismatch error=client code=400
 .message keyPairMismatchMessage
 LimitExceededException structure qerr=LimitExceeded error=client code=409
@@ -1028,6 +1050,7 @@ ListVirtualMFADevicesResponse structure
 .VirtualMFADevices virtualMFADeviceListType
 LoginProfile structure
 .CreateDate dateType
+.MaxSigninSessionDuration maxSigninSessionDurationType
 .PasswordResetRequired booleanType
 .UserName userNameType
 MFADevice structure
@@ -1058,6 +1081,7 @@ NoSuchEntityException structure qerr=NoSuchEntity error=client code=404
 .message noSuchEntityMessage
 OpenIDConnectProviderListEntry structure
 .Arn arnType
+.IsTrustedIdentityPropagationEnabled booleanType
 OpenIDConnectProviderListType list m=OpenIDConnectProviderListEntry
 OpenIDConnectProviderUrlType string
 OpenIdIdpCommunicationErrorException structure qerr=OpenIdIdpCommunicationError error=client code=400
@@ -1239,6 +1263,7 @@ Role structure
 .CreateDate dateType
 .Description roleDescriptionType
 .MaxSessionDuration roleMaxSessionDurationType
+.MaxSigninSessionDuration maxSigninSessionDurationType
 .Path pathType
 .PermissionsBoundary AttachedPermissionsBoundary
 .RoleId idType
@@ -1294,6 +1319,11 @@ RoleUsageListType list m=RoleUsageType
 RoleUsageType structure
 .Region RegionNameType
 .Resources ArnListType
+SAMLIssuerURLType string
+SAMLKeyHashEntry structure
+.IssuerURL SAMLIssuerURLType
+.KeyHashes KeyHashListType
+SAMLKeyHashListType list m=SAMLKeyHashEntry
 SAMLMetadataDocumentType string
 SAMLPrivateKey structure
 .KeyId privateKeyIdType
@@ -1301,6 +1331,7 @@ SAMLPrivateKey structure
 SAMLProviderListEntry structure
 .Arn arnType
 .CreateDate dateType
+.IsTrustedIdentityPropagationEnabled booleanType
 .ValidUntil dateType
 SAMLProviderListType list m=SAMLProviderListEntry
 SAMLProviderNameType string
@@ -1533,16 +1564,25 @@ UpdateGroupRequest structure
 .GroupName groupNameType
 .NewGroupName groupNameType
 .NewPath pathType
-UpdateLoginProfile operation in=UpdateLoginProfileRequest out=~Unit err=EntityTemporarilyUnmodifiableException,LimitExceededException,NoSuchEntityException,PasswordPolicyViolationException,ServiceFailureException
+UpdateLoginProfile operation in=UpdateLoginProfileRequest out=~Unit err=EntityTemporarilyUnmodifiableException,InvalidInputException,LimitExceededException,NoSuchEntityException,PasswordPolicyViolationException,ServiceFailureException
 UpdateLoginProfileRequest structure
+.MaxSigninSessionDuration maxSigninSessionDurationType
 .Password passwordType
 .PasswordResetRequired booleanObjectType
+.ResetMaxSigninSessionDuration booleanObjectType
 .UserName userNameType
+UpdateOpenIDConnectProvider operation in=UpdateOpenIDConnectProviderRequest out=~Unit err=ConcurrentModificationException,InvalidInputException,NoSuchEntityException,ServiceFailureException
+UpdateOpenIDConnectProviderRequest structure
+.ContextProvider ContextProvider
+.IdentityCenterInstanceArn identityCenterInstanceArnType
+.OpenIDConnectProviderArn arnType
+.RemoveContextProvider booleanType
+.RemoveIdentityCenterInstance booleanType
 UpdateOpenIDConnectProviderThumbprint operation in=UpdateOpenIDConnectProviderThumbprintRequest out=~Unit err=ConcurrentModificationException,InvalidInputException,NoSuchEntityException,ServiceFailureException
 UpdateOpenIDConnectProviderThumbprintRequest structure
 .OpenIDConnectProviderArn arnType
 .ThumbprintList thumbprintListType
-UpdateRole operation in=UpdateRoleRequest out=UpdateRoleResponse err=NoSuchEntityException,ServiceFailureException,UnmodifiableEntityException
+UpdateRole operation in=UpdateRoleRequest out=UpdateRoleResponse err=InvalidInputException,NoSuchEntityException,ServiceFailureException,UnmodifiableEntityException
 UpdateRoleDescription operation in=UpdateRoleDescriptionRequest out=UpdateRoleDescriptionResponse err=NoSuchEntityException,ServiceFailureException,UnmodifiableEntityException
 UpdateRoleDescriptionRequest structure
 .Description roleDescriptionType
@@ -1552,12 +1592,18 @@ UpdateRoleDescriptionResponse structure
 UpdateRoleRequest structure
 .Description roleDescriptionType
 .MaxSessionDuration roleMaxSessionDurationType
+.MaxSigninSessionDuration maxSigninSessionDurationType
+.ResetMaxSigninSessionDuration booleanObjectType
 .RoleName roleNameType
 UpdateRoleResponse structure
 UpdateSAMLProvider operation in=UpdateSAMLProviderRequest out=UpdateSAMLProviderResponse err=ConcurrentModificationException,InvalidInputException,LimitExceededException,NoSuchEntityException,ServiceFailureException
 UpdateSAMLProviderRequest structure
 .AddPrivateKey privateKeyType
 .AssertionEncryptionMode assertionEncryptionModeType
+.ContextProvider ContextProvider
+.IdentityCenterInstanceArn identityCenterInstanceArnType
+.RemoveContextProvider booleanType
+.RemoveIdentityCenterInstance booleanType
 .RemovePrivateKey privateKeyIdType
 .SAMLMetadataDocument SAMLMetadataDocumentType
 .SAMLProviderArn arnType
@@ -1663,6 +1709,8 @@ certificateListType list m=SigningCertificate
 clientIDListType list m=clientIDType
 clientIDType string
 consoleDeepLinkType string
+contextProviderSourceKeyType string
+contextProviderTargetKeyType string
 credentialAgeDays integer
 credentialReportExpiredExceptionMessage string
 credentialReportNotPresentExceptionMessage string
@@ -1688,6 +1736,7 @@ groupListType list m=Group
 groupNameListType list m=groupNameType
 groupNameType string
 idType string
+identityCenterInstanceArnType string
 inlinePolicyTemplateListType list m=InlinePolicy
 instanceProfileListType list m=InstanceProfile
 instanceProfileNameType string
@@ -1699,6 +1748,7 @@ invalidPublicKeyMessage string
 invalidUserTypeMessage string
 jobIDType string
 jobStatusType enum
+keyDefinitionListType list m=ContextProviderKeyDefinition
 keyPairMismatchMessage string
 limitExceededMessage string
 listPolicyGrantingServiceAccessResponseListType list m=ListPoliciesGrantingServiceAccessEntry
@@ -1712,6 +1762,7 @@ mapStringReplacementValueEntry map k=stringType v=ReplacementValueEntry
 markerType string
 maxItemsType integer
 maxPasswordAgeType integer
+maxSigninSessionDurationType integer
 mfaDeviceListType list m=MFADevice
 minimumPasswordLengthType integer
 minorVersionType integer
@@ -1801,6 +1852,7 @@ sortKeyType enum
 stateType enum
 statusType enum
 stringType string
+subjectTypeValueType string
 summaryContentType string
 summaryKeyType enum
 summaryMapType map k=summaryKeyType v=summaryValueType
