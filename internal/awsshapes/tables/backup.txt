@@ -111,6 +111,7 @@ BackupRule structure
 .EnableContinuousBackup Boolean
 .IndexActions IndexActions
 .Lifecycle Lifecycle
+.LocalBackupConfiguration LocalBackupConfiguration
 .RecoveryPointTags Tags
 .RuleId string
 .RuleName BackupRuleName
@@ -126,6 +127,7 @@ BackupRuleInput structure
 .EnableContinuousBackup Boolean
 .IndexActions IndexActions
 .Lifecycle Lifecycle
+.LocalBackupConfiguration LocalBackupConfiguration
 .RecoveryPointTags Tags
 .RuleName BackupRuleName
 .ScanActions ScanActions
@@ -158,6 +160,7 @@ BackupVaultEvent enum
 BackupVaultEvents list m=BackupVaultEvent
 BackupVaultList list m=BackupVaultListMember
 BackupVaultListMember structure
+.ApplianceArn ARN
 .BackupVaultArn ARN
 .BackupVaultName BackupVaultName
 .CreationDate timestamp
@@ -326,6 +329,17 @@ CreateLegalHoldOutput structure
 .RecoveryPointSelection RecoveryPointSelection
 .Status LegalHoldStatus
 .Title string
+CreateLocalBackupVault operation in=CreateLocalBackupVaultInput out=CreateLocalBackupVaultOutput err=AlreadyExistsException,InvalidParameterValueException,LimitExceededException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=PUT uri=/local-backup-vaults/{BackupVaultName} code=200
+CreateLocalBackupVaultInput structure
+.ApplianceArn string
+.BackupVaultName BackupVaultName label
+.BackupVaultTags Tags
+.CreatorRequestId string
+.EncryptionKeyArn ARN
+CreateLocalBackupVaultOutput structure
+.BackupVaultArn ARN
+.BackupVaultName BackupVaultName
+.CreationDate timestamp
 CreateLogicallyAirGappedBackupVault operation in=CreateLogicallyAirGappedBackupVaultInput out=CreateLogicallyAirGappedBackupVaultOutput err=AlreadyExistsException,InvalidParameterValueException,InvalidRequestException,LimitExceededException,MissingParameterValueException,ServiceUnavailableException method=PUT uri=/logically-air-gapped-backup-vaults/{BackupVaultName} code=200
 CreateLogicallyAirGappedBackupVaultInput structure
 .BackupVaultName BackupVaultName label
@@ -411,7 +425,7 @@ DeleteBackupSelection operation in=DeleteBackupSelectionInput out=~Unit err=Inva
 DeleteBackupSelectionInput structure
 .BackupPlanId string label
 .SelectionId string label
-DeleteBackupVault operation in=DeleteBackupVaultInput out=~Unit err=InvalidParameterValueException,InvalidRequestException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=DELETE uri=/backup-vaults/{BackupVaultName} code=200
+DeleteBackupVault operation in=DeleteBackupVaultInput out=~Unit err=ConflictException,InvalidParameterValueException,InvalidRequestException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=DELETE uri=/backup-vaults/{BackupVaultName} code=200
 DeleteBackupVaultAccessPolicy operation in=DeleteBackupVaultAccessPolicyInput out=~Unit err=InvalidParameterValueException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=DELETE uri=/backup-vaults/{BackupVaultName}/access-policy code=200
 DeleteBackupVaultAccessPolicyInput structure
 .BackupVaultName BackupVaultName label
@@ -486,6 +500,7 @@ DescribeBackupJobOutput structure
 .InitiationDate timestamp
 .IsEncrypted Boolean2
 .IsParent Boolean2
+.JobStatusCode string
 .MessageCategory string
 .NumberOfChildJobs Long
 .ParentJobId string
@@ -505,6 +520,7 @@ DescribeBackupVaultInput structure
 .BackupVaultAccountId string query=backupVaultAccountId
 .BackupVaultName string label
 DescribeBackupVaultOutput structure
+.ApplianceArn ARN
 .BackupVaultArn ARN
 .BackupVaultName string
 .CreationDate timestamp
@@ -596,6 +612,7 @@ DescribeRegionSettings operation in=DescribeRegionSettingsInput out=DescribeRegi
 DescribeRegionSettingsInput structure
 DescribeRegionSettingsOutput structure
 .ResourceTypeManagementPreference ResourceTypeManagementPreference
+.ResourceTypeOptInIncremental ResourceTypeOptInIncremental
 .ResourceTypeOptInPreference ResourceTypeOptInPreference
 DescribeReportJob operation in=DescribeReportJobInput out=DescribeReportJobOutput err=MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=GET uri=/audit/report-jobs/{ReportJobId} code=200
 DescribeReportJobInput structure
@@ -744,6 +761,7 @@ GetBackupVaultNotificationsOutput structure
 .BackupVaultArn ARN
 .BackupVaultEvents BackupVaultEvents
 .BackupVaultName BackupVaultName
+.ReportsInS3 ReportsInS3Configuration
 .SNSTopicArn ARN
 GetLegalHold operation in=GetLegalHoldInput out=GetLegalHoldOutput err=InvalidParameterValueException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=GET uri=/legal-holds/{LegalHoldId} code=200
 GetLegalHoldInput structure
@@ -1246,6 +1264,10 @@ ListTieringConfigurationsInput structure
 ListTieringConfigurationsOutput structure
 .NextToken string
 .TieringConfigurations TieringConfigurationsList
+LocalBackupConfiguration structure
+.BackupToLocalVaultOnly Boolean
+.DeleteAfterDays Long
+.DeleteAfterNextBackup Boolean
 Long long
 Long2 long
 MalwareScanner enum
@@ -1290,6 +1312,7 @@ PutBackupVaultNotifications operation in=PutBackupVaultNotificationsInput out=~U
 PutBackupVaultNotificationsInput structure
 .BackupVaultEvents BackupVaultEvents
 .BackupVaultName BackupVaultName label
+.ReportsInS3 ReportsInS3Configuration
 .SNSTopicArn ARN
 PutRestoreValidationResult operation in=PutRestoreValidationResultInput out=~Unit err=InvalidParameterValueException,InvalidRequestException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=PUT uri=/restore-jobs/{RestoreJobId}/validations code=204
 PutRestoreValidationResultInput structure
@@ -1403,6 +1426,11 @@ ReportSetting structure
 .OrganizationUnits stringList
 .Regions stringList
 .ReportTemplate string
+ReportsInS3Configuration structure
+.BucketName S3BucketName
+.ExpectedBucketOwner AccountId
+.KeyPrefix S3KeyPrefix
+.ResourceTypes ResourceTypes
 RequesterComment string
 ResourceArn string
 ResourceArns list m=ARN
@@ -1420,6 +1448,7 @@ ResourceSelections list m=ResourceSelection
 ResourceType string
 ResourceTypeList list m=ARN
 ResourceTypeManagementPreference map k=ResourceType v=IsEnabled
+ResourceTypeOptInIncremental map k=ResourceType v=IsEnabled
 ResourceTypeOptInPreference map k=ResourceType v=IsEnabled
 ResourceTypes list m=ResourceType
 RestoreAccessBackupVaultList list m=RestoreAccessBackupVaultListMember
@@ -1550,6 +1579,8 @@ RevokeRestoreAccessBackupVaultInput structure
 .RequesterComment RequesterComment query=requesterComment
 .RestoreAccessBackupVaultArn ARN label
 RuleExecutionType enum
+S3BucketName string
+S3KeyPrefix string
 ScanAction structure
 .MalwareScanner MalwareScanner
 .ScanMode ScanMode
@@ -1778,6 +1809,7 @@ UpdateRecoveryPointLifecycleOutput structure
 UpdateRegionSettings operation in=UpdateRegionSettingsInput out=~Unit err=InvalidParameterValueException,MissingParameterValueException,ServiceUnavailableException method=PUT uri=/account-settings code=200
 UpdateRegionSettingsInput structure
 .ResourceTypeManagementPreference ResourceTypeManagementPreference
+.ResourceTypeOptInIncremental ResourceTypeOptInIncremental
 .ResourceTypeOptInPreference ResourceTypeOptInPreference
 UpdateReportPlan operation in=UpdateReportPlanInput out=UpdateReportPlanOutput err=ConflictException,InvalidParameterValueException,MissingParameterValueException,ResourceNotFoundException,ServiceUnavailableException method=PUT uri=/audit/report-plans/{ReportPlanName} code=200
 UpdateReportPlanInput structure

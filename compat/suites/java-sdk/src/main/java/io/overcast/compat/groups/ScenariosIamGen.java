@@ -2160,7 +2160,7 @@ public final class ScenariosIamGen implements ServiceGroup {
                         r -> cl().getOpenIDConnectProvider((GetOpenIdConnectProviderRequest) r)),
                 List.of(
                         Clause.responseField(
-                                Check.nonEmpty("$.Url")
+                                Check.nonEmpty("$.IdentityCenterInstanceArn")
                         )
                 ));
     }
@@ -2216,7 +2216,7 @@ public final class ScenariosIamGen implements ServiceGroup {
                         r -> cl().getSAMLProvider((GetSamlProviderRequest) r)),
                 List.of(
                         Clause.responseField(
-                                Check.nonEmpty("$.AssertionEncryptionMode")
+                                Check.nonEmpty("$.IdentityCenterInstanceArn")
                         )
                 ));
     }

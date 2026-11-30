@@ -3414,7 +3414,7 @@ internal sealed class ScenariosIam : IServiceGroup
         Assert =
         [
             Clause.ResponseField(
-                Check.NonEmpty("$.Url")
+                Check.NonEmpty("$.IdentityCenterInstanceArn")
             )
         ],
     });
@@ -3506,7 +3506,7 @@ internal sealed class ScenariosIam : IServiceGroup
         Assert =
         [
             Clause.ResponseField(
-                Check.NonEmpty("$.AssertionEncryptionMode")
+                Check.NonEmpty("$.IdentityCenterInstanceArn")
             )
         ],
     });

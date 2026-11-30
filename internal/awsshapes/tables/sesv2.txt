@@ -6,6 +6,7 @@ AccountDetails structure
 .ReviewDetails ReviewDetails
 .UseCaseDescription UseCaseDescription
 .WebsiteURL WebsiteURL
+AccountSharedPoolDeliveryMode enum
 AccountSuspendedException structure error=client code=400
 .message ErrorMessage
 AdditionalContactEmailAddress string
@@ -355,10 +356,13 @@ DeliverabilityTestReport structure
 DeliverabilityTestReports list m=DeliverabilityTestReport
 DeliverabilityTestStatus enum
 DeliverabilityTestSubject string
+DeliveryAttributes structure
+.SharedPoolDeliveryMode AccountSharedPoolDeliveryMode
 DeliveryEventType enum
 DeliveryOptions structure
 .MaxDeliverySeconds MaxDeliverySeconds
 .SendingPoolName PoolName
+.SharedPoolDeliveryMode SharedPoolDeliveryMode
 .TlsPolicy TlsPolicy
 Description string
 Destination structure
@@ -533,6 +537,7 @@ GetAccount operation in=GetAccountRequest out=GetAccountResponse err=BadRequestE
 GetAccountRequest structure
 GetAccountResponse structure
 .DedicatedIpAutoWarmupEnabled Enabled
+.DeliveryAttributes DeliveryAttributes
 .Details AccountDetails
 .EnforcementStatus GeneralEnforcementStatus
 .PricingAttributes PricingAttributes
@@ -1109,6 +1114,10 @@ PutAccountDedicatedIpWarmupAttributes operation in=PutAccountDedicatedIpWarmupAt
 PutAccountDedicatedIpWarmupAttributesRequest structure
 .AutoWarmupEnabled Enabled
 PutAccountDedicatedIpWarmupAttributesResponse structure
+PutAccountDeliveryAttributes operation in=PutAccountDeliveryAttributesRequest out=PutAccountDeliveryAttributesResponse err=BadRequestException,TooManyRequestsException method=POST uri=/v2/email/account/delivery code=200
+PutAccountDeliveryAttributesRequest structure
+.SharedPoolDeliveryMode AccountSharedPoolDeliveryMode
+PutAccountDeliveryAttributesResponse structure
 PutAccountDetails operation in=PutAccountDetailsRequest out=PutAccountDetailsResponse err=BadRequestException,ConflictException,TooManyRequestsException method=POST uri=/v2/email/account/details code=200
 PutAccountDetailsRequest structure
 .AdditionalContactEmailAddresses AdditionalContactEmailAddresses
@@ -1145,6 +1154,7 @@ PutConfigurationSetDeliveryOptionsRequest structure
 .ConfigurationSetName ConfigurationSetName label
 .MaxDeliverySeconds MaxDeliverySeconds
 .SendingPoolName SendingPoolName
+.SharedPoolDeliveryMode SharedPoolDeliveryMode
 .TlsPolicy TlsPolicy
 PutConfigurationSetDeliveryOptionsResponse structure
 PutConfigurationSetReputationOptions operation in=PutConfigurationSetReputationOptionsRequest out=PutConfigurationSetReputationOptionsResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=PUT uri=/v2/email/configuration-sets/{ConfigurationSetName}/reputation-options code=200
@@ -1360,6 +1370,7 @@ SendingPoolName string
 SendingStatus enum
 SentLast24Hours double
 SerialNumber long
+SharedPoolDeliveryMode enum
 SignatureFormat enum
 SigningScheme union
 .DefaultScheme DefaultSigningScheme

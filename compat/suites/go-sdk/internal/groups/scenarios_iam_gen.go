@@ -3272,7 +3272,7 @@ func (g *iamScenarios) testIamGenProbeGetOpenIDConnectProvider(ctx context.Conte
 		},
 		Assert: []scenario.Clause{
 			scenario.ResponseField(
-				scenario.NonEmpty("$.Url"),
+				scenario.NonEmpty("$.IdentityCenterInstanceArn"),
 			),
 		},
 	})
@@ -3360,7 +3360,7 @@ func (g *iamScenarios) testIamGenProbeGetSAMLProvider(ctx context.Context, t *ha
 		},
 		Assert: []scenario.Clause{
 			scenario.ResponseField(
-				scenario.NonEmpty("$.AssertionEncryptionMode"),
+				scenario.NonEmpty("$.IdentityCenterInstanceArn"),
 			),
 		},
 	})

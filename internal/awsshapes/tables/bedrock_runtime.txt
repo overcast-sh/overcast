@@ -154,6 +154,7 @@ ConverseRequest structure
 .modelId ConversationalModelId label
 .outputConfig OutputConfig
 .performanceConfig PerformanceConfiguration
+.projectIdentifier ProjectIdentifier
 .promptVariables PromptVariableMap
 .requestMetadata RequestMetadata
 .serviceTier ServiceTier
@@ -198,6 +199,7 @@ ConverseStreamRequest structure
 .modelId ConversationalModelId label
 .outputConfig OutputConfig
 .performanceConfig PerformanceConfiguration
+.projectIdentifier ProjectIdentifier
 .promptVariables PromptVariableMap
 .requestMetadata RequestMetadata
 .serviceTier ServiceTier
@@ -615,6 +617,7 @@ InvokeModelRequest structure
 .guardrailVersion GuardrailVersion header=X-Amzn-Bedrock-GuardrailVersion
 .modelId InvokeModelIdentifier label
 .performanceConfigLatency PerformanceConfigLatency header=X-Amzn-Bedrock-PerformanceConfig-Latency
+.projectIdentifier ProjectIdentifier header=X-Amzn-Bedrock-ProjectIdentifier
 .requestMetadata RequestMetadataJson header=X-Amzn-Bedrock-Request-Metadata
 .serviceTier ServiceTierType header=X-Amzn-Bedrock-Service-Tier
 .trace Trace header=X-Amzn-Bedrock-Trace
@@ -650,6 +653,7 @@ InvokeModelWithResponseStreamRequest structure
 .guardrailVersion GuardrailVersion header=X-Amzn-Bedrock-GuardrailVersion
 .modelId InvokeModelIdentifier label
 .performanceConfigLatency PerformanceConfigLatency header=X-Amzn-Bedrock-PerformanceConfig-Latency
+.projectIdentifier ProjectIdentifier header=X-Amzn-Bedrock-ProjectIdentifier
 .requestMetadata RequestMetadataJson header=X-Amzn-Bedrock-Request-Metadata
 .serviceTier ServiceTierType header=X-Amzn-Bedrock-Service-Tier
 .trace Trace header=X-Amzn-Bedrock-Trace
@@ -721,6 +725,7 @@ PayloadPart structure
 PerformanceConfigLatency enum
 PerformanceConfiguration structure
 .latency PerformanceConfigLatency
+ProjectIdentifier string
 PromptRouterTrace structure
 .invokedModelId InvokedModelId
 PromptVariableMap map k=~String v=PromptVariableValues
