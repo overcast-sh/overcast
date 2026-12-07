@@ -290,6 +290,27 @@
     },
     {
       "service": "iam",
+      "operation": "CreateWorkloadIdentityProvider",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "CreateWorkloadIdentityProvider is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "CreateWorkloadIdentityProviderOutboundSigner",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "CreateWorkloadIdentityProviderOutboundSigner is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "CreateWorkloadIdentityTemplate",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "CreateWorkloadIdentityTemplate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
       "operation": "DeactivateMFADevice",
       "group": "iam-gen-probe",
       "reason": "never-probe",
@@ -374,6 +395,48 @@
     },
     {
       "service": "iam",
+      "operation": "DeleteWorkloadIdentityProvider",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DeleteWorkloadIdentityProvider is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "DeleteWorkloadIdentityProviderOutboundSigner",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DeleteWorkloadIdentityProviderOutboundSigner is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "DeleteWorkloadIdentityProviderResourcePolicy",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DeleteWorkloadIdentityProviderResourcePolicy is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "DeleteWorkloadIdentityTemplate",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DeleteWorkloadIdentityTemplate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "DeleteWorkloadIdentityTemplateAttestationPolicy",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DeleteWorkloadIdentityTemplateAttestationPolicy is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "DisableOrganizationLevelResources",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DisableOrganizationLevelResources is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
       "operation": "DisableOrganizationsRootCredentialsManagement",
       "group": "iam-gen-probe",
       "reason": "never-probe",
@@ -395,10 +458,24 @@
     },
     {
       "service": "iam",
+      "operation": "DisableWorkloadIdentityProviderOutboundSigner",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "DisableWorkloadIdentityProviderOutboundSigner is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
       "operation": "EnableMFADevice",
       "group": "iam-gen-probe",
       "reason": "never-probe",
       "detail": "Associates an MFA device with a user and requires two consecutive authentication codes to do it. A probe would either enrol a device nobody asked to enrol or spend the user's authentication attempts guessing codes."
+    },
+    {
+      "service": "iam",
+      "operation": "EnableOrganizationLevelResources",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "EnableOrganizationLevelResources is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "iam",
@@ -420,6 +497,13 @@
       "group": "iam-gen-probe",
       "reason": "never-probe",
       "detail": "Turns on outbound web identity federation for the account, which starts vending tokens that name this account to external workloads."
+    },
+    {
+      "service": "iam",
+      "operation": "EnableWorkloadIdentityProviderOutboundSigner",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "EnableWorkloadIdentityProviderOutboundSigner is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "iam",
@@ -458,10 +542,101 @@
     },
     {
       "service": "iam",
+      "operation": "GetWorkloadIdentityProvider",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityProviderArn",
+      "detail": "GetWorkloadIdentityProvider.WorkloadIdentityProviderArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "GetWorkloadIdentityProviderDeletionStatus",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:DeletionTaskId",
+      "detail": "GetWorkloadIdentityProviderDeletionStatus.DeletionTaskId (DeletionTaskIdType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "GetWorkloadIdentityProviderResourcePolicy",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityProviderArn",
+      "detail": "GetWorkloadIdentityProviderResourcePolicy.WorkloadIdentityProviderArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "GetWorkloadIdentityTemplate",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityTemplateArn",
+      "detail": "GetWorkloadIdentityTemplate.WorkloadIdentityTemplateArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "GetWorkloadIdentityTemplateAttestationPolicy",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityTemplateArn",
+      "detail": "GetWorkloadIdentityTemplateAttestationPolicy.WorkloadIdentityTemplateArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityProviderOutboundSigners",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityProviderArn",
+      "detail": "ListWorkloadIdentityProviderOutboundSigners.WorkloadIdentityProviderArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityProviderTags",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityProviderArn",
+      "detail": "ListWorkloadIdentityProviderTags.WorkloadIdentityProviderArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityProviders",
+      "group": "iam-gen-probe",
+      "reason": "dotnet-emit-unsupported:ListWorkloadIdentityProvidersRequest",
+      "detail": "AWSSDK.IdentityManagement 4.0.103.4 declares no Amazon.IdentityManagement.Model.ListWorkloadIdentityProvidersRequest; the operation is newer than the pin in compat/suites/dotnet-sdk/OvercastCompat.csproj"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityProviders",
+      "group": "iam-gen-probe",
+      "reason": "go-emit-unsupported:ListWorkloadIdentityProvidersInput",
+      "detail": "github.com/aws/aws-sdk-go-v2/service/iam declares no ListWorkloadIdentityProvidersInput; the vendored SDK is older than the pinned model"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityTemplateTags",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityTemplateArn",
+      "detail": "ListWorkloadIdentityTemplateTags.WorkloadIdentityTemplateArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
+      "operation": "ListWorkloadIdentityTemplates",
+      "group": "iam-gen-probe",
+      "reason": "unbound-required-member:WorkloadIdentityProviderArn",
+      "detail": "ListWorkloadIdentityTemplates.WorkloadIdentityProviderArn (arnType, a string) has no bind, no matching export, no curated value and no derivable literal"
+    },
+    {
+      "service": "iam",
       "operation": "PutAccountProperties",
       "group": "iam-gen-probe",
       "reason": "never-probe",
       "detail": "Writes account-level IAM properties. There is one set per account, so a probe would overwrite the caller's own settings with no way to know what they were."
+    },
+    {
+      "service": "iam",
+      "operation": "PutWorkloadIdentityProviderResourcePolicy",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "PutWorkloadIdentityProviderResourcePolicy is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "PutWorkloadIdentityTemplateAttestationPolicy",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "PutWorkloadIdentityTemplateAttestationPolicy is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "iam",
@@ -542,6 +717,20 @@
     },
     {
       "service": "iam",
+      "operation": "TagWorkloadIdentityProvider",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "TagWorkloadIdentityProvider is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "TagWorkloadIdentityTemplate",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "TagWorkloadIdentityTemplate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
       "operation": "UntagMFADevice",
       "group": "iam-gen-probe",
       "reason": "never-probe",
@@ -567,6 +756,20 @@
       "group": "iam-gen-probe",
       "reason": "never-probe",
       "detail": "UntagServerCertificate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "UntagWorkloadIdentityProvider",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "UntagWorkloadIdentityProvider is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
+      "operation": "UntagWorkloadIdentityTemplate",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "UntagWorkloadIdentityTemplate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "iam",
@@ -602,6 +805,13 @@
       "group": "iam-gen-probe",
       "reason": "never-probe",
       "detail": "Sets a new console password for an IAM user, locking out whoever held the old one."
+    },
+    {
+      "service": "iam",
+      "operation": "UpdateOpenIDConnectProvider",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "UpdateOpenIDConnectProvider is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "iam",
@@ -654,6 +864,13 @@
     },
     {
       "service": "iam",
+      "operation": "UpdateWorkloadIdentityProviderOutboundSigner",
+      "group": "iam-gen-probe",
+      "reason": "never-probe",
+      "detail": "UpdateWorkloadIdentityProviderOutboundSigner is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "iam",
       "operation": "UploadSSHPublicKey",
       "group": "iam-gen-probe",
       "reason": "never-probe",
@@ -686,6 +903,13 @@
       "group": "kms-gen-probe",
       "reason": "never-probe",
       "detail": "Creates a custom key store bound to a CloudHSM cluster or an external key manager. Nothing in a probe group removes it, and an orphaned key store keeps its backing cluster associated."
+    },
+    {
+      "service": "kms",
+      "operation": "Decapsulate",
+      "group": "kms-gen-probe",
+      "reason": "never-probe",
+      "detail": "Decapsulate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "kms",
@@ -728,6 +952,13 @@
       "group": "kms-gen-probe",
       "reason": "never-probe",
       "detail": "Turns on automatic annual rotation for a live KMS key. AWS bills for each key version the rotation creates, and rotation cannot be undone for versions already generated."
+    },
+    {
+      "service": "kms",
+      "operation": "Encapsulate",
+      "group": "kms-gen-probe",
+      "reason": "never-probe",
+      "detail": "Encapsulate is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
     },
     {
       "service": "kms",
@@ -973,6 +1204,27 @@
       "group": "organizations-gen-probe",
       "reason": "never-probe",
       "detail": "Mutates an in-flight responsibility transfer — a billing-ownership change already under way."
+    },
+    {
+      "service": "secretsmanager",
+      "operation": "AssociateCrossAccountReplica",
+      "group": "secretsmanager-gen-probe",
+      "reason": "never-probe",
+      "detail": "AssociateCrossAccountReplica is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "secretsmanager",
+      "operation": "DisassociateCrossAccountReplica",
+      "group": "secretsmanager-gen-probe",
+      "reason": "never-probe",
+      "detail": "DisassociateCrossAccountReplica is not a read operation; probes call unimplemented operations against a live account and must be side-effect free"
+    },
+    {
+      "service": "secretsmanager",
+      "operation": "ListResourcePolicies",
+      "group": "secretsmanager-gen-probe",
+      "reason": "probe-binds-live-resource:SecretId",
+      "detail": "ListResourcePolicies.SecretId would bind to secret.arn, a value exported from a resource the run owns; a probe calls an operation the emulator does not implement, so against real AWS it would act on that resource for real. Add a curated literal for SecretId to values.json, or leave the operation refused"
     },
     {
       "service": "secretsmanager",

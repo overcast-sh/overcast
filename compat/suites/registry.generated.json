@@ -1199,8 +1199,6 @@
       "parallel": true,
       "suites": [
         "cli",
-        "dotnet-sdk",
-        "go-sdk",
         "java-sdk",
         "node-js-sdk",
         "python-sdk",
@@ -1320,6 +1318,9 @@
         },
         {
           "name": "ListVirtualMFADevices"
+        },
+        {
+          "name": "ListWorkloadIdentityProviders"
         }
       ]
     },

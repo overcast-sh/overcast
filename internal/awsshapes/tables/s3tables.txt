@@ -2,8 +2,18 @@ service RESTJSON version=2018-05-10
 AccessDeniedException structure error=client code=403
 .message ErrorMessage
 AccountId string
+AwsOrgARN string
 BadRequestException structure error=client code=400
 .message ErrorMessage
+ChannelErrorCode enum
+ChannelId string
+ChannelState enum
+ChecksumAlgorithm enum
+ChecksumCRC64NVME string
+CompleteTableMigration operation in=CompleteTableMigrationRequest out=~Unit err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=POST uri=/complete-table-migration code=204
+CompleteTableMigrationRequest structure
+.tableARN TableARN query=tableARN
+CompressionCodec enum
 ConflictException structure error=client code=409
 .message ErrorMessage
 CreateNamespace operation in=CreateNamespaceRequest out=CreateNamespaceResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/namespaces/{tableBucketARN} code=200
@@ -34,10 +44,20 @@ CreateTableRequest structure
 CreateTableResponse structure
 .tableARN TableARN
 .versionToken VersionToken
+DataFileFormat enum
+DataMigrationOverview structure
+.maintenanceSettings MaintenanceSettings
+.migrationPolicies MigrationPolicies
+DataMigrationSettings structure
+.maintenanceSettings MaintenanceSettings
+.migrationPolicies MigrationPolicies
 DeleteNamespace operation in=DeleteNamespaceRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/namespaces/{tableBucketARN}/{namespace} code=204
 DeleteNamespaceRequest structure
 .namespace NamespaceName label
 .tableBucketARN TableBucketARN label
+DeleteStorageLensConfiguration operation in=DeleteStorageLensConfigurationRequest out=~Unit err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/storagelens/{storageLensId}
+DeleteStorageLensConfigurationRequest structure
+.storageLensId StorageLensConfigurationId label
 DeleteTable operation in=DeleteTableRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/tables/{tableBucketARN}/{namespace}/{name} code=204
 DeleteTableBucket operation in=DeleteTableBucketRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/buckets/{tableBucketARN} code=204
 DeleteTableBucketEncryption operation in=DeleteTableBucketEncryptionRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/buckets/{tableBucketARN}/encryption code=204
@@ -69,12 +89,37 @@ DeleteTableRequest structure
 .namespace NamespaceName label
 .tableBucketARN TableBucketARN label
 .versionToken VersionToken query=versionToken
+DestinationTable structure
+.encryptionConfiguration EncryptionConfiguration
+.icebergSortOrder IcebergSortOrder
+.name TableName
+.namespace NamespaceName
+.properties MigrationTableProperties
+.schema IcebergSchemaV2
+.storageClassConfiguration StorageClassConfiguration
+.tableBucketARN TableBucketARN
+.tags Tags
+DisassociateTableReplication operation in=DisassociateTableReplicationRequest out=DisassociateTableReplicationResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/table-replication/disassociate code=200
+DisassociateTableReplicationRequest structure
+.tableArn TableARN query=tableArn
+DisassociateTableReplicationResponse structure
 EncryptionConfiguration structure
 .kmsKeyArn ~String
 .sseAlgorithm SSEAlgorithm
 ErrorMessage string
+FindingCategory enum
+FindingCategoryCounts map k=FindingCategory v=~Long
 ForbiddenException structure error=client code=403
 .message ErrorMessage
+GetChannel operation in=GetChannelRequest out=GetChannelResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/tables/channel code=200
+GetChannelRequest structure
+.channelId ChannelId query=channelId
+.tableARN TableARN query=tableArn
+GetChannelResponse structure
+.approximateNumberOfBufferedRows ~Long
+.errorCode ChannelErrorCode
+.errorMessage ~String
+.state ChannelState
 GetNamespace operation in=GetNamespaceRequest out=GetNamespaceResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/namespaces/{tableBucketARN}/{namespace}
 GetNamespaceRequest structure
 .namespace NamespaceName label
@@ -86,6 +131,11 @@ GetNamespaceResponse structure
 .namespaceId NamespaceId
 .ownerAccountId AccountId
 .tableBucketId TableBucketId
+GetStorageLensConfiguration operation in=GetStorageLensConfigurationRequest out=GetStorageLensConfigurationResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/storagelens/{storageLensId}
+GetStorageLensConfigurationRequest structure
+.storageLensId StorageLensConfigurationId label
+GetStorageLensConfigurationResponse structure
+.storageLensConfiguration StorageLensConfiguration
 GetTable operation in=GetTableRequest out=GetTableResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/get-table
 GetTableBucket operation in=GetTableBucketRequest out=GetTableBucketResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/buckets/{tableBucketARN}
 GetTableBucketEncryption operation in=GetTableBucketEncryptionRequest out=GetTableBucketEncryptionResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/buckets/{tableBucketARN}/encryption
@@ -93,6 +143,11 @@ GetTableBucketEncryptionRequest structure
 .tableBucketARN TableBucketARN label
 GetTableBucketEncryptionResponse structure
 .encryptionConfiguration EncryptionConfiguration
+GetTableBucketLogging operation in=GetTableBucketLoggingRequest out=GetTableBucketLoggingResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/buckets/{tableBucketARN}/logging
+GetTableBucketLoggingRequest structure
+.tableBucketARN TableBucketARN label
+GetTableBucketLoggingResponse structure
+.tableBucketLoggingStatus TableBucketLoggingStatus
 GetTableBucketMaintenanceConfiguration operation in=GetTableBucketMaintenanceConfigurationRequest out=GetTableBucketMaintenanceConfigurationResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/buckets/{tableBucketARN}/maintenance
 GetTableBucketMaintenanceConfigurationRequest structure
 .tableBucketARN TableBucketARN label
@@ -162,6 +217,30 @@ GetTableMetadataLocationResponse structure
 .metadataLocation MetadataLocation
 .versionToken VersionToken
 .warehouseLocation WarehouseLocation
+GetTableMigration operation in=GetTableMigrationRequest out=GetTableMigrationResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/get-table-migration code=200
+GetTableMigrationRequest structure
+.migrationId MigrationId query=migrationId
+.tableARN TableARN query=tableARN
+GetTableMigrationResponse structure
+.createdAt ~Timestamp ts=date-time
+.dataMigration DataMigrationOverview
+.failureReason MigrationFailureReason
+.hasValidPlan ~Boolean
+.migrationId MigrationId
+.migrationOutput MigrationOutputOverview
+.migrationStats MigrationStats
+.name TableName
+.namespace NamespaceName
+.planningStats PlanningStats
+.reviewMigrationPlan ~Boolean
+.roleARN RoleArn
+.source SourceConfiguration
+.sourceType MigrationSourceType
+.state MigrationState
+.stateUpdatedAt ~Timestamp ts=date-time
+.tableARN TableARN
+.tableBucketARN TableBucketARN
+.type MigrationType
 GetTablePolicy operation in=GetTablePolicyRequest out=GetTablePolicyResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/tables/{tableBucketARN}/{namespace}/{name}/policy
 GetTablePolicyRequest structure
 .name TableName label
@@ -224,6 +303,10 @@ GetTableStorageClassRequest structure
 .tableBucketARN TableBucketARN label
 GetTableStorageClassResponse structure
 .storageClassConfiguration StorageClassConfiguration
+GlueTableSource structure
+.catalogId ~String
+.databaseName ~String
+.tableName ~String
 IAMRole string
 IcebergCompactionSettings structure
 .strategy IcebergCompactionStrategy
@@ -268,6 +351,7 @@ IcebergSortOrder structure
 IcebergUnreferencedFileRemovalSettings structure
 .nonCurrentDays PositiveInteger
 .unreferencedDays PositiveInteger
+IncompatibleValuesPolicy enum
 IntegerList list m=~Integer
 InternalServerErrorException structure error=server code=500
 .message ErrorMessage
@@ -285,6 +369,12 @@ ListNamespacesRequest structure
 ListNamespacesResponse structure
 .continuationToken NextToken
 .namespaces NamespaceSummaryList
+ListStorageLensConfigurations operation in=ListStorageLensConfigurationsRequest out=ListStorageLensConfigurationsResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/storagelens
+ListStorageLensConfigurationsRequest structure
+.nextToken NextToken query=nextToken
+ListStorageLensConfigurationsResponse structure
+.nextToken NextToken
+.storageLensConfigurations StorageLensConfigurationSummaryList
 ListTableBuckets operation in=ListTableBucketsRequest out=ListTableBucketsResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/buckets
 ListTableBucketsLimit integer
 ListTableBucketsRequest structure
@@ -295,6 +385,20 @@ ListTableBucketsRequest structure
 ListTableBucketsResponse structure
 .continuationToken NextToken
 .tableBuckets TableBucketSummaryList
+ListTableMigrations operation in=ListTableMigrationsRequest out=ListTableMigrationsResponse err=AccessDeniedException,BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/list-table-migrations code=200
+ListTableMigrationsLimit integer
+ListTableMigrationsRequest structure
+.hasValidPlan ~Boolean query=hasValidPlan
+.maxResults ListTableMigrationsLimit query=maxResults
+.name TableName query=name
+.namespace NamespaceName query=namespace
+.nextToken NextToken query=nextToken
+.state MigrationState query=state
+.tableARN TableARN query=tableARN
+.tableBucketARN TableBucketARN query=tableBucketARN
+ListTableMigrationsResponse structure
+.migrations MigrationSummaryList
+.nextToken NextToken
 ListTables operation in=ListTablesRequest out=ListTablesResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=GET uri=/tables/{tableBucketARN}
 ListTablesLimit integer
 ListTablesRequest structure
@@ -311,12 +415,76 @@ ListTagsForResourceRequest structure
 .resourceArn ResourceArn label
 ListTagsForResourceResponse structure
 .tags Tags
+LoggingEnabled structure
+.targetBucket LoggingTargetBucket
+.targetObjectKeyFormat TargetObjectKeyFormat
+.targetPrefix LoggingTargetPrefix
+LoggingTargetBucket string
+LoggingTargetPrefix string
+MaintenanceSettings structure
+.icebergCompaction MigrationCompactionSettings
+.icebergSnapshotManagement MigrationSnapshotManagementSettings
 MaintenanceStatus enum
 ManagedTableInformation structure
 .replicationInformation ReplicationInformation
 MetadataLocation string
 MethodNotAllowedException structure error=client code=405
 .message ErrorMessage
+MigrationCompactionSettings structure
+.strategy IcebergCompactionStrategy
+.targetFileSizeMB MigrationTargetFileSizeMB
+MigrationFailureCode enum
+MigrationFailureDetail string
+MigrationFailureReason structure
+.code MigrationFailureCode
+.detail MigrationFailureDetail
+MigrationId string
+MigrationMinSnapshotsToKeep integer
+MigrationOutputConfiguration structure
+.bucket S3BucketARN
+.prefixes MigrationReportPrefixes
+MigrationOutputOverview structure
+.bucket S3BucketARN
+.objectCompatibilityReport ReportOverview
+.objectMigrationReport ReportOverview
+.tableCompatibilityReport ReportOverview
+MigrationPolicies structure
+.incompatibleValuesPolicy IncompatibleValuesPolicy
+.unmatchedSourceFieldsPolicy UnmatchedSourceFieldsPolicy
+MigrationReportPrefix string
+MigrationReportPrefixes structure
+.objectCompatibilityReport MigrationReportPrefix
+.objectMigrationReport MigrationReportPrefix
+.tableCompatibilityReport MigrationReportPrefix
+MigrationRequestedState enum
+MigrationSnapshotManagementSettings structure
+.maxSnapshotAgeHours PositiveInteger
+.minSnapshotsToKeep MigrationMinSnapshotsToKeep
+MigrationSourceType enum
+MigrationState enum
+MigrationStats structure
+.objectsFailedMigration ~Long
+.objectsMigrated ~Long
+.objectsPendingMigration ~Long
+MigrationSummary structure
+.createdAt ~Timestamp ts=date-time
+.hasValidPlan ~Boolean
+.migrationId MigrationId
+.name TableName
+.namespace NamespaceName
+.state MigrationState
+.stateUpdatedAt ~Timestamp ts=date-time
+.tableARN TableARN
+.tableBucketARN TableBucketARN
+.type MigrationType
+MigrationSummaryList list m=MigrationSummary
+MigrationTableProperties structure
+.compressionCodec CompressionCodec
+.dictionaryEncoding ~Boolean
+.icebergFormatVersion ~Integer
+.writeFormat DataFileFormat
+MigrationTargetFileSizeMB integer
+MigrationType enum
 NamespaceId string
 NamespaceList list m=NamespaceName
 NamespaceName string
@@ -332,11 +500,39 @@ NextToken string
 NotFoundException structure error=client code=404
 .message ErrorMessage
 OpenTableFormat enum
+PartitionDateSource enum
+PartitionedPrefix structure
+.partitionDateSource PartitionDateSource
+PayloadFormat enum
+PlanningStats structure
+.objectsPlanned ~Long
+.objectsScanned ~Long
+.partitionCount ~Long
 PositiveInteger integer
+PutRows operation in=PutRowsRequest out=PutRowsResponse err=AccessDeniedException,BadRequestException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException method=POST uri=/tables/rows code=200
+PutRowsRequest structure
+.channelId ChannelId query=channelId
+.checksumAlgorithm ChecksumAlgorithm header=x-amz-sdk-checksum-algorithm
+.payload ~Blob payload
+.payloadFormat PayloadFormat header=x-amz-payload-format
+.tableARN TableARN query=tableArn
+PutRowsResponse structure
+.acceptedRows ~Long
+PutStorageLensConfiguration operation in=PutStorageLensConfigurationRequest out=PutStorageLensConfigurationResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,TooManyRequestsException method=PUT uri=/storagelens/{storageLensId}
+PutStorageLensConfigurationRequest structure
+.storageLensConfiguration StorageLensConfiguration
+.storageLensId StorageLensConfigurationId label
+.tags Tags
+PutStorageLensConfigurationResponse structure
+.arn StorageLensARN
 PutTableBucketEncryption operation in=PutTableBucketEncryptionRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/buckets/{tableBucketARN}/encryption code=200
 PutTableBucketEncryptionRequest structure
 .encryptionConfiguration EncryptionConfiguration
 .tableBucketARN TableBucketARN label
+PutTableBucketLogging operation in=PutTableBucketLoggingRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/buckets/{tableBucketARN}/logging code=204
+PutTableBucketLoggingRequest structure
+.tableBucketARN TableBucketARN label
+.tableBucketLoggingStatus TableBucketLoggingStatus
 PutTableBucketMaintenanceConfiguration operation in=PutTableBucketMaintenanceConfigurationRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/buckets/{tableBucketARN}/maintenance/{type} code=204
 PutTableBucketMaintenanceConfigurationRequest structure
 .tableBucketARN TableBucketARN label
@@ -386,6 +582,8 @@ PutTableReplicationRequest structure
 PutTableReplicationResponse structure
 .status ~String
 .versionToken ~String
+Region string
+RegionList list m=Region
 RenameTable operation in=RenameTableRequest out=~Unit err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/tables/{tableBucketARN}/{namespace}/{name}/rename code=204
 RenameTableRequest structure
 .name TableName label
@@ -407,8 +605,23 @@ ReplicationDestinations list m=ReplicationDestination
 ReplicationInformation structure
 .sourceTableARN TableARN
 ReplicationStatus enum
+ReportObjectKey string
+ReportOverview structure
+.checksumCRC64NVME ChecksumCRC64NVME
+.invalidFindings FindingCategoryCounts
+.key ReportObjectKey
+.prefix MigrationReportPrefix
 ResourceArn string
 ResourcePolicy string
+RoleArn string
+S3BucketARN string
+S3BucketDestination structure
+.accountId AccountId
+.arn S3BucketARN
+.encryption EncryptionConfiguration
+.format StorageLensOutputFormat
+.outputSchemaVersion StorageLensOutputSchemaVersion
+.prefix ~String
 SSEAlgorithm enum
 SchemaField structure
 .id ~Integer
@@ -424,12 +637,75 @@ SchemaV2Field structure
 .type ~Document
 SchemaV2FieldList list m=SchemaV2Field
 SchemaV2FieldType enum
+ServiceUnavailableException structure error=server code=503
+.message ErrorMessage
+SourceConfiguration union
+.glueTable GlueTableSource
+StartTableMigration operation in=StartTableMigrationRequest out=StartTableMigrationResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=POST uri=/start-table-migration code=202
+StartTableMigrationRequest structure
+.dataMigration DataMigrationSettings
+.destinationTable DestinationTable
+.migrationOutput MigrationOutputConfiguration
+.reviewMigrationPlan ~Boolean
+.roleARN RoleArn
+.source SourceConfiguration
+.sourceType MigrationSourceType
+StartTableMigrationResponse structure
+.migrationId MigrationId
+.state MigrationState
 StorageClass enum
 StorageClassConfiguration structure
 .storageClass StorageClass
+StorageLensARN string
+StorageLensAwsOrg structure
+.arn AwsOrgARN
+StorageLensConfiguration structure
+.advancedMetricsCategories StorageLensMetricsCategoryList
+.awsOrg StorageLensAwsOrg
+.dataExport StorageLensDataExport
+.exclude StorageLensScope
+.id StorageLensConfigurationId
+.include StorageLensScope
+.isEnabled ~Boolean
+.storageLensArn StorageLensARN
+StorageLensConfigurationId string
+StorageLensConfigurationItem structure
+.isEnabled ~Boolean
+StorageLensConfigurationSummary structure
+.homeRegion Region
+.id StorageLensConfigurationId
+.isEnabled ~Boolean
+.storageLensArn StorageLensARN
+StorageLensConfigurationSummaryList list m=StorageLensConfigurationSummary
+StorageLensDataExport structure
+.cloudWatchMetrics StorageLensConfigurationItem
+.s3BucketDestination S3BucketDestination
+.storageLensTableDestination StorageLensTableDestination
+StorageLensMetricsCategoryList list m=StorageLensMetricsCategoryType
+StorageLensMetricsCategoryType enum
+StorageLensOutputFormat enum
+StorageLensOutputSchemaVersion enum
+StorageLensScope structure
+.regions RegionList
+.tableBuckets TableBucketARNList
+StorageLensTableDestination structure
+.encryption EncryptionConfiguration
+.isEnabled ~Boolean
+SyncTableMigration operation in=SyncTableMigrationRequest out=SyncTableMigrationResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=POST uri=/sync-table-migration code=202
+SyncTableMigrationRequest structure
+.migrationOutput MigrationOutputConfiguration
+.reviewMigrationPlan ~Boolean
+.roleARN RoleArn
+.tableARN TableARN
+SyncTableMigrationResponse structure
+.migrationId MigrationId
+.state MigrationState
 TableARN string
 TableBucketARN string
+TableBucketARNList list m=TableBucketARN
 TableBucketId string
+TableBucketLoggingStatus structure
+.loggingEnabled LoggingEnabled
 TableBucketMaintenanceConfiguration map k=TableBucketMaintenanceType v=TableBucketMaintenanceConfigurationValue
 TableBucketMaintenanceConfigurationValue structure
 .settings TableBucketMaintenanceSettings
@@ -509,8 +785,11 @@ TagResourceRequest structure
 TagResourceResponse structure
 TagValue string
 Tags map k=TagKey v=TagValue
+TargetObjectKeyFormat structure
+.partitionedPrefix PartitionedPrefix
 TooManyRequestsException structure error=client code=429
 .message ErrorMessage
+UnmatchedSourceFieldsPolicy enum
 UntagResource operation in=UntagResourceRequest out=UntagResourceResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=DELETE uri=/tag/{resourceArn} code=204
 UntagResourceRequest structure
 .resourceArn ResourceArn label
@@ -529,5 +808,15 @@ UpdateTableMetadataLocationResponse structure
 .namespace NamespaceList
 .tableARN TableARN
 .versionToken VersionToken
+UpdateTableMigration operation in=UpdateTableMigrationRequest out=UpdateTableMigrationResponse err=AccessDeniedException,BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,TooManyRequestsException method=POST uri=/update-table-migration code=200
+UpdateTableMigrationRequest structure
+.migrationId MigrationId query=migrationId
+.requestedState MigrationRequestedState
+.tableARN TableARN query=tableARN
+.updateDescription ~String
+UpdateTableMigrationResponse structure
+.migrationId MigrationId
+.state MigrationState
+.tableARN TableARN
 VersionToken string
 WarehouseLocation string

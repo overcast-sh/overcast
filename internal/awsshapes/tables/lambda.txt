@@ -1,4 +1,7 @@
 service RESTJSON version=2015-03-31
+AcceleratorConfig structure
+.AcceleratorMemorySize AcceleratorMemoryGB
+AcceleratorMemoryGB intEnum
 AccountLimit structure
 .CodeSizeUnzipped Long
 .CodeSizeZipped Long
@@ -12,7 +15,7 @@ Action string
 AddLayerVersionPermission operation in=AddLayerVersionPermissionRequest out=AddLayerVersionPermissionResponse err=InvalidParameterValueException,PolicyLengthExceededException,PreconditionFailedException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=POST uri=/2018-10-31/layers/{LayerName}/versions/{VersionNumber}/policy code=201
 AddLayerVersionPermissionRequest structure
 .Action LayerPermissionAllowedAction
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .OrganizationId OrganizationId
 .Principal LayerPermissionAllowedPrincipal
 .RevisionId String query=RevisionId
@@ -282,6 +285,7 @@ CreateEventSourceMappingRequest structure
 .TumblingWindowInSeconds TumblingWindowInSeconds
 CreateFunction operation in=CreateFunctionRequest out=FunctionConfiguration err=CodeSigningConfigNotFoundException,CodeStorageExceededException,CodeVerificationFailedException,FunctionVersionsPerCapacityProviderLimitExceededException,InvalidCodeSignatureException,InvalidParameterValueException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=POST uri=/2015-03-31/functions code=201
 CreateFunctionRequest structure
+.AcceleratorConfig AcceleratorConfig
 .Architectures ArchitecturesList
 .CapacityProviderConfig CapacityProviderConfig
 .Code FunctionCode
@@ -304,6 +308,7 @@ CreateFunctionRequest structure
 .PublishTo FunctionVersionLatestPublished
 .Role RoleArn
 .Runtime Runtime
+.RuntimeConfig FunctionRuntimeConfig
 .SnapStart SnapStart
 .Tags Tags
 .TenancyConfig TenancyConfig
@@ -341,6 +346,11 @@ DeleteCodeSigningConfig operation in=DeleteCodeSigningConfigRequest out=DeleteCo
 DeleteCodeSigningConfigRequest structure
 .CodeSigningConfigArn CodeSigningConfigArn label
 DeleteCodeSigningConfigResponse structure
+DeleteDurableExecution operation in=DeleteDurableExecutionRequest out=DeleteDurableExecutionResponse err=InvalidParameterValueException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2025-12-01/durable-executions/{DurableExecutionArn} code=202
+DeleteDurableExecutionRequest structure
+.DurableExecutionArn DurableExecutionArn label
+DeleteDurableExecutionResponse structure
+.DeletionRequestTimestamp ExecutionTimestamp
 DeleteEventSourceMapping operation in=DeleteEventSourceMappingRequest out=EventSourceMappingConfiguration err=InvalidParameterValueException,ResourceConflictException,ResourceInUseException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2015-03-31/event-source-mappings/{UUID} code=202
 DeleteEventSourceMappingRequest structure
 .UUID UUIDString label
@@ -366,7 +376,7 @@ DeleteFunctionUrlConfigRequest structure
 .Qualifier FunctionUrlQualifier query=Qualifier
 DeleteLayerVersion operation in=DeleteLayerVersionRequest out=~Unit err=InvalidParameterValueException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2018-10-31/layers/{LayerName}/versions/{VersionNumber} code=204
 DeleteLayerVersionRequest structure
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .VersionNumber LayerVersionNumber label
 DeleteProvisionedConcurrencyConfig operation in=DeleteProvisionedConcurrencyConfigRequest out=~Unit err=InvalidParameterValueException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2019-09-30/functions/{FunctionName}/provisioned-concurrency code=204
 DeleteProvisionedConcurrencyConfigRequest structure
@@ -469,6 +479,8 @@ Event structure
 .EventTimestamp ExecutionTimestamp
 .EventType EventType
 .ExecutionFailedDetails ExecutionFailedDetails
+.ExecutionPausedDetails ExecutionPausedDetails
+.ExecutionResumedDetails ExecutionResumedDetails
 .ExecutionStartedDetails ExecutionStartedDetails
 .ExecutionStoppedDetails ExecutionStoppedDetails
 .ExecutionSucceededDetails ExecutionSucceededDetails
@@ -491,8 +503,14 @@ EventId integer
 EventInput structure
 .Payload InputPayload
 .Truncated Truncated
+EventPauseReason structure
+.Payload PauseReason
+.Truncated Truncated
 EventResult structure
 .Payload OperationPayload
+.Truncated Truncated
+EventResumeReason structure
+.Payload ResumeReason
 .Truncated Truncated
 EventSourceMappingArn string
 EventSourceMappingConfiguration structure
@@ -555,6 +573,13 @@ ExecutionDetails structure
 ExecutionEnvironmentMemoryGiBPerVCpu double
 ExecutionFailedDetails structure
 .Error EventError
+ExecutionPausedDetails structure
+.ExecutionTimeoutPaused ExecutionTimeoutPaused
+.PauseRequestTimestamp ExecutionTimestamp
+.Reason EventPauseReason
+ExecutionResumedDetails structure
+.Reason EventResumeReason
+.ResumeRequestTimestamp ExecutionTimestamp
 ExecutionStartedDetails structure
 .ExecutionTimeout DurationSeconds
 .Input EventInput
@@ -567,6 +592,7 @@ ExecutionSucceededDetails structure
 ExecutionTimedOutDetails structure
 .Error EventError
 ExecutionTimeout integer
+ExecutionTimeoutPaused boolean
 ExecutionTimestamp timestamp
 FileSystemArn string
 FileSystemConfig structure
@@ -607,6 +633,7 @@ FunctionCodeLocationError structure
 .ErrorCode String
 .Message SensitiveString
 FunctionConfiguration structure
+.AcceleratorConfig AcceleratorConfig
 .Architectures ArchitecturesList
 .CapacityProviderConfig CapacityProviderConfig
 .CodeSha256 String
@@ -635,6 +662,7 @@ FunctionConfiguration structure
 .RevisionId String
 .Role RoleArn
 .Runtime Runtime
+.RuntimeConfig FunctionRuntimeConfig
 .RuntimeVersionConfig RuntimeVersionConfig
 .SigningJobArn Arn
 .SigningProfileVersionArn Arn
@@ -658,6 +686,11 @@ FunctionList list m=FunctionConfiguration
 FunctionName string
 FunctionResponseType enum
 FunctionResponseTypeList list m=FunctionResponseType
+FunctionRuntimeAlias string
+FunctionRuntimeArn string
+FunctionRuntimeConfig structure
+.RuntimeAlias FunctionRuntimeAlias
+.RuntimeArn FunctionRuntimeArn
 FunctionScalingConfig structure
 .MaxExecutionEnvironments FunctionScalingConfigExecutionEnvironments
 .MinExecutionEnvironments FunctionScalingConfigExecutionEnvironments
@@ -724,8 +757,10 @@ GetDurableExecutionResponse structure
 .EndTimestamp ExecutionTimestamp
 .Error ErrorObject
 .ExecutionDataIncluded ExecutionDataIncluded
+.ExpectedExecutionTimeoutTimestamp ExecutionTimestamp
 .FunctionArn NameSpacedFunctionArn
 .InputPayload InputPayload
+.PauseDetails PauseDetails
 .Result OutputPayload
 .StartTimestamp ExecutionTimestamp
 .Status ExecutionStatus
@@ -803,13 +838,13 @@ GetLayerVersionByArnRequest structure
 .Arn LayerVersionArn query=Arn
 GetLayerVersionPolicy operation in=GetLayerVersionPolicyRequest out=GetLayerVersionPolicyResponse err=InvalidParameterValueException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=GET uri=/2018-10-31/layers/{LayerName}/versions/{VersionNumber}/policy code=200
 GetLayerVersionPolicyRequest structure
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .VersionNumber LayerVersionNumber label
 GetLayerVersionPolicyResponse structure
 .Policy String
 .RevisionId String
 GetLayerVersionRequest structure
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .VersionNumber LayerVersionNumber label
 GetLayerVersionResponse structure
 .CompatibleArchitectures CompatibleArchitectures
@@ -919,7 +954,7 @@ InvocationResponse structure
 .Payload Blob payload
 .StatusCode Integer status
 InvocationType enum
-Invoke operation in=InvocationRequest out=InvocationResponse err=CodeArtifactUserDeletedException,CodeArtifactUserFailedException,CodeArtifactUserPendingException,DurableExecutionAlreadyStartedException,EC2AccessDeniedException,EC2ThrottledException,EC2UnexpectedException,EFSIOException,EFSMountConnectivityException,EFSMountFailureException,EFSMountTimeoutException,ENILimitReachedException,ENINotReadyException,InvalidParameterValueException,InvalidRequestContentException,InvalidRuntimeException,InvalidSecurityGroupIDException,InvalidSubnetIDException,InvalidZipFileException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ModeNotSupportedException,NoPublishedVersionException,RecursiveInvocationException,RequestTooLargeException,ResourceConflictException,ResourceNotFoundException,ResourceNotReadyException,S3FilesMountConnectivityException,S3FilesMountFailureException,S3FilesMountTimeoutException,SerializedRequestEntityTooLargeException,ServiceException,ServiceQuotaExceededException,SnapStartException,SnapStartNotReadyException,SnapStartRegenerationFailureException,SnapStartTimeoutException,SubnetIPAddressLimitReachedException,TooManyRequestsException,UnsupportedMediaTypeException method=POST uri=/2015-03-31/functions/{FunctionName}/invocations code=200
+Invoke operation in=InvocationRequest out=InvocationResponse err=CodeArtifactUserDeletedException,CodeArtifactUserFailedException,CodeArtifactUserPendingException,DurableExecutionAlreadyStartedException,EC2AccessDeniedException,EC2ThrottledException,EC2UnexpectedException,EFSIOException,EFSMountConnectivityException,EFSMountFailureException,EFSMountTimeoutException,ENILimitReachedException,ENINotReadyException,InvalidParameterValueException,InvalidRequestContentException,InvalidRuntimeException,InvalidSecurityGroupIDException,InvalidSubnetIDException,InvalidZipFileException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ModeNotSupportedException,NoPublishedVersionException,RecursiveInvocationException,RequestTooLargeException,ResourceConflictException,ResourceNotFoundException,ResourceNotReadyException,RuntimeAliasDeletedException,RuntimeVersionDeletedException,S3FilesMountConnectivityException,S3FilesMountFailureException,S3FilesMountTimeoutException,SerializedRequestEntityTooLargeException,ServiceException,ServiceQuotaExceededException,SnapStartException,SnapStartNotReadyException,SnapStartRegenerationFailureException,SnapStartTimeoutException,SubnetIPAddressLimitReachedException,TooManyRequestsException,UnsupportedMediaTypeException method=POST uri=/2015-03-31/functions/{FunctionName}/invocations code=200
 InvokeAsync operation in=InvokeAsyncRequest out=InvokeAsyncResponse err=EC2AccessDeniedException,EC2ThrottledException,EC2UnexpectedException,EFSIOException,EFSMountConnectivityException,EFSMountFailureException,EFSMountTimeoutException,ENILimitReachedException,InvalidRequestContentException,InvalidRuntimeException,InvalidSecurityGroupIDException,InvalidSubnetIDException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ModeNotSupportedException,ResourceConflictException,ResourceNotFoundException,S3FilesMountConnectivityException,S3FilesMountFailureException,S3FilesMountTimeoutException,ServiceException,ServiceQuotaExceededException,SnapStartException,SnapStartNotReadyException,SnapStartRegenerationFailureException,SnapStartTimeoutException,SubnetIPAddressLimitReachedException method=POST uri=/2014-11-13/functions/{FunctionName}/invoke-async code=202
 InvokeAsyncRequest structure
 .FunctionName NamespacedFunctionName label
@@ -929,7 +964,7 @@ InvokeAsyncResponse structure
 InvokeMode enum
 InvokeResponseStreamUpdate structure
 .Payload Blob
-InvokeWithResponseStream operation in=InvokeWithResponseStreamRequest out=InvokeWithResponseStreamResponse err=CodeArtifactUserDeletedException,CodeArtifactUserFailedException,CodeArtifactUserPendingException,EC2AccessDeniedException,EC2ThrottledException,EC2UnexpectedException,EFSIOException,EFSMountConnectivityException,EFSMountFailureException,EFSMountTimeoutException,ENILimitReachedException,InvalidParameterValueException,InvalidRequestContentException,InvalidRuntimeException,InvalidSecurityGroupIDException,InvalidSubnetIDException,InvalidZipFileException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,NoPublishedVersionException,RecursiveInvocationException,RequestTooLargeException,ResourceConflictException,ResourceNotFoundException,ResourceNotReadyException,S3FilesMountConnectivityException,S3FilesMountFailureException,S3FilesMountTimeoutException,SerializedRequestEntityTooLargeException,ServiceException,ServiceQuotaExceededException,SnapStartException,SnapStartNotReadyException,SnapStartRegenerationFailureException,SnapStartTimeoutException,SubnetIPAddressLimitReachedException,TooManyRequestsException,UnsupportedMediaTypeException method=POST uri=/2021-11-15/functions/{FunctionName}/response-streaming-invocations code=200
+InvokeWithResponseStream operation in=InvokeWithResponseStreamRequest out=InvokeWithResponseStreamResponse err=CodeArtifactUserDeletedException,CodeArtifactUserFailedException,CodeArtifactUserPendingException,EC2AccessDeniedException,EC2ThrottledException,EC2UnexpectedException,EFSIOException,EFSMountConnectivityException,EFSMountFailureException,EFSMountTimeoutException,ENILimitReachedException,InvalidParameterValueException,InvalidRequestContentException,InvalidRuntimeException,InvalidSecurityGroupIDException,InvalidSubnetIDException,InvalidZipFileException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,NoPublishedVersionException,RecursiveInvocationException,RequestTooLargeException,ResourceConflictException,ResourceNotFoundException,ResourceNotReadyException,RuntimeAliasDeletedException,RuntimeVersionDeletedException,S3FilesMountConnectivityException,S3FilesMountFailureException,S3FilesMountTimeoutException,SerializedRequestEntityTooLargeException,ServiceException,ServiceQuotaExceededException,SnapStartException,SnapStartNotReadyException,SnapStartRegenerationFailureException,SnapStartTimeoutException,SubnetIPAddressLimitReachedException,TooManyRequestsException,UnsupportedMediaTypeException method=POST uri=/2021-11-15/functions/{FunctionName}/response-streaming-invocations code=200
 InvokeWithResponseStreamCompleteEvent structure
 .ErrorCode String
 .ErrorDetails String
@@ -966,6 +1001,7 @@ KMSKeyArnNonEmpty string
 KMSNotFoundException structure error=server code=502
 .Message String
 .Type String
+KafkaEventSourceMappingConsumptionMode enum
 KafkaSchemaRegistryAccessConfig structure
 .Type KafkaSchemaRegistryAuthType
 .URI Arn
@@ -995,6 +1031,7 @@ Layer structure
 LayerArn string
 LayerList list m=LayerVersionArn
 LayerName string
+LayerNameOrArn string
 LayerPermissionAllowedAction string
 LayerPermissionAllowedPrincipal string
 LayerVersionArn string
@@ -1121,7 +1158,7 @@ ListLayerVersions operation in=ListLayerVersionsRequest out=ListLayerVersionsRes
 ListLayerVersionsRequest structure
 .CompatibleArchitecture Architecture query=CompatibleArchitecture
 .CompatibleRuntime Runtime query=CompatibleRuntime
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .Marker String query=Marker
 .MaxItems MaxLayerListItems query=MaxItems
 ListLayerVersionsResponse structure
@@ -1246,6 +1283,18 @@ OutputPayload string
 PackageType enum
 ParallelizationFactor integer
 Pattern string
+PauseDetails structure
+.ExecutionTimeoutPaused ExecutionTimeoutPaused
+.PauseRequestTimestamp ExecutionTimestamp
+.Reason PauseReason
+PauseDurableExecution operation in=PauseDurableExecutionRequest out=PauseDurableExecutionResponse err=InvalidParameterValueException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=POST uri=/2025-12-01/durable-executions/{DurableExecutionArn}/pause code=202
+PauseDurableExecutionRequest structure
+.ClientToken ClientToken
+.DurableExecutionArn DurableExecutionArn label
+.ExecutionTimeoutPaused ExecutionTimeoutPaused
+.Reason PauseReason
+PauseDurableExecutionResponse structure
+PauseReason string
 PerExecutionEnvironmentMaxConcurrency integer
 PolicyLengthExceededException structure error=client code=400
 .Type String
@@ -1288,7 +1337,7 @@ PublishLayerVersionRequest structure
 .CompatibleRuntimes CompatibleRuntimes
 .Content LayerVersionContentInput
 .Description Description
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .LicenseInfo LicenseInfo
 PublishLayerVersionResponse structure
 .CompatibleArchitectures CompatibleArchitectures
@@ -1376,9 +1425,9 @@ RecursiveInvocationException structure error=client code=400
 .Message String
 .Type String
 RecursiveLoop enum
-RemoveLayerVersionPermission operation in=RemoveLayerVersionPermissionRequest out=~Unit err=InvalidParameterValueException,PreconditionFailedException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2018-10-31/layers/{LayerName}/versions/{VersionNumber}/policy/{StatementId} code=204
+RemoveLayerVersionPermission operation in=RemoveLayerVersionPermissionRequest out=~Unit err=InvalidParameterValueException,PreconditionFailedException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=DELETE uri=/2018-10-31/layers/{LayerName}/versions/{VersionNumber}/policy/{StatementId} code=204
 RemoveLayerVersionPermissionRequest structure
-.LayerName LayerName label
+.LayerName LayerNameOrArn label
 .RevisionId String query=RevisionId
 .StatementId StatementId label
 .VersionNumber LayerVersionNumber label
@@ -1412,6 +1461,13 @@ ResourceNotReadyException structure error=server code=502
 .message String
 ResourcePolicy string
 ResponseStreamingInvocationType enum
+ResumeDurableExecution operation in=ResumeDurableExecutionRequest out=ResumeDurableExecutionResponse err=InvalidParameterValueException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=POST uri=/2025-12-01/durable-executions/{DurableExecutionArn}/resume code=202
+ResumeDurableExecutionRequest structure
+.ClientToken ClientToken
+.DurableExecutionArn DurableExecutionArn label
+.Reason ResumeReason
+ResumeDurableExecutionResponse structure
+ResumeReason string
 RetentionPeriodInDays integer
 RetryDetails structure
 .CurrentAttempt AttemptCount
@@ -1420,10 +1476,16 @@ ReverseOrder boolean
 RevisionId string
 RoleArn string
 Runtime enum
+RuntimeAliasDeletedException structure error=client code=409
+.Type String
+.message String
 RuntimeVersionArn string
 RuntimeVersionConfig structure
 .Error RuntimeVersionError
 .RuntimeVersionArn RuntimeVersionArn
+RuntimeVersionDeletedException structure error=client code=409
+.Type String
+.message String
 RuntimeVersionError structure
 .ErrorCode String
 .Message SensitiveString
@@ -1452,6 +1514,7 @@ SelfManagedEventSource structure
 .Endpoints Endpoints
 SelfManagedKafkaEventSourceConfig structure
 .ConsumerGroupId URI
+.ConsumptionMode KafkaEventSourceMappingConsumptionMode
 .SchemaRegistryConfig KafkaSchemaRegistryConfig
 SendDurableExecutionCallbackFailure operation in=SendDurableExecutionCallbackFailureRequest out=SendDurableExecutionCallbackFailureResponse err=CallbackTimeoutException,InvalidParameterValueException,KMSAccessDeniedException,KMSDisabledException,KMSInvalidStateException,KMSNotFoundException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=POST uri=/2025-12-01/durable-execution-callbacks/{CallbackId}/fail
 SendDurableExecutionCallbackFailureRequest structure
@@ -1654,6 +1717,7 @@ UpdateFunctionCodeRequest structure
 .ZipFile Blob
 UpdateFunctionConfiguration operation in=UpdateFunctionConfigurationRequest out=FunctionConfiguration err=CodeSigningConfigNotFoundException,CodeVerificationFailedException,InvalidCodeSignatureException,InvalidParameterValueException,PreconditionFailedException,ResourceConflictException,ResourceNotFoundException,ServiceException,TooManyRequestsException method=PUT uri=/2015-03-31/functions/{FunctionName}/configuration code=200
 UpdateFunctionConfigurationRequest structure
+.AcceleratorConfig AcceleratorConfig
 .CapacityProviderConfig CapacityProviderConfig
 .DeadLetterConfig DeadLetterConfig
 .Description Description
@@ -1671,6 +1735,7 @@ UpdateFunctionConfigurationRequest structure
 .RevisionId String
 .Role RoleArn
 .Runtime Runtime
+.RuntimeConfig FunctionRuntimeConfig
 .SnapStart SnapStart
 .Timeout Timeout
 .TracingConfig TracingConfig
