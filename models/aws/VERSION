@@ -1,9 +1,9 @@
 source=https://github.com/aws/api-models-aws
-revision=60e5ceb684d77232c6f0b2bb1e43461df98aa073
-model-date=2026-10-14
-manifest-sha256=0cd459c051c092b5197a79e7430d31c109711a5ac051af386be764753f0b105a
-shapes-sha256=73327b238bfd36e720c2843659982eab0c344cd3de7ab7ec1b1559f9580c2012
-sdk-shapes-sha256=db0424c5b6ced6bb4e443b169970e1ec29e69673e6157314ab2d9301098e7462
+revision=81e275e7532ce51dbbd1af7b0c15491dc4d39b16
+model-date=2026-12-04
+manifest-sha256=bd9880c7fa38eeffead0cc912e8102c16d13cab7a562adcdade12b21b90d11a6
+shapes-sha256=c36bfe37c80aa1a317bce18eab9e6ff3c877403321eceb6b13417e77c7a06f33
+sdk-shapes-sha256=41fa0ef5272c9ad5f1e791bb20795dcdbef8a716a1649a1f2358107a9ca5946b
 license=Apache-2.0
 format=Smithy JSON AST
 

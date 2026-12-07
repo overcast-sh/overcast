@@ -378,6 +378,8 @@ ControlPlaneScalingTierInfo structure
 .podSchedulingRatePerSecond BoxedInteger
 .tierName String
 ControlPlaneScalingTierList list m=ControlPlaneScalingTierInfo
+CrdManagementConfiguration structure
+.managed BoxedBoolean
 CreateAccessConfigRequest structure
 .authenticationMode AuthenticationMode
 .bootstrapClusterCreatorAdminPermissions BoxedBoolean
@@ -508,6 +510,7 @@ CreatePodIdentityAssociationRequest structure
 .serviceAccount String
 .tags TagMap
 .targetRoleArn String
+.workloadIdentityConfig WorkloadIdentityConfigRequest
 CreatePodIdentityAssociationResponse structure
 .association PodIdentityAssociation
 DeleteAccessEntry operation in=DeleteAccessEntryRequest out=DeleteAccessEntryResponse err=InvalidRequestException,ResourceNotFoundException,ServerException method=DELETE uri=/clusters/{clusterName}/access-entries/{principalArn} code=200
@@ -737,6 +740,7 @@ EksAnywhereSubscriptionTerm structure
 EksAnywhereSubscriptionTermUnit enum
 ElasticLoadBalancing structure
 .enabled BoxedBoolean
+.gatewayApi GatewayApiConfiguration
 EncryptionConfig structure
 .provider Provider
 .resources StringList
@@ -777,6 +781,8 @@ FargateProfileSelector structure
 FargateProfileSelectors list m=FargateProfileSelector
 FargateProfileStatus enum
 FargateProfilesRequestMaxResults integer
+GatewayApiConfiguration structure
+.crds CrdManagementConfiguration
 HorizontalPodAutoscalerControllerConfigRequest structure
 .horizontalPodAutoscalerSyncPeriod String
 HorizontalPodAutoscalerControllerConfigResponse structure
@@ -1175,6 +1181,7 @@ PodIdentityAssociation structure
 .serviceAccount String
 .tags TagMap
 .targetRoleArn String
+.workloadIdentityConfig WorkloadIdentityConfigResponse
 PodIdentityAssociationSummaries list m=PodIdentityAssociationSummary
 PodIdentityAssociationSummary structure
 .associationArn String
@@ -1444,6 +1451,7 @@ UpdatePodIdentityAssociationRequest structure
 .policy String
 .roleArn String
 .targetRoleArn String
+.workloadIdentityConfig WorkloadIdentityConfigRequest
 UpdatePodIdentityAssociationResponse structure
 .association PodIdentityAssociation
 UpdateRoleMappings structure
@@ -1482,6 +1490,14 @@ WarmPoolConfig structure
 .poolState WarmPoolState
 .reuseOnScaleIn BoxedBoolean
 WarmPoolState enum
+WorkloadIdentityConfigRequest structure
+.enabled BoxedBoolean
+.providerArn String
+.templateArn String
+WorkloadIdentityConfigResponse structure
+.enabled BoxedBoolean
+.providerArn String
+.templateArn String
 ZeroCapacity integer
 ZonalShiftConfigRequest structure
 .enabled BoxedBoolean
