@@ -4,6 +4,30 @@ AmazonMskCluster structure
 ApacheKafkaCluster structure
 .ApacheKafkaClusterId __string json=apacheKafkaClusterId
 .BootstrapBrokerString __string json=bootstrapBrokerString
+AssessmentFinding structure
+.Category FindingCategory json=category
+.FindingId __string json=findingId
+.Message __string json=message
+.Remediation FindingRemediation json=remediation
+.Resource __string json=resource
+.Severity FindingSeverity json=severity
+AssessmentInfo structure
+.AssessmentArn __stringMax2048 json=assessmentArn
+.AssessmentType AssessmentType json=assessmentType
+.ClusterArn __stringMax2048 json=clusterArn
+.CreationTime __timestampIso8601 json=creationTime
+.Status AssessmentStatus json=status
+.Tags __mapOf__string json=tags
+AssessmentParameters structure
+.TargetInstanceType __stringMax256 json=targetInstanceType
+AssessmentStatus enum
+AssessmentSummary structure
+.ByCategory __mapOf__integer json=byCategory
+.BySeverity __mapOf__integer json=bySeverity
+.FindingsCapped __boolean json=findingsCapped
+.HasBlockingFindings __boolean json=hasBlockingFindings
+.TotalFindings __integer json=totalFindings
+AssessmentType enum
 AuthorizerLogs structure
 .CloudWatchLogs CloudWatchLogs json=cloudWatchLogs
 .Firehose Firehose json=firehose
@@ -41,21 +65,26 @@ BrokerNodeGroupInfo structure
 .BrokerAZDistribution BrokerAZDistribution json=brokerAZDistribution
 .ClientSubnets __listOf__string json=clientSubnets
 .ConnectivityInfo ConnectivityInfo json=connectivityInfo
-.InstanceType __stringMin5Max32 json=instanceType
+.InstanceType __stringMin5Max64 json=instanceType
 .SecurityGroups __listOf__string json=securityGroups
 .StorageInfo StorageInfo json=storageInfo
 .ZoneIds __listOf__string json=zoneIds
 BrokerNodeInfo structure
 .AttachedENIId __string json=attachedENIId
 .BrokerId __double json=brokerId
+.BrokerNodeType BrokerNodeType json=brokerNodeType
 .ClientSubnet __string json=clientSubnet
 .ClientVpcIpAddress __string json=clientVpcIpAddress
 .CurrentBrokerSoftwareInfo BrokerSoftwareInfo json=currentBrokerSoftwareInfo
 .Endpoints __listOf__string json=endpoints
+BrokerNodeType enum
 BrokerSoftwareInfo structure
 .ConfigurationArn __string json=configurationArn
 .ConfigurationRevision __long json=configurationRevision
 .KafkaVersion __string json=kafkaVersion
+BrokerTypeUpgradeInfo structure
+.TopicReassignmentMode TopicReassignmentMode json=topicReassignmentMode
+.TopicReassignmentOperationArn __stringMax2048 json=topicReassignmentOperationArn
 Catalog structure
 .CatalogArn __string json=catalogArn
 .WarehouseLocation __string json=warehouseLocation
@@ -127,6 +156,7 @@ ClusterInfo structure
 .ZookeeperConnectString __string json=zookeeperConnectString
 .ZookeeperConnectStringTls __string json=zookeeperConnectStringTls
 ClusterOperationInfo structure
+.BrokerTypeUpgradeInfo BrokerTypeUpgradeInfo json=brokerTypeUpgradeInfo
 .ClientRequestId __string json=clientRequestId
 .ClusterArn __string json=clusterArn
 .CreationTime __timestampIso8601 json=creationTime
@@ -156,6 +186,7 @@ ClusterOperationV2 structure
 .Serverless ClusterOperationV2Serverless json=serverless
 .StartTime __timestampIso8601 json=startTime
 ClusterOperationV2Provisioned structure
+.BrokerTypeUpgradeInfo BrokerTypeUpgradeInfo json=brokerTypeUpgradeInfo
 .OperationSteps __listOfClusterOperationStep json=operationSteps
 .SourceClusterInfo MutableClusterInfo json=sourceClusterInfo
 .TargetClusterInfo MutableClusterInfo json=targetClusterInfo
@@ -217,6 +248,18 @@ ControllerMovedException structure error=client code=409
 .Message __string json=message
 ControllerNodeInfo structure
 .Endpoints __listOf__string json=endpoints
+CreateAssessment operation in=CreateAssessmentRequest out=CreateAssessmentResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=POST uri=/v1/clusters/{ClusterArn}/assessments code=200
+CreateAssessmentRequest structure
+.AssessmentParameters AssessmentParameters json=assessmentParameters
+.AssessmentType AssessmentType json=assessmentType
+.ClusterArn __string label
+.Tags __mapOf__string json=tags
+CreateAssessmentResponse structure
+.AssessmentArn __stringMax2048 json=assessmentArn
+.AssessmentType AssessmentType json=assessmentType
+.ClusterArn __stringMax2048 json=clusterArn
+.CreationTime __timestampIso8601 json=creationTime
+.Status AssessmentStatus json=status
 CreateChannel operation in=CreateChannelRequest out=CreateChannelResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=POST uri=/v1/clusters/{ClusterArn}/channels code=200
 CreateChannelRequest structure
 .ChannelName __string json=channelName
@@ -318,6 +361,13 @@ DeadLetterQueueS3 structure
 .BucketArn __string json=bucketArn
 .ErrorOutputPrefix __string json=errorOutputPrefix
 .ExpectedBucketOwner __string json=expectedBucketOwner
+DeleteAssessment operation in=DeleteAssessmentRequest out=DeleteAssessmentResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=DELETE uri=/v1/clusters/{ClusterArn}/assessments/{AssessmentArn} code=200
+DeleteAssessmentRequest structure
+.AssessmentArn __string label
+.ClusterArn __string label
+DeleteAssessmentResponse structure
+.AssessmentArn __stringMax2048 json=assessmentArn
+.Status AssessmentStatus json=status
 DeleteChannel operation in=DeleteChannelRequest out=DeleteChannelResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=DELETE uri=/v1/clusters/{ClusterArn}/channels/{ChannelArn} code=200
 DeleteChannelRequest structure
 .ChannelArn __string label
@@ -363,6 +413,21 @@ DeleteVpcConnectionRequest structure
 DeleteVpcConnectionResponse structure
 .State VpcConnectionState json=state
 .VpcConnectionArn __string json=vpcConnectionArn
+DescribeAssessment operation in=DescribeAssessmentRequest out=DescribeAssessmentResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/assessments/{AssessmentArn} code=200
+DescribeAssessmentRequest structure
+.AssessmentArn __string label
+.ClusterArn __string label
+DescribeAssessmentResponse structure
+.AssessmentArn __stringMax2048 json=assessmentArn
+.AssessmentParameters AssessmentParameters json=assessmentParameters
+.AssessmentType AssessmentType json=assessmentType
+.ClusterArn __stringMax2048 json=clusterArn
+.CompletionTime __timestampIso8601 json=completionTime
+.CreationTime __timestampIso8601 json=creationTime
+.Status AssessmentStatus json=status
+.StatusMessage __string json=statusMessage
+.Summary AssessmentSummary json=summary
+.Tags __mapOf__string json=tags
 DescribeChannel operation in=DescribeChannelRequest out=DescribeChannelResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/channels/{ChannelArn} code=200
 DescribeChannelRequest structure
 .ChannelArn __string label
@@ -450,12 +515,31 @@ DescribeTopicPartitionsRequest structure
 DescribeTopicPartitionsResponse structure
 .NextToken __string json=nextToken
 .Partitions __listOfTopicPartitionInfo json=partitions
+DescribeTopicReassignment operation in=DescribeTopicReassignmentRequest out=DescribeTopicReassignmentResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn} code=200
+DescribeTopicReassignmentRequest structure
+.ClusterArn __string label
+.TopicReassignmentOperationArn __string label
+DescribeTopicReassignmentResponse structure
+.ClusterArn __stringMax2048 json=clusterArn
+.CompletedTopics __integer json=completedTopics
+.CreationTime __timestampIso8601 json=creationTime
+.ErrorInfo ErrorInfo json=errorInfo
+.LastUpdateTime __timestampIso8601 json=lastUpdateTime
+.MigratedPartitions __integer json=migratedPartitions
+.Status TopicReassignmentStatus json=status
+.TargetInstanceType __string json=targetInstanceType
+.TopicReassignmentOperationArn __stringMax2048 json=topicReassignmentOperationArn
+.TopicsToExclude __listOf__string json=topicsToExclude
+.TopicsToInclude __listOf__string json=topicsToInclude
+.TotalPartitions __integer json=totalPartitions
+.TotalTopics __integer json=totalTopics
 DescribeTopicRequest structure
 .ClusterArn __string label
 .TopicName __string label
 DescribeTopicResponse structure
 .Configs __string json=configs
 .PartitionCount __integer json=partitionCount
+.ReplicaIds __listOf__integer json=replicaIds
 .ReplicationFactor __integer json=replicationFactor
 .Status TopicState json=status
 .TopicArn __string json=topicArn
@@ -494,6 +578,11 @@ EnhancedMonitoring enum
 ErrorInfo structure
 .ErrorCode __string json=errorCode
 .ErrorString __string json=errorString
+FindingCategory enum
+FindingRemediation structure
+.Action __string json=action
+.DocumentationUrl __stringMax2048 json=documentationUrl
+FindingSeverity enum
 Firehose structure
 .DeliveryStream __string json=deliveryStream
 .Enabled __boolean json=enabled
@@ -617,6 +706,26 @@ KafkaVersion structure
 .Status KafkaVersionStatus json=status
 .Version __string json=version
 KafkaVersionStatus enum
+ListAssessmentFindings operation in=ListAssessmentFindingsRequest out=ListAssessmentFindingsResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/assessments/{AssessmentArn}/findings code=200
+ListAssessmentFindingsRequest structure
+.AssessmentArn __string label
+.Category __string query=category
+.ClusterArn __string label
+.MaxResults __integerMin1Max500 query=maxResults
+.NextToken __string query=nextToken
+.Severity __string query=severity
+ListAssessmentFindingsResponse structure
+.Findings __listOfAssessmentFinding json=findings
+.NextToken __string json=nextToken
+ListAssessments operation in=ListAssessmentsRequest out=ListAssessmentsResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/assessments code=200
+ListAssessmentsRequest structure
+.AssessmentType __string query=assessmentType
+.ClusterArn __string label
+.MaxResults MaxResults query=maxResults
+.NextToken __string query=nextToken
+ListAssessmentsResponse structure
+.Assessments __listOfAssessmentInfo json=assessments
+.NextToken __string json=nextToken
 ListChannels operation in=ListChannelsRequest out=ListChannelsResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/channels code=200
 ListChannelsRequest structure
 .ClusterArn __string label
@@ -718,6 +827,15 @@ ListTagsForResourceRequest structure
 .ResourceArn __string label
 ListTagsForResourceResponse structure
 .Tags __mapOf__string json=tags
+ListTopicReassignments operation in=ListTopicReassignmentsRequest out=ListTopicReassignmentsResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/topic-reassignments code=200
+ListTopicReassignmentsRequest structure
+.ClusterArn __string label
+.MaxResults MaxResults query=maxResults
+.NextToken __string query=nextToken
+.StatusFilter __string query=statusFilter
+ListTopicReassignmentsResponse structure
+.NextToken __string json=nextToken
+.Reassignments __listOfTopicReassignmentInfo json=reassignments
 ListTopics operation in=ListTopicsRequest out=ListTopicsResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,ServiceUnavailableException,UnauthorizedException method=GET uri=/v1/clusters/{ClusterArn}/topics code=200
 ListTopicsRequest structure
 .ClusterArn __string label
@@ -748,7 +866,7 @@ MutableClusterInfo structure
 .ConnectivityInfo ConnectivityInfo json=connectivityInfo
 .EncryptionInfo EncryptionInfo json=encryptionInfo
 .EnhancedMonitoring EnhancedMonitoring json=enhancedMonitoring
-.InstanceType __stringMin5Max32 json=instanceType
+.InstanceType __string json=instanceType
 .KafkaVersion __string json=kafkaVersion
 .LoggingInfo LoggingInfo json=loggingInfo
 .NumberOfBrokerNodes __integer json=numberOfBrokerNodes
@@ -946,9 +1064,27 @@ ServerlessSasl structure
 ServiceUnavailableException structure error=server code=503
 .InvalidParameter __string json=invalidParameter
 .Message __string json=message
+StartTopicReassignment operation in=StartTopicReassignmentRequest out=StartTopicReassignmentResponse err=BadRequestException,ConflictException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=POST uri=/v1/clusters/{ClusterArn}/topic-reassignments code=200
+StartTopicReassignmentRequest structure
+.ClientToken __stringMin1Max64 json=clientToken
+.ClusterArn __string label
+.TargetInstanceType __stringMin1Max256 json=targetInstanceType
+.TopicsToExclude __listOf__stringMin1Max256 json=topicsToExclude
+.TopicsToInclude __listOf__stringMin1Max256 json=topicsToInclude
+StartTopicReassignmentResponse structure
+.ClusterArn __stringMax2048 json=clusterArn
+.Status TopicReassignmentStatus json=status
+.TopicReassignmentOperationArn __stringMax2048 json=topicReassignmentOperationArn
 StateInfo structure
 .Code __string json=code
 .Message __string json=message
+StopTopicReassignment operation in=StopTopicReassignmentRequest out=StopTopicReassignmentResponse err=BadRequestException,ForbiddenException,InternalServerErrorException,NotFoundException,ServiceUnavailableException,TooManyRequestsException,UnauthorizedException method=POST uri=/v1/clusters/{ClusterArn}/topic-reassignments/{TopicReassignmentOperationArn}/stop code=200
+StopTopicReassignmentRequest structure
+.ClusterArn __string label
+.TopicReassignmentOperationArn __string label
+StopTopicReassignmentResponse structure
+.Status TopicReassignmentStatus json=status
+.TopicReassignmentOperationArn __stringMax2048 json=topicReassignmentOperationArn
 StorageInfo structure
 .EbsStorageInfo EBSStorageInfo json=ebsStorageInfo
 StorageMode enum
@@ -976,6 +1112,7 @@ TopicExistsException structure error=client code=409
 TopicInfo structure
 .OutOfSyncReplicaCount __integer json=outOfSyncReplicaCount
 .PartitionCount __integer json=partitionCount
+.ReplicaIds __listOf__integer json=replicaIds
 .ReplicationFactor __integer json=replicationFactor
 .TopicArn __string json=topicArn
 .TopicName __string json=topicName
@@ -984,6 +1121,16 @@ TopicPartitionInfo structure
 .Leader __integer json=leader
 .Partition __integer json=partition
 .Replicas __listOf__integer json=replicas
+TopicReassignment enum
+TopicReassignmentInfo structure
+.CompletedTopics __integer json=completedTopics
+.CreationTime __timestampIso8601 json=creationTime
+.Status TopicReassignmentStatus json=status
+.TargetInstanceType __string json=targetInstanceType
+.TopicReassignmentOperationArn __stringMax2048 json=topicReassignmentOperationArn
+.TotalTopics __integer json=totalTopics
+TopicReassignmentMode enum
+TopicReassignmentStatus enum
 TopicReplication structure
 .CopyAccessControlListsForTopics __boolean json=copyAccessControlListsForTopics
 .CopyTopicConfigurations __boolean json=copyTopicConfigurations
@@ -1036,6 +1183,7 @@ UpdateBrokerTypeRequest structure
 .ClusterArn __string label
 .CurrentVersion __string json=currentVersion
 .TargetInstanceType __string json=targetInstanceType
+.TopicReassignment TopicReassignment json=topicReassignment
 UpdateBrokerTypeResponse structure
 .ClusterArn __string json=clusterArn
 .ClusterOperationArn __string json=clusterOperationArn
@@ -1198,6 +1346,9 @@ __integer integer
 __integerMin1 integer
 __integerMin1Max15 integer
 __integerMin1Max16384 integer
+__integerMin1Max500 integer
+__listOfAssessmentFinding list m=AssessmentFinding
+__listOfAssessmentInfo list m=AssessmentInfo
 __listOfBrokerEBSVolumeInfo list m=BrokerEBSVolumeInfo
 __listOfChannelInfo list m=ChannelInfo
 __listOfClientVpcConnection list m=ClientVpcConnection
@@ -1223,6 +1374,7 @@ __listOfReplicatorSummary list m=ReplicatorSummary
 __listOfTopicConfiguration list m=TopicConfiguration
 __listOfTopicInfo list m=TopicInfo
 __listOfTopicPartitionInfo list m=TopicPartitionInfo
+__listOfTopicReassignmentInfo list m=TopicReassignmentInfo
 __listOfUnprocessedScramSecret list m=UnprocessedScramSecret
 __listOfVpcConfig list m=VpcConfig
 __listOfVpcConnection list m=VpcConnection
@@ -1231,14 +1383,18 @@ __listOf__integer list m=__integer
 __listOf__string list m=__string
 __listOf__stringMax249 list m=__stringMax249
 __listOf__stringMax256 list m=__stringMax256
+__listOf__stringMin1Max256 list m=__stringMin1Max256
 __long long
+__mapOf__integer map k=__string v=__integer
 __mapOf__string map k=__string v=__string
 __string string
 __stringMax1024 string
+__stringMax2048 string
 __stringMax249 string
 __stringMax256 string
 __stringMin1Max128 string
 __stringMin1Max128Pattern09AZaZ09AZaZ0 string
+__stringMin1Max256 string
 __stringMin1Max64 string
-__stringMin5Max32 string
+__stringMin5Max64 string
 __timestampIso8601 timestamp ts=date-time

@@ -74,6 +74,7 @@ AmazonRedshiftTarget structure
 .Data AmazonRedshiftNodeData
 .Inputs OneInput
 .Name NodeName
+AnalysisType enum
 AnnotationError structure
 .FailureReason DescriptionString
 .ProfileId HashString
@@ -91,20 +92,34 @@ AssetDescription string
 AssetFormEntry structure
 .Content FormContent
 .FormTypeId FormTypeId
+AssetFormInput structure
+.Content FormContent
+.FormTypeIdentifier FormTypeId
+AssetFormInputMap map k=AssetFormKey v=AssetFormInput
 AssetFormKey string
 AssetFormMap map k=AssetFormKey v=AssetFormEntry
 AssetId string
 AssetName string
 AssetTypeFormKey string
-AssetTypeFormReference structure
-.FormTypeIdentifier FormTypeId
-AssetTypeFormsMap map k=AssetTypeFormKey v=AssetTypeFormReference
+AssetTypeFormOutput structure
+.FormTypeId FormTypeId
+AssetTypeFormOutputMap map k=AssetTypeFormKey v=AssetTypeFormOutput
 AssetTypeId string
 AssetTypeItem structure
 .Id AssetTypeId
 .Name AssetTypeName
 AssetTypeItemList list m=AssetTypeItem
+AssetTypeMaxResults integer
 AssetTypeName string
+AssetsExport structure
+.S3TablesExport ExportSetting
+AssetsExportResult structure
+.S3TablesExport ExportSetting
+.S3TablesExportState S3TablesExportState
+AssetsSyncConfiguration structure
+.ManagedCrawlerDetails ManagedCrawlerDetails
+.RefreshIntervalMinutes SyncRefreshIntervalMinutes
+.Status SyncStatus
 AssociateGlossaryTerms operation in=AssociateGlossaryTermsRequest out=AssociateGlossaryTermsResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/assets/{AssetIdentifier}/associate-glossary-terms code=200
 AssociateGlossaryTermsRequest structure
 .AssetIdentifier AssetId label
@@ -113,9 +128,9 @@ AssociateGlossaryTermsRequest structure
 .ItemIdentifier ItemIdentifier
 .IterableFormName IterableFormName
 AssociateGlossaryTermsResponse structure
-.AssetIdentifier AssetId
-.GlossaryTerms GlossaryTermIdList
-.ItemIdentifier ItemIdentifier
+.AssetId AssetId
+.GlossaryTerms GlossaryTermIdOutputList
+.ItemId ItemId
 .IterableFormName IterableFormName
 AthenaConnectorSource structure
 .ConnectionName EnclosedInStringProperty
@@ -142,12 +157,14 @@ AuthConfiguration structure
 AuthTokenString string
 AuthenticationConfiguration structure
 .AuthenticationType AuthenticationType
+.CredentialBrokerProperties CredentialBrokerProperties
 .KmsKeyArn KmsKeyArn
 .OAuth2Properties OAuth2Properties
 .SecretArn SecretArn
 AuthenticationConfigurationInput structure
 .AuthenticationType AuthenticationType
 .BasicAuthenticationCredentials BasicAuthenticationCredentials
+.CredentialBrokerProperties CredentialBrokerProperties
 .CustomAuthenticationCredentials CredentialMap
 .KmsKeyArn KmsKeyArn
 .OAuth2Properties OAuth2PropertiesInput
@@ -161,6 +178,12 @@ AuthorizationCodeProperties structure
 AutoDataQuality structure
 .EvaluationContext EnclosedInStringProperty
 .IsEnabled BooleanValue
+AutoUpgradeMetadata structure
+.AnalysisId IdString
+.SourceVersion GlueVersionString
+.Status AutoUpgradeStatus
+.TargetVersion GlueVersionString
+AutoUpgradeStatus enum
 BackfillError structure
 .Code BackfillErrorCode
 .Partitions BackfillErroredPartitionsList
@@ -475,6 +498,13 @@ CatalogDeltaSource structure
 .Name NodeName
 .OutputSchemas GlueSchemas
 .Table EnclosedInStringProperty
+CatalogDiscoveryError structure
+.ErrorCode CatalogDiscoveryErrorCode
+.ErrorMessage CatalogDiscoveryErrorMessage
+CatalogDiscoveryErrorCode string
+CatalogDiscoveryErrorMessage string
+CatalogDiscoveryErrors list m=CatalogDiscoveryError
+CatalogDiscoveryMode enum
 CatalogEncryptionMode enum
 CatalogEntries list m=CatalogEntry
 CatalogEntry structure
@@ -814,6 +844,7 @@ ConditionExpression structure
 ConditionExpressionList list m=ConditionExpression
 ConditionList list m=Condition
 ConfigValueString string
+ConfigurationKey string
 ConfigurationMap map k=NameString v=ConfigurationObject
 ConfigurationObject structure
 .AllowedValues AllowedValuesStringList
@@ -821,6 +852,7 @@ ConfigurationObject structure
 .MaxValue ConfigValueString
 .MinValue ConfigValueString
 ConfigurationSource enum
+ConfigurationValue string
 ConflictException structure error=client
 .Message MessageString
 ConfusionMatrix structure
@@ -989,12 +1021,16 @@ CrawlerHistory structure
 .MessagePrefix MessagePrefix
 .StartTime Timestamp
 .State CrawlerHistoryState
-.Summary NameString
+.Summary CrawlerHistorySummary
 CrawlerHistoryList list m=CrawlerHistory
 CrawlerHistoryState enum
+CrawlerHistorySummary string
 CrawlerLineageSettings enum
 CrawlerList list m=Crawler
 CrawlerMetrics structure
+.AssetsCreated NonNegativeInteger
+.AssetsDeleted NonNegativeInteger
+.AssetsUpdated NonNegativeInteger
 .CrawlerName NameString
 .LastRuntimeSeconds NonNegativeDouble
 .MedianRuntimeSeconds NonNegativeDouble
@@ -1009,6 +1045,7 @@ CrawlerNodeDetails structure
 .Crawls CrawlList
 CrawlerNotRunningException structure error=client
 .Message MessageString
+CrawlerProvisioningStatus enum
 CrawlerRunningException structure error=client
 .Message MessageString
 CrawlerSecurityConfiguration string
@@ -1022,6 +1059,7 @@ CrawlerTargets structure
 .HudiTargets HudiTargetList
 .IcebergTargets IcebergTargetList
 .JdbcTargets JdbcTargetList
+.LineageTargets LineageTargetList
 .MongoDBTargets MongoDBTargetList
 .S3Targets S3TargetList
 CrawlsFilter structure
@@ -1107,6 +1145,27 @@ CreateCustomEntityTypeRequest structure
 .Tags TagsMap
 CreateCustomEntityTypeResponse structure
 .Name NameString
+CreateDataQualityEvaluationConfig operation in=CreateDataQualityEvaluationConfigRequest out=CreateDataQualityEvaluationConfigResponse err=AccessDeniedException,AlreadyExistsException,EntityNotFoundException,IdempotentParameterMismatchException,InternalServiceException,InvalidInputException,OperationTimeoutException,ResourceNumberLimitExceededException
+CreateDataQualityEvaluationConfigRequest structure
+.AdditionalDataSources DataSourceMap
+.AdditionalRunOptions DataQualityEvaluationConfigAdditionalRunOptions
+.ClientToken ClientTokenString
+.DataSource DataQualityEvaluationConfigDataSource
+.EndAt Timestamp
+.Level DataQualityEvaluationConfigLevel
+.ManagedRulesetName DataQualityEvaluationConfigManagedRuleset
+.Name NameString
+.NumberOfWorkers NullableInteger
+.Role RoleString
+.RulesetName NameString
+.ScheduleExpression DataQualityEvaluationConfigScheduleExpression
+.StartAt Timestamp
+.Tags TagsMap
+.Timeout Timeout
+.Triggers DataQualityEvaluationConfigTriggers
+CreateDataQualityEvaluationConfigResponse structure
+.EvaluationRunMode DataQualityEvaluationRunMode
+.Name NameString
 CreateDataQualityRuleset operation in=CreateDataQualityRulesetRequest out=CreateDataQualityRulesetResponse err=AlreadyExistsException,InternalServiceException,InvalidInputException,OperationTimeoutException,ResourceNumberLimitExceededException
 CreateDataQualityRulesetRequest structure
 .ClientToken HashString
@@ -1174,15 +1233,15 @@ CreateGlossaryTerm operation in=CreateGlossaryTermRequest out=CreateGlossaryTerm
 CreateGlossaryTermRequest structure
 .ClientToken HashString
 .GlossaryIdentifier GlossaryId
-.LongDescription GlossaryLongDescription
+.LongDescription GlossaryTermLongDescription
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription GlossaryTermShortDescription
 CreateGlossaryTermResponse structure
 .GlossaryId GlossaryId
 .Id GlossaryTermId
-.LongDescription GlossaryLongDescription
+.LongDescription GlossaryTermLongDescription
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription GlossaryTermShortDescription
 CreateGlueIdentityCenterConfiguration operation in=CreateGlueIdentityCenterConfigurationRequest out=CreateGlueIdentityCenterConfigurationResponse err=AccessDeniedException,AlreadyExistsException,ConcurrentModificationException,InternalServiceException,InvalidInputException,OperationTimeoutException
 CreateGlueIdentityCenterConfigurationRequest structure
 .InstanceArn IdentityCenterInstanceArn
@@ -1437,8 +1496,13 @@ CreateXMLClassifierRequest structure
 .RowTag RowTag
 CreatedAt timestamp
 CreatedTimestamp string
+CredentialBrokerProperties structure
+.CredentialProviderArn CredentialProviderArn
+.OAuth2GrantType OAuth2GrantType
+.Scopes Scopes
 CredentialKey string
 CredentialMap map k=CredentialKey v=CredentialValue
+CredentialProviderArn string
 CredentialValue string
 CronExpression string
 CsvClassifier structure
@@ -1551,6 +1615,49 @@ DataQualityEncryption structure
 .KmsKeyArn KmsKeyArn
 DataQualityEncryptionMode enum
 DataQualityEngine enum
+DataQualityEvaluationConfigAdditionalRunOptions structure
+.CloudWatchMetricsEnabled NullableBoolean
+.CompositeRuleEvaluationMethod DQCompositeRuleEvaluationMethod
+.CustomLogGroupPrefix GenericString
+.DataQualityRuleResults DataQualityRuleResultsOptions
+.ObservationMode ObservationMode
+.ObservationResults ObservationResultsOptions
+.ObservationScope ObservationConfiguration
+.ProfilingResults ProfilingResultsOptions
+.ResultsS3Prefix UriString
+.RowLevelResults RowLevelResultsOptions
+DataQualityEvaluationConfigDataSource structure
+.GlueTables DataQualityEvaluationConfigGlueTables
+DataQualityEvaluationConfigGlueTables structure
+.AdditionalOptions GlueTableAdditionalOptions
+.CatalogId NameString
+.ConnectionName NameString
+.DatabaseName NameString
+.PreProcessingQuery PreProcessingQueryString
+.TableNamePattern NameString
+DataQualityEvaluationConfigLevel enum
+DataQualityEvaluationConfigList list m=DataQualityEvaluationConfigListDetails
+DataQualityEvaluationConfigListDataSource structure
+.GlueTables DataQualityEvaluationConfigListGlueTables
+DataQualityEvaluationConfigListDetails structure
+.CreatedOn Timestamp
+.DataSource DataQualityEvaluationConfigListDataSource
+.EvaluationRunMode DataQualityEvaluationRunMode
+.LastModifiedOn Timestamp
+.Level DataQualityEvaluationConfigLevel
+.ManagedRulesetName DataQualityEvaluationConfigManagedRuleset
+.Name NameString
+.PauseRuns NullableBoolean
+.RulesetName NameString
+DataQualityEvaluationConfigListGlueTables structure
+.CatalogId NameString
+.DatabaseName NameString
+.TableNamePattern NameString
+DataQualityEvaluationConfigManagedRuleset enum
+DataQualityEvaluationConfigPageSize integer
+DataQualityEvaluationConfigScheduleExpression string
+DataQualityEvaluationConfigTrigger enum
+DataQualityEvaluationConfigTriggers list m=DataQualityEvaluationConfigTrigger
 DataQualityEvaluationRunAdditionalRunOptions structure
 .CloudWatchMetricsEnabled NullableBoolean
 .CompositeRuleEvaluationMethod DQCompositeRuleEvaluationMethod
@@ -1562,6 +1669,12 @@ DataQualityEvaluationRunAdditionalRunOptions structure
 .ProfilingResults ProfilingResultsOptions
 .ResultsS3Prefix UriString
 .RowLevelResults RowLevelResultsOptions
+DataQualityEvaluationRunMode enum
+DataQualityExport structure
+.S3TablesExport ExportSetting
+DataQualityExportResult structure
+.S3TablesExport ExportSetting
+.S3TablesExportState S3TablesExportState
 DataQualityFlagsEnabled map k=NameString v=NameString
 DataQualityGlueTable structure
 .AdditionalOptions GlueTableAdditionalOptions
@@ -1585,8 +1698,10 @@ DataQualityResult structure
 .AggregatedMetrics DataQualityAggregatedMetrics
 .AnalyzerResults DataQualityAnalyzerResults
 .CompletedOn Timestamp
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .EvaluationContext GenericString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .JobName NameString
 .JobRunId HashString
 .Observations DataQualityObservations
@@ -1598,14 +1713,18 @@ DataQualityResult structure
 .Score GenericBoundedDouble
 .StartedOn Timestamp
 DataQualityResultDescription structure
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
+.EvaluationRunMode DataQualityEvaluationRunMode
 .JobName NameString
 .JobRunId HashString
 .ResultId HashString
 .StartedOn Timestamp
 DataQualityResultDescriptionList list m=DataQualityResultDescription
 DataQualityResultFilterCriteria structure
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
+.EvaluationRunMode DataQualityEvaluationRunMode
 .JobName NameString
 .JobRunId HashString
 .StartedAfter Timestamp
@@ -1616,10 +1735,12 @@ DataQualityResultV2IdList list m=HashString
 DataQualityResultV2Item structure
 .AggregatedMetrics DataQualityAggregatedMetrics
 .AnalyzerResults DataQualityAnalyzerResults
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .Descriptors PublishDataQualityResultDescriptors
 .Dimensions PublishDataQualityResultDimensions
 .EvaluationContext NameString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .ExecutionCompletedOn Timestamp
 .ExecutionStartedOn Timestamp
 .Observations DataQualityObservations
@@ -1632,17 +1753,21 @@ DataQualityResultV2Item structure
 DataQualityResultV2List list m=DataQualityResultV2Item
 DataQualityResultsList list m=DataQualityResult
 DataQualityResultsV2Description structure
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .Descriptors PublishDataQualityResultDescriptors
 .Dimensions PublishDataQualityResultDimensions
 .EvaluationContext NameString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .ResultId HashString
 .ResultPublishedOn Timestamp
 DataQualityResultsV2DescriptionList list m=DataQualityResultsV2Description
 DataQualityResultsV2FilterCriteria structure
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .Dimensions PublishDataQualityResultDimensions
 .EvaluationContext NameString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .PublishedAfter Timestamp
 .PublishedBefore Timestamp
 DataQualityRuleRecommendationRunAdditionalRunOptions structure
@@ -1790,10 +1915,6 @@ DeleteAsset operation in=DeleteAssetRequest out=DeleteAssetResponse err=AccessDe
 DeleteAssetRequest structure
 .Identifier AssetId label
 DeleteAssetResponse structure
-DeleteAssetType operation in=DeleteAssetTypeRequest out=DeleteAssetTypeResponse err=AccessDeniedException,ConcurrentModificationException,InternalServiceException,InvalidInputException,ThrottlingException method=DELETE uri=/asset-types/{Identifier} code=200
-DeleteAssetTypeRequest structure
-.Identifier AssetTypeId label
-DeleteAssetTypeResponse structure
 DeleteAttachment operation in=DeleteAttachmentRequest out=DeleteAttachmentResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=DELETE uri=/assets/{AssetIdentifier}/attachments/{AttachmentName} code=200
 DeleteAttachmentRequest structure
 .AssetIdentifier AssetId label
@@ -1801,8 +1922,9 @@ DeleteAttachmentRequest structure
 .ItemIdentifier ItemIdentifier query=itemIdentifier
 .IterableFormName IterableFormName query=iterableFormName
 DeleteAttachmentResponse structure
-.AssetIdentifier AssetId
-.ItemIdentifier ItemIdentifier
+.AssetId AssetId
+.AttachmentName AttachmentName
+.ItemId ItemId
 .IterableFormName IterableFormName
 DeleteBehavior enum
 DeleteBlueprint operation in=DeleteBlueprintRequest out=DeleteBlueprintResponse err=InternalServiceException,InvalidInputException,OperationTimeoutException
@@ -1858,6 +1980,10 @@ DeleteCustomEntityTypeRequest structure
 .Name NameString
 DeleteCustomEntityTypeResponse structure
 .Name NameString
+DeleteDataQualityEvaluationConfig operation in=DeleteDataQualityEvaluationConfigRequest out=DeleteDataQualityEvaluationConfigResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
+DeleteDataQualityEvaluationConfigRequest structure
+.Name NameString
+DeleteDataQualityEvaluationConfigResponse structure
 DeleteDataQualityRuleset operation in=DeleteDataQualityRulesetRequest out=DeleteDataQualityRulesetResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 DeleteDataQualityRulesetRequest structure
 .Name NameString
@@ -1879,7 +2005,7 @@ DeleteGlossary operation in=DeleteGlossaryRequest out=DeleteGlossaryResponse err
 DeleteGlossaryRequest structure
 .Identifier GlossaryId label
 DeleteGlossaryResponse structure
-DeleteGlossaryTerm operation in=DeleteGlossaryTermRequest out=DeleteGlossaryTermResponse err=AccessDeniedException,ConcurrentModificationException,InternalServiceException,InvalidInputException,ThrottlingException method=DELETE uri=/glossary-terms/{Identifier} code=200
+DeleteGlossaryTerm operation in=DeleteGlossaryTermRequest out=DeleteGlossaryTermResponse err=AccessDeniedException,ConcurrentModificationException,ConflictException,InternalServiceException,InvalidInputException,ThrottlingException method=DELETE uri=/glossary-terms/{Identifier} code=200
 DeleteGlossaryTermRequest structure
 .Identifier GlossaryTermId label
 DeleteGlossaryTermResponse structure
@@ -2130,9 +2256,9 @@ DisassociateGlossaryTermsRequest structure
 .ItemIdentifier ItemIdentifier
 .IterableFormName IterableFormName
 DisassociateGlossaryTermsResponse structure
-.AssetIdentifier AssetId
-.GlossaryTerms GlossaryTermIdList
-.ItemIdentifier ItemIdentifier
+.AssetId AssetId
+.GlossaryTerms GlossaryTermIdOutputList
+.ItemId ItemId
 .IterableFormName IterableFormName
 DisplayName string
 DistributionData structure
@@ -2289,6 +2415,7 @@ FederatedCatalog structure
 .ConnectionName NameString
 .ConnectionType NameString
 .Identifier FederationIdentifier
+.SyncConfiguration SyncConfiguration
 FederatedDatabase structure
 .ConnectionName NameString
 .ConnectionType NameString
@@ -2405,11 +2532,15 @@ FindMatchesTaskRunProperties structure
 .JobName NameString
 .JobRunId HashString
 FormContent string
+FormOutputContent string
+FormOutputTypeName string
 FormTypeId string
 FormTypeItem structure
 .Id FormTypeId
 .Name FormTypeName
+.UpdatedAt UpdatedAt
 FormTypeItemList list m=FormTypeItem
+FormTypeMaxResults integer
 FormTypeName string
 FormTypeSchema string
 FormatString string
@@ -2428,7 +2559,7 @@ GetAssetOutput structure
 .CreatedAt CreatedAt
 .Description AssetDescription
 .Forms AssetFormMap
-.GlossaryTerms GlossaryTermIdList
+.GlossaryTerms GlossaryTermIdOutputList
 .Id AssetId
 .IterableForms IterableFormMap
 .Name AssetName
@@ -2437,7 +2568,7 @@ GetAssetType operation in=GetAssetTypeRequest out=GetAssetTypeResponse err=Acces
 GetAssetTypeRequest structure
 .Identifier AssetTypeId label
 GetAssetTypeResponse structure
-.Forms AssetTypeFormsMap
+.Forms AssetTypeFormOutputMap
 .Id AssetTypeId
 .Name AssetTypeName
 GetBlueprint operation in=GetBlueprintRequest out=GetBlueprintResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
@@ -2462,6 +2593,11 @@ GetBlueprintRunsResponse structure
 .BlueprintRuns BlueprintRuns
 .NextToken GenericString
 GetCatalog operation in=GetCatalogRequest out=GetCatalogResponse err=AccessDeniedException,EntityNotFoundException,FederationSourceException,FederationSourceRetryableException,GlueEncryptionException,InternalServiceException,InvalidInputException,OperationTimeoutException
+GetCatalogDiscovery operation in=GetCatalogDiscoveryInput out=GetCatalogDiscoveryOutput err=AccessDeniedException,InternalServiceException,ThrottlingException method=GET uri=/catalog-discovery code=200
+GetCatalogDiscoveryInput structure
+GetCatalogDiscoveryOutput structure
+.Errors CatalogDiscoveryErrors
+.Mode CatalogDiscoveryMode
 GetCatalogImportStatus operation in=GetCatalogImportStatusRequest out=GetCatalogImportStatusResponse err=InternalServiceException,OperationTimeoutException
 GetCatalogImportStatusRequest structure
 .CatalogId CatalogIdString
@@ -2597,15 +2733,37 @@ GetDataCatalogEncryptionSettingsRequest structure
 .CatalogId CatalogIdString
 GetDataCatalogEncryptionSettingsResponse structure
 .DataCatalogEncryptionSettings DataCatalogEncryptionSettings
-GetDataCatalogExportConfiguration operation in=GetDataCatalogExportConfigurationInput out=GetDataCatalogExportConfigurationOutput err=EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/get-data-catalog-export-configuration code=200
+GetDataCatalogExportConfiguration operation in=GetDataCatalogExportConfigurationInput out=GetDataCatalogExportConfigurationOutput err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/get-data-catalog-export-configuration code=200
 GetDataCatalogExportConfigurationInput structure
 GetDataCatalogExportConfigurationOutput structure
+.Assets AssetsExportResult
 .CreatedAt CreatedAt
-.EncryptionConfiguration ExportEncryptionConfiguration
-.ExportSetting ExportSetting
-.S3TableBucketArn S3TableBucketArn
-.Status ExportStatus
+.DataQuality DataQualityExportResult
+.Lineage LineageExportResult
+.S3TablesConfiguration S3TablesConfigurationResult
 .UpdatedAt UpdatedAt
+GetDataQualityEvaluationConfig operation in=GetDataQualityEvaluationConfigRequest out=GetDataQualityEvaluationConfigResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
+GetDataQualityEvaluationConfigRequest structure
+.Name NameString
+GetDataQualityEvaluationConfigResponse structure
+.AdditionalDataSources DataSourceMap
+.AdditionalRunOptions DataQualityEvaluationConfigAdditionalRunOptions
+.CreatedOn Timestamp
+.DataSource DataQualityEvaluationConfigDataSource
+.EndAt Timestamp
+.EvaluationRunMode DataQualityEvaluationRunMode
+.LastModifiedOn Timestamp
+.Level DataQualityEvaluationConfigLevel
+.ManagedRulesetName DataQualityEvaluationConfigManagedRuleset
+.Name NameString
+.NumberOfWorkers NullableInteger
+.PauseRuns NullableBoolean
+.Role RoleString
+.RulesetName NameString
+.ScheduleExpression DataQualityEvaluationConfigScheduleExpression
+.StartAt Timestamp
+.Timeout Timeout
+.Triggers DataQualityEvaluationConfigTriggers
 GetDataQualityModel operation in=GetDataQualityModelRequest out=GetDataQualityModelResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 GetDataQualityModelRequest structure
 .ProfileId HashString
@@ -2629,8 +2787,10 @@ GetDataQualityResultResponse structure
 .AggregatedMetrics DataQualityAggregatedMetrics
 .AnalyzerResults DataQualityAnalyzerResults
 .CompletedOn Timestamp
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .EvaluationContext GenericString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .JobName NameString
 .JobRunId HashString
 .Observations DataQualityObservations
@@ -2647,10 +2807,12 @@ GetDataQualityResultV2Request structure
 GetDataQualityResultV2Response structure
 .AggregatedMetrics DataQualityAggregatedMetrics
 .AnalyzerResults DataQualityAnalyzerResults
+.DataQualityEvaluationConfig NameString
 .DataSource DataSource
 .Descriptors PublishDataQualityResultDescriptors
 .Dimensions PublishDataQualityResultDimensions
 .EvaluationContext NameString
+.EvaluationRunMode DataQualityEvaluationRunMode
 .ExecutionCompletedOn Timestamp
 .ExecutionStartedOn Timestamp
 .Observations DataQualityObservations
@@ -2768,22 +2930,27 @@ GetFormTypeResponse structure
 .Id FormTypeId
 .Name FormTypeName
 .Schema FormTypeSchema
-GetGlossary operation in=GetGlossaryRequest out=GetGlossaryResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,ThrottlingException method=GET uri=/glossaries/{Identifier} code=200
+.UpdatedAt UpdatedAt
+GetGlossary operation in=GetGlossaryRequest out=GetGlossaryResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/glossaries/{Identifier} code=200
 GetGlossaryRequest structure
 .Identifier GlossaryId label
 GetGlossaryResponse structure
+.CreatedAt CreatedAt
 .Description MetadataDescription
 .Id GlossaryId
 .Name GlossaryName
-GetGlossaryTerm operation in=GetGlossaryTermRequest out=GetGlossaryTermResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,ThrottlingException method=GET uri=/glossary-terms/{Identifier} code=200
+.UpdatedAt UpdatedAt
+GetGlossaryTerm operation in=GetGlossaryTermRequest out=GetGlossaryTermResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/glossary-terms/{Identifier} code=200
 GetGlossaryTermRequest structure
 .Identifier GlossaryTermId label
 GetGlossaryTermResponse structure
+.CreatedAt CreatedAt
 .GlossaryId GlossaryId
 .Id GlossaryTermId
-.LongDescription GlossaryLongDescription
+.LongDescription GlossaryTermLongDescription
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription GlossaryTermShortDescription
+.UpdatedAt UpdatedAt
 GetGlueIdentityCenterConfiguration operation in=GetGlueIdentityCenterConfigurationRequest out=GetGlueIdentityCenterConfigurationResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 GetGlueIdentityCenterConfigurationRequest structure
 GetGlueIdentityCenterConfigurationResponse structure
@@ -2834,6 +3001,20 @@ GetJobRunsRequest structure
 GetJobRunsResponse structure
 .JobRuns JobRunList
 .NextToken GenericString
+GetJobUpgradeAnalysis operation in=GetJobUpgradeAnalysisRequest out=GetJobUpgradeAnalysisResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationNotSupportedException
+GetJobUpgradeAnalysisRequest structure
+.analysisId Id
+.jobName Name
+GetJobUpgradeAnalysisResponse structure
+.analysisId Id
+.analysisType AnalysisType
+.autoUpgradeEligibilitySummary ~String
+.autoUpgradeEvaluationSummary ~String
+.errorMessage ~String
+.jobName Name
+.sourceVersion ~String
+.status Status
+.targetVersion ~String
 GetJobs operation in=GetJobsRequest out=GetJobsResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 GetJobsRequest structure
 .MaxResults PageSize
@@ -2841,6 +3022,19 @@ GetJobsRequest structure
 GetJobsResponse structure
 .Jobs JobList
 .NextToken GenericString
+GetLineageNode operation in=GetLineageNodeRequest out=GetLineageNodeResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/lineage/nodes/{Identifier} code=200
+GetLineageNodeRequest structure
+.Identifier LineageNodeIdentifier label
+GetLineageNodeResponse structure
+.Description MetadataDescription
+.DownstreamNodes LineageNodeReferenceList
+.EventTimestamp LineageEventTimestamp
+.FormsOutput LineageFormList
+.Id LineageNodeId
+.Name LineageNodeName
+.SourceIdentifier LineageNodeSourceIdentifier
+.TypeName LineageNodeTypeName
+.UpstreamNodes LineageNodeReferenceList
 GetMLTaskRun operation in=GetMLTaskRunRequest out=GetMLTaskRunResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 GetMLTaskRunRequest structure
 .TaskRunId HashString
@@ -3071,6 +3265,16 @@ GetSystemLogsForSessionRequest structure
 .Id NameString
 GetSystemLogsForSessionResponse structure
 .SystemLogsUrl Url
+GetSystemTable operation in=GetSystemTableRequest out=GetSystemTableResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,OperationNotSupportedException,OperationTimeoutException
+GetSystemTableRequest structure
+.SystemTableType SystemTableType
+GetSystemTableResponse structure
+.AdditionalConfiguration SystemTablesConfigurationMap
+.EncryptionConfiguration SystemTableEncryptionConfiguration
+.Status GenericString
+.StatusDetails GenericString
+.SystemTableType SystemTableType
+.TableArn ArnString
 GetTable operation in=GetTableRequest out=GetTableResponse err=EntityNotFoundException,FederationSourceException,FederationSourceRetryableException,GlueEncryptionException,InternalServiceException,InvalidInputException,OperationTimeoutException,ResourceNotReadyException
 GetTableOptimizer operation in=GetTableOptimizerRequest out=GetTableOptimizerResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException
 GetTableOptimizerRequest structure
@@ -3261,21 +3465,28 @@ GetWorkflowRunsResponse structure
 .Runs WorkflowRuns
 GlossaryId string
 GlossaryItem structure
+.CreatedAt CreatedAt
 .Description MetadataDescription
 .Id GlossaryId
 .Name GlossaryName
+.UpdatedAt UpdatedAt
 GlossaryItemList list m=GlossaryItem
-GlossaryLongDescription string
+GlossaryMaxResults integer
 GlossaryName string
-GlossaryShortDescription string
 GlossaryTermId string
 GlossaryTermIdList list m=GlossaryTermId
+GlossaryTermIdOutputList list m=GlossaryTermId
 GlossaryTermItem structure
+.CreatedAt CreatedAt
 .Id GlossaryTermId
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription GlossaryTermShortDescription
+.UpdatedAt UpdatedAt
 GlossaryTermItemList list m=GlossaryTermItem
+GlossaryTermLongDescription string
+GlossaryTermMaxResults integer
 GlossaryTermName string
+GlossaryTermShortDescription string
 GlueEncryptionException structure error=client
 .Message MessageString
 GluePolicy structure
@@ -3305,6 +3516,7 @@ GlueTable structure
 GlueTableAdditionalOptions map k=NameString v=DescriptionString
 GlueTables list m=GlueTable
 GlueVersionString string
+GovernanceMode enum
 GovernedCatalogSource structure
 .AdditionalOptions S3SourceAdditionalOptions
 .Database EnclosedInStringProperty
@@ -3465,6 +3677,7 @@ IcebergTargetCompressionType enum
 IcebergTargetList list m=IcebergTarget
 IcebergTransformString string
 IcebergUpdateAction enum
+Id string
 IdString string
 IdempotentParameterMismatchException structure error=client
 .Message MessageString
@@ -3599,23 +3812,24 @@ ItemIdentifier string
 ItemIdentifierList list m=ItemIdentifier
 ItemName string
 IterableFormEntry structure
-.FormTypeId FormTypeId
+.FormTypeId IterableFormTypeId
 IterableFormItem structure
 .Attachments AssetFormMap
 .Forms AssetFormMap
-.GlossaryTerms GlossaryTermIdList
+.GlossaryTerms GlossaryTermIdOutputList
 .ItemId ItemId
 .ItemName ItemName
 IterableFormItemList list m=IterableFormItem
 IterableFormKey string
 IterableFormListItem structure
 .Description ItemDescription
-.GlossaryTerms GlossaryTermIdList
+.GlossaryTerms GlossaryTermIdOutputList
 .ItemId ItemId
 .ItemName ItemName
 IterableFormListItemList list m=IterableFormListItem
 IterableFormMap map k=IterableFormKey v=IterableFormEntry
 IterableFormName string
+IterableFormTypeId string
 JDBCConnectionType enum
 JDBCConnectorOptions structure
 .DataTypeMapping JDBCDataTypeMapping
@@ -3661,6 +3875,7 @@ JdbcTarget structure
 JdbcTargetList list m=JdbcTarget
 Job structure
 .AllocatedCapacity IntegerValue
+.AutoUpgradeMetadata AutoUpgradeMetadata
 .CodeGenConfigurationNodes CodeGenConfigurationNodes
 .Command JobCommand
 .Connections ConnectionsList
@@ -3869,9 +4084,35 @@ LimitedPathList list m=LimitedStringList
 LimitedStringList list m=GenericLimitedString
 LineageConfiguration structure
 .CrawlerLineageSettings CrawlerLineageSettings
+LineageEvent string
+LineageEventTimestamp timestamp
+LineageExport structure
+.S3TablesExport ExportSetting
+LineageExportResult structure
+.S3TablesExport ExportSetting
+.S3TablesExportState S3TablesExportState
+LineageForm structure
+.Content FormOutputContent
+.TypeName FormOutputTypeName
+LineageFormList list m=LineageForm
+LineageNodeId string
+LineageNodeIdentifier string
+LineageNodeName string
+LineageNodeReference structure
+.Id LineageNodeId
+LineageNodeReferenceList list m=LineageNodeReference
+LineageNodeSourceIdentifier string
+LineageNodeTypeName string
+LineageSyncConfiguration structure
+.ManagedCrawlerDetails ManagedCrawlerDetails
+.RefreshIntervalMinutes SyncRefreshIntervalMinutes
+.Status SyncStatus
+LineageTarget structure
+.ConnectionName ConnectionName
+LineageTargetList list m=LineageTarget
 ListAssetTypes operation in=ListAssetTypesRequest out=ListAssetTypesResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/asset-types code=200
 ListAssetTypesRequest structure
-.MaxResults PageSize query=maxResults
+.MaxResults AssetTypeMaxResults query=maxResults
 .NextToken Token query=nextToken
 ListAssetTypesResponse structure
 .Items AssetTypeItemList
@@ -3922,6 +4163,14 @@ ListCustomEntityTypesRequest structure
 .Tags TagsMap
 ListCustomEntityTypesResponse structure
 .CustomEntityTypes CustomEntityTypes
+.NextToken PaginationToken
+ListDataQualityEvaluationConfigs operation in=ListDataQualityEvaluationConfigsRequest out=ListDataQualityEvaluationConfigsResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,OperationTimeoutException
+ListDataQualityEvaluationConfigsRequest structure
+.Level DataQualityEvaluationConfigLevel
+.MaxResults DataQualityEvaluationConfigPageSize
+.NextToken PaginationToken
+ListDataQualityEvaluationConfigsResponse structure
+.DataQualityEvaluationConfigs DataQualityEvaluationConfigList
 .NextToken PaginationToken
 ListDataQualityResults operation in=ListDataQualityResultsRequest out=ListDataQualityResultsResponse err=InternalServiceException,InvalidInputException,OperationTimeoutException
 ListDataQualityResultsRequest structure
@@ -4005,14 +4254,14 @@ ListEntitiesResponse structure
 .NextToken NextToken
 ListFormTypes operation in=ListFormTypesRequest out=ListFormTypesResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/form-types code=200
 ListFormTypesRequest structure
-.MaxResults PageSize query=maxResults
+.MaxResults FormTypeMaxResults query=maxResults
 .NextToken Token query=nextToken
 ListFormTypesResponse structure
 .Items FormTypeItemList
 .NextToken Token
 ListGlossaries operation in=ListGlossariesRequest out=ListGlossariesResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/glossaries code=200
 ListGlossariesRequest structure
-.MaxResults PageSize query=maxResults
+.MaxResults GlossaryMaxResults query=maxResults
 .NextToken Token query=nextToken
 ListGlossariesResponse structure
 .Items GlossaryItemList
@@ -4020,7 +4269,7 @@ ListGlossariesResponse structure
 ListGlossaryTerms operation in=ListGlossaryTermsRequest out=ListGlossaryTermsResponse err=AccessDeniedException,InternalServiceException,InvalidInputException,ThrottlingException method=GET uri=/glossary-terms code=200
 ListGlossaryTermsRequest structure
 .GlossaryIdentifier GlossaryId query=glossaryIdentifier
-.MaxResults PageSize query=maxResults
+.MaxResults GlossaryTermMaxResults query=maxResults
 .NextToken Token query=nextToken
 ListGlossaryTermsResponse structure
 .Items GlossaryTermItemList
@@ -4204,6 +4453,10 @@ MLUserDataEncryption structure
 .MlUserDataEncryptionMode MLUserDataEncryptionModeString
 MLUserDataEncryptionModeString enum
 MaintenanceWindow string
+ManagedCrawlerDetails structure
+.CrawlerArn ResourceArnString
+.Error ErrorDetail
+.Status CrawlerProvisioningStatus
 ManyInputs list m=NodeId
 MapValue map k=GenericString v=GenericString
 Mapping structure
@@ -4324,6 +4577,7 @@ MySQLCatalogTarget structure
 .Inputs OneInput
 .Name NodeName
 .Table EnclosedInStringProperty
+Name string
 NameString string
 NameStringList list m=NameString
 NewRules list m=NameString
@@ -4524,6 +4778,10 @@ PolicyJsonString string
 PollingTime long
 PositiveInteger integer
 PositiveLong long
+PostLineageEvent operation in=PostLineageEventRequest out=PostLineageEventResponse err=AccessDeniedException,ConflictException,InternalServiceException,InvalidInputException,ResourceNumberLimitExceededException,ThrottlingException method=POST uri=/lineage/events code=200
+PostLineageEventRequest structure
+.Event LineageEvent
+PostLineageEventResponse structure
 PostgreSQLCatalogSource structure
 .Database EnclosedInStringProperty
 .Name NodeName
@@ -4607,42 +4865,41 @@ PublishDataQualityResultV2Response structure
 .ResultId HashString
 PutAsset operation in=PutAssetRequest out=PutAssetResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=PUT uri=/assets code=200
 PutAssetRequest structure
-.AssetTypeId AssetTypeId
+.AssetTypeIdentifier AssetTypeId
 .ClientToken HashString
 .Description AssetDescription
-.Forms AssetFormMap
+.Forms AssetFormInputMap
 .Identifier AssetId
 .Name AssetName
 PutAssetResponse structure
+.AssetTypeId AssetTypeId
 .CreatedAt CreatedAt
 .Description AssetDescription
 .Forms AssetFormMap
 .Id AssetId
 .Name AssetName
-PutAssetType operation in=PutAssetTypeRequest out=PutAssetTypeResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=PUT uri=/asset-types code=200
-PutAssetTypeRequest structure
-.ClientToken HashString
-.Forms AssetTypeFormsMap
-.Name AssetTypeName
-PutAssetTypeResponse structure
-.Forms AssetTypeFormsMap
-.Id AssetTypeId
-.Name AssetTypeName
 PutAttachment operation in=PutAttachmentRequest out=PutAttachmentResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/assets/{AssetIdentifier}/attachment code=200
 PutAttachmentRequest structure
 .AssetIdentifier AssetId label
 .AttachmentName AttachmentName
 .ClientToken HashString
 .Content FormContent
-.FormTypeId FormTypeId
+.FormTypeIdentifier FormTypeId
 .ItemIdentifier ItemIdentifier
 .IterableFormName IterableFormName
 PutAttachmentResponse structure
-.AssetIdentifier AssetId
+.AssetId AssetId
 .AttachmentName AttachmentName
+.Content FormContent
 .FormTypeId FormTypeId
-.ItemIdentifier ItemIdentifier
+.ItemId ItemId
 .IterableFormName IterableFormName
+PutCatalogDiscovery operation in=PutCatalogDiscoveryInput out=PutCatalogDiscoveryOutput err=AccessDeniedException,ConflictException,InternalServiceException,InvalidInputException,ThrottlingException method=PUT uri=/catalog-discovery code=200
+PutCatalogDiscoveryInput structure
+.Mode CatalogDiscoveryMode
+PutCatalogDiscoveryOutput structure
+.Errors CatalogDiscoveryErrors
+.Mode CatalogDiscoveryMode
 PutDataCatalogEncryptionSettings operation in=PutDataCatalogEncryptionSettingsRequest out=PutDataCatalogEncryptionSettingsResponse err=InternalServiceException,InvalidInputException,OperationTimeoutException
 PutDataCatalogEncryptionSettingsRequest structure
 .CatalogId CatalogIdString
@@ -4650,12 +4907,16 @@ PutDataCatalogEncryptionSettingsRequest structure
 PutDataCatalogEncryptionSettingsResponse structure
 PutDataCatalogExportConfiguration operation in=PutDataCatalogExportConfigurationInput out=PutDataCatalogExportConfigurationOutput err=AccessDeniedException,ConflictException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/put-data-catalog-export-configuration code=200
 PutDataCatalogExportConfigurationInput structure
+.Assets AssetsExport
 .ClientToken HashString
-.EncryptionConfiguration ExportEncryptionConfiguration
-.ExportSetting ExportSetting
+.DataQuality DataQualityExport
+.Lineage LineageExport
+.S3TablesConfiguration S3TablesConfiguration
 PutDataCatalogExportConfigurationOutput structure
-.EncryptionConfiguration ExportEncryptionConfiguration
-.ExportSetting ExportSetting
+.Assets AssetsExport
+.DataQuality DataQualityExport
+.Lineage LineageExport
+.S3TablesConfiguration S3TablesConfiguration
 PutDataQualityProfileAnnotation operation in=PutDataQualityProfileAnnotationRequest out=PutDataQualityProfileAnnotationResponse err=EntityNotFoundException,InternalServiceException,InvalidInputException
 PutDataQualityProfileAnnotationRequest structure
 .InclusionAnnotation InclusionAnnotationValue
@@ -4839,6 +5100,7 @@ ResourceShareType enum
 ResourceState enum
 ResourceType enum
 ResourceUri structure
+.LastModified Timestamp
 .ResourceType ResourceType
 .Uri URI
 ResourceUriList list m=ResourceUri
@@ -5107,6 +5369,13 @@ S3SourceAdditionalOptions structure
 .BoundedFiles BoxedLong
 .BoundedSize BoxedLong
 S3TableBucketArn string
+S3TablesConfiguration structure
+.EncryptionConfiguration ExportEncryptionConfiguration
+S3TablesConfigurationResult structure
+.EncryptionConfiguration ExportEncryptionConfiguration
+.TableBucketArn S3TableBucketArn
+S3TablesExportState structure
+.Status ExportStatus
 S3Target structure
 .ConnectionName ConnectionName
 .DlqEventQueueArn EventQueueArn
@@ -5176,6 +5445,8 @@ SchemaVersionNumber structure
 .LatestVersion LatestSchemaVersionBoolean
 .VersionNumber VersionLongNumber
 SchemaVersionStatus enum
+ScopeValue string
+Scopes list m=ScopeValue
 ScriptLocationString string
 SearchAssets operation in=SearchAssetsInput out=SearchAssetsOutput err=AccessDeniedException,InternalServiceException,InvalidInputException,ThrottlingException method=POST uri=/search-assets code=200
 SearchAssetsInput structure
@@ -5190,7 +5461,7 @@ SearchAssetsOutput structure
 SearchAttribute string
 SearchAttributeFilter structure
 .Attribute SearchAttribute
-.Operator SearchFilterOperator
+.Comparator SearchFilterComparator
 .Value SearchFilterValue
 SearchFilterClause union
 .AndAllFilters SearchFilterClauseList
@@ -5198,8 +5469,8 @@ SearchFilterClause union
 .MapFilter SearchMapFilter
 .OrAnyFilters SearchFilterClauseList
 SearchFilterClauseList list m=SearchFilterClause
+SearchFilterComparator enum
 SearchFilterLongValue long
-SearchFilterOperator enum
 SearchFilterStringValue string
 SearchFilterValue union
 .LongValue SearchFilterLongValue
@@ -5215,13 +5486,13 @@ SearchMaxResults integer
 SearchNextToken string
 SearchPropertyPredicates list m=PropertyPredicate
 SearchResultItem structure
-.AssetDescription AssetDescription
-.AssetName SearchResultName
 .AssetTypeId AssetTypeId
+.CreatedAt CreatedAt
+.Description AssetDescription
 .Id AssetId
+.Name AssetName
 .UpdatedAt UpdatedAt
 SearchResultItemList list m=SearchResultItem
-SearchResultName string
 SearchSort structure
 .Attribute SearchAttribute
 .Order SearchSortOrder
@@ -5496,6 +5767,14 @@ StartJobRunRequest structure
 .WorkerType WorkerType
 StartJobRunResponse structure
 .JobRunId IdString
+StartJobUpgradeAnalysis operation in=StartJobUpgradeAnalysisRequest out=StartJobUpgradeAnalysisResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationNotSupportedException,ResourceNumberLimitExceededException,ValidationException
+StartJobUpgradeAnalysisRequest structure
+.analysisId Id
+.jobName Name
+.upgradeConsent UpgradeConsent
+StartJobUpgradeAnalysisResponse structure
+.analysisId Id
+.jobName Name
 StartMLEvaluationTaskRun operation in=StartMLEvaluationTaskRunRequest out=StartMLEvaluationTaskRunResponse err=ConcurrentRunsExceededException,EntityNotFoundException,InternalServiceException,InvalidInputException,MLTransformNotReadyException,OperationTimeoutException
 StartMLEvaluationTaskRunRequest structure
 .TransformId HashString
@@ -5579,6 +5858,7 @@ StatisticSummary structure
 .StatisticName StatisticNameString
 .StatisticProperties StatisticPropertiesMap
 StatisticSummaryList list m=StatisticSummary
+Status enum
 StatusDetails structure
 .RequestedChange Table
 .ViewValidations ViewValidationList
@@ -5602,6 +5882,11 @@ StopCrawlerSchedule operation in=StopCrawlerScheduleRequest out=StopCrawlerSched
 StopCrawlerScheduleRequest structure
 .CrawlerName NameString
 StopCrawlerScheduleResponse structure
+StopJobUpgradeAnalysis operation in=StopJobUpgradeAnalysisRequest out=StopJobUpgradeAnalysisResponse err=AccessDeniedException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationNotSupportedException,ThrottlingException
+StopJobUpgradeAnalysisRequest structure
+.analysisId Id
+.jobName Name
+StopJobUpgradeAnalysisResponse structure
 StopMaterializedViewRefreshTaskRun operation in=StopMaterializedViewRefreshTaskRunRequest out=StopMaterializedViewRefreshTaskRunResponse err=AccessDeniedException,InvalidInputException,MaterializedViewRefreshTaskNotRunningException,MaterializedViewRefreshTaskStoppingException,OperationTimeoutException
 StopMaterializedViewRefreshTaskRunRequest structure
 .CatalogId CatalogIdString
@@ -5664,6 +5949,17 @@ SubObjectsStatisticsList list m=SubObjectStatistics
 SupportedDialect structure
 .Dialect ViewDialect
 .DialectVersion ViewDialectVersionString
+SyncConfiguration structure
+.AssetsSyncConfiguration AssetsSyncConfiguration
+.LineageSyncConfiguration LineageSyncConfiguration
+.RoleArn IAMRoleArn
+SyncRefreshIntervalMinutes integer
+SyncStatus enum
+SystemTableEncryptionConfiguration structure
+.EncryptionType GenericString
+.KmsKeyArn ArnString
+SystemTableType string
+SystemTablesConfigurationMap map k=ConfigurationKey v=ConfigurationValue
 Table structure
 .CatalogId CatalogIdString
 .CreateTime Timestamp
@@ -5692,6 +5988,7 @@ Table structure
 .ViewDefinition ViewDefinition
 .ViewExpandedText ViewTextString
 .ViewOriginalText ViewTextString
+TableAction string
 TableAttributes enum
 TableAttributesList list m=TableAttributes
 TableError structure
@@ -6037,6 +6334,41 @@ UpdateCsvClassifierRequest structure
 .Name NameString
 .QuoteSymbol CsvQuoteSymbol
 .Serde CsvSerdeOption
+UpdateDataQualityEvaluationConfig operation in=UpdateDataQualityEvaluationConfigRequest out=UpdateDataQualityEvaluationConfigResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
+UpdateDataQualityEvaluationConfigRequest structure
+.AdditionalDataSources DataSourceMap
+.AdditionalRunOptions DataQualityEvaluationConfigAdditionalRunOptions
+.DataSource DataQualityEvaluationConfigDataSource
+.EndAt Timestamp
+.ManagedRulesetName DataQualityEvaluationConfigManagedRuleset
+.Name NameString
+.NumberOfWorkers NullableInteger
+.PauseRuns NullableBoolean
+.Role RoleString
+.RulesetName NameString
+.ScheduleExpression DataQualityEvaluationConfigScheduleExpression
+.StartAt Timestamp
+.Timeout Timeout
+.Triggers DataQualityEvaluationConfigTriggers
+UpdateDataQualityEvaluationConfigResponse structure
+.AdditionalDataSources DataSourceMap
+.AdditionalRunOptions DataQualityEvaluationConfigAdditionalRunOptions
+.CreatedOn Timestamp
+.DataSource DataQualityEvaluationConfigDataSource
+.EndAt Timestamp
+.EvaluationRunMode DataQualityEvaluationRunMode
+.LastModifiedOn Timestamp
+.Level DataQualityEvaluationConfigLevel
+.ManagedRulesetName DataQualityEvaluationConfigManagedRuleset
+.Name NameString
+.NumberOfWorkers NullableInteger
+.PauseRuns NullableBoolean
+.Role RoleString
+.RulesetName NameString
+.ScheduleExpression DataQualityEvaluationConfigScheduleExpression
+.StartAt Timestamp
+.Timeout Timeout
+.Triggers DataQualityEvaluationConfigTriggers
 UpdateDataQualityRuleset operation in=UpdateDataQualityRulesetRequest out=UpdateDataQualityRulesetResponse err=AlreadyExistsException,EntityNotFoundException,IdempotentParameterMismatchException,InternalServiceException,InvalidInputException,OperationTimeoutException,ResourceNumberLimitExceededException
 UpdateDataQualityRulesetRequest structure
 .Description DescriptionString
@@ -6064,9 +6396,10 @@ UpdateDevEndpointRequest structure
 .UpdateEtlLibraries BooleanValue
 UpdateDevEndpointResponse structure
 UpdateGlossary operation in=UpdateGlossaryRequest out=UpdateGlossaryResponse err=AccessDeniedException,AlreadyExistsException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=PUT uri=/glossaries/{Identifier} code=200
+UpdateGlossaryDescription string
 UpdateGlossaryRequest structure
 .ClientToken HashString
-.Description MetadataDescription
+.Description UpdateGlossaryDescription
 .Identifier GlossaryId label
 .Name GlossaryName
 UpdateGlossaryResponse structure
@@ -6074,18 +6407,20 @@ UpdateGlossaryResponse structure
 .Id GlossaryId
 .Name GlossaryName
 UpdateGlossaryTerm operation in=UpdateGlossaryTermRequest out=UpdateGlossaryTermResponse err=AccessDeniedException,AlreadyExistsException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException method=PUT uri=/glossary-terms/{Identifier} code=200
+UpdateGlossaryTermLongDescription string
 UpdateGlossaryTermRequest structure
 .ClientToken HashString
 .Identifier GlossaryTermId label
-.LongDescription GlossaryLongDescription
+.LongDescription UpdateGlossaryTermLongDescription
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription UpdateGlossaryTermShortDescription
 UpdateGlossaryTermResponse structure
 .GlossaryId GlossaryId
 .Id GlossaryTermId
-.LongDescription GlossaryLongDescription
+.LongDescription GlossaryTermLongDescription
 .Name GlossaryTermName
-.ShortDescription GlossaryShortDescription
+.ShortDescription GlossaryTermShortDescription
+UpdateGlossaryTermShortDescription string
 UpdateGlueIdentityCenterConfiguration operation in=UpdateGlueIdentityCenterConfigurationRequest out=UpdateGlueIdentityCenterConfigurationResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,OperationTimeoutException
 UpdateGlueIdentityCenterConfigurationRequest structure
 .Scopes IdentityCenterScopesList
@@ -6194,6 +6529,13 @@ UpdateSourceControlFromJobRequest structure
 .RepositoryOwner NameString
 UpdateSourceControlFromJobResponse structure
 .JobName NameString
+UpdateSystemTable operation in=UpdateSystemTableRequest out=UpdateSystemTableResponse err=AccessDeniedException,ConcurrentModificationException,InternalServiceException,InvalidInputException,OperationNotSupportedException,OperationTimeoutException,ResourceNumberLimitExceededException,ThrottlingException
+UpdateSystemTableRequest structure
+.Action TableAction
+.AdditionalConfiguration SystemTablesConfigurationMap
+.EncryptionConfiguration SystemTableEncryptionConfiguration
+.SystemTableType SystemTableType
+UpdateSystemTableResponse structure
 UpdateTable operation in=UpdateTableRequest out=UpdateTableResponse err=AlreadyExistsException,ConcurrentModificationException,EntityNotFoundException,FederationSourceException,FederationSourceRetryableException,GlueEncryptionException,InternalServiceException,InvalidInputException,OperationTimeoutException,ResourceNotReadyException,ResourceNumberLimitExceededException
 UpdateTableOptimizer operation in=UpdateTableOptimizerRequest out=UpdateTableOptimizerResponse err=AccessDeniedException,ConcurrentModificationException,EntityNotFoundException,InternalServiceException,InvalidInputException,ThrottlingException,ValidationException
 UpdateTableOptimizerRequest structure
@@ -6249,6 +6591,7 @@ UpdateXMLClassifierRequest structure
 .RowTag RowTag
 UpdatedAt timestamp
 UpdatedTimestamp string
+UpgradeConsent enum
 UpsertRedshiftTargetOptions structure
 .ConnectionName EnclosedInStringProperty
 .TableLocation EnclosedInStringProperty
@@ -6263,19 +6606,23 @@ UsageProfileDefinition structure
 .Name NameString
 UsageProfileDefinitionList list m=UsageProfileDefinition
 UserDefinedFunction structure
+.ArtifactLocation URI
 .CatalogId CatalogIdString
 .ClassName NameString
 .CreateTime Timestamp
 .DatabaseName NameString
 .FunctionName NameString
 .FunctionType FunctionType
+.GovernanceMode GovernanceMode
 .OwnerName NameString
 .OwnerType PrincipalType
 .ResourceUris ResourceUriList
 UserDefinedFunctionInput structure
+.ArtifactLocation URI
 .ClassName NameString
 .FunctionName NameString
 .FunctionType FunctionType
+.GovernanceMode GovernanceMode
 .OwnerName NameString
 .OwnerType PrincipalType
 .ResourceUris ResourceUriList
