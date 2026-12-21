@@ -28,7 +28,7 @@ func (h *Handler) typedOps() map[string]op.Operation {
 		"RegisterTaskDefinition": op.NewTyped[registerTaskDefinitionRequest, registerTaskDefinitionResponse](
 			"RegisterTaskDefinition", h.registerTaskDefinitionTyped,
 		),
-		"DescribeTaskDefinition": op.NewTyped[taskDefinitionRefRequest, describeTaskDefinitionResponse](
+		"DescribeTaskDefinition": op.NewTyped[describeTaskDefinitionRequest, describeTaskDefinitionResponse](
 			"DescribeTaskDefinition", h.describeTaskDefinitionTyped,
 		),
 		"ListTaskDefinitions": op.NewTyped[listTaskDefinitionsRequest, listTaskDefinitionsResponse](

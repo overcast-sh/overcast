@@ -105,6 +105,7 @@ func (f *fakeRDS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			`<DBInstanceIdentifier>%s</DBInstanceIdentifier>`+
 			`<DBInstanceStatus>creating</DBInstanceStatus>`+
 			`<DBInstanceArn>arn:aws:rds:us-east-1:000000000000:db:%s</DBInstanceArn>`+
+			`<DbiResourceId>db-ABCDEFGHIJKLMNOPQRSTUVWXYZ</DbiResourceId>`+
 			`<Endpoint><Address>%s.rds.overcast.test</Address><Port>3306</Port></Endpoint>`+
 			`</DBInstance></%sResult></%sResponse>`, action, action, id, id, id, action, action)
 
@@ -228,6 +229,9 @@ func TestRDSDBInstanceCreate_waitsForTheInstanceToBecomeAvailable(t *testing.T) 
 	// The endpoint attributes CreateDBInstance answered with must survive the
 	// wait; a GetAtt on Endpoint.Address is the most common reason a resource
 	// depends on this one.
+	if got := rCtx.Attributes["Database"]["DbiResourceId"]; got != "db-ABCDEFGHIJKLMNOPQRSTUVWXYZ" {
+		t.Errorf("DbiResourceId attribute = %q; want the created instance's", got)
+	}
 	if addr := rCtx.Attributes["Database"]["Endpoint.Address"]; addr == "" {
 		t.Errorf("Endpoint.Address attribute is empty; got %v", rCtx.Attributes["Database"])
 	}
