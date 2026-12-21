@@ -5,6 +5,8 @@ import (
 	"crypto"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/rsa"
@@ -73,6 +75,10 @@ func (h *Handler) initOps() {
 		// Crypto (asymmetric)
 		"Sign":   h.Sign,
 		"Verify": h.Verify,
+		// Key rotation
+		"EnableKeyRotation":    h.EnableKeyRotation,
+		"DisableKeyRotation":   h.DisableKeyRotation,
+		"GetKeyRotationStatus": h.GetKeyRotationStatus,
 		// Tags
 		"TagResource":      h.TagResource,
 		"UntagResource":    h.UntagResource,
@@ -586,63 +592,16 @@ func (h *Handler) Verify(w http.ResponseWriter, r *http.Request) {
 
 // GetPublicKey returns the public key for an asymmetric KMS key.
 func (h *Handler) GetPublicKey(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		KeyId string `json:"KeyId"`
-	}
+	var req keyIDRequest
 	if !serviceutil.DecodeJSON(w, r, &req) {
 		return
 	}
-	ctx := r.Context()
-	k, err := h.resolveKey(ctx, req.KeyId)
-	if err != nil || k == nil {
-		if k == nil {
-			protocol.WriteJSONError(w, r, errNotFound(req.KeyId))
-			return
-		}
-		protocol.WriteJSONError(w, r, protocol.ErrInternalError)
+	out, aerr := h.getPublicKeyTyped(r.Context(), &req)
+	if aerr != nil {
+		protocol.WriteJSONError(w, r, aerr)
 		return
 	}
-	if k.RSAPrivKey == nil {
-		protocol.WriteJSONError(w, r, &protocol.AWSError{
-			Code:       "UnsupportedOperationException",
-			Message:    "GetPublicKey is only supported for asymmetric keys.",
-			HTTPStatus: http.StatusBadRequest,
-		})
-		return
-	}
-	privKey, parseErr := parseRSAPrivateKey(k.RSAPrivKey)
-	if parseErr != nil {
-		protocol.WriteJSONError(w, r, protocol.ErrInternalError)
-		return
-	}
-	pubDER, marshalErr := x509.MarshalPKIXPublicKey(&privKey.PublicKey)
-	if marshalErr != nil {
-		protocol.WriteJSONError(w, r, protocol.ErrInternalError)
-		return
-	}
-	resp := map[string]any{
-		"KeyId":                 k.ARN,
-		"PublicKey":             pubDER,
-		"CustomerMasterKeySpec": k.KeySpec,
-		"KeySpec":               k.KeySpec,
-		"KeyUsage":              k.KeyUsage,
-	}
-	if k.KeyUsage == "SIGN_VERIFY" {
-		resp["SigningAlgorithms"] = []string{
-			"RSASSA_PKCS1_V1_5_SHA_256",
-			"RSASSA_PKCS1_V1_5_SHA_384",
-			"RSASSA_PKCS1_V1_5_SHA_512",
-			"RSASSA_PSS_SHA_256",
-			"RSASSA_PSS_SHA_384",
-			"RSASSA_PSS_SHA_512",
-		}
-	} else if k.KeyUsage == "ENCRYPT_DECRYPT" {
-		resp["EncryptionAlgorithms"] = []string{
-			"RSAES_OAEP_SHA_1",
-			"RSAES_OAEP_SHA_256",
-		}
-	}
-	protocol.WriteAWSJSON(w, r, http.StatusOK, resp, "application/x-amz-json-1.1")
+	protocol.WriteAWSJSON(w, r, http.StatusOK, out, "application/x-amz-json-1.1")
 }
 
 // ── UpdateAlias ──────────────────────────────────────────────────────────────
@@ -989,6 +948,16 @@ func generateKeyMaterial(k *Key) error {
 		der := x509.MarshalPKCS1PrivateKey(priv)
 		block := &pem.Block{Type: "RSA PRIVATE KEY", Bytes: der}
 		k.RSAPrivKey = pem.EncodeToMemory(block)
+	case "ECC_NIST_P256", "ECC_NIST_P384", "ECC_NIST_P521":
+		priv, err := ecdsa.GenerateKey(eccCurves[k.KeySpec], rand.Reader)
+		if err != nil {
+			return err
+		}
+		der, err := x509.MarshalECPrivateKey(priv)
+		if err != nil {
+			return err
+		}
+		k.ECPrivKey = pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: der})
 	default:
 		// For unrecognised specs, generate a 32-byte AES key as fallback.
 		key := make([]byte, 32)
@@ -998,6 +967,22 @@ func generateKeyMaterial(k *Key) error {
 		k.AESKey = key
 	}
 	return nil
+}
+
+// eccCurves maps the NIST ECC key specs to their curves.
+var eccCurves = map[string]elliptic.Curve{
+	"ECC_NIST_P256": elliptic.P256(),
+	"ECC_NIST_P384": elliptic.P384(),
+	"ECC_NIST_P521": elliptic.P521(),
+}
+
+// parseECPrivateKey decodes a PEM-encoded SEC 1 EC private key.
+func parseECPrivateKey(pemBytes []byte) (*ecdsa.PrivateKey, error) {
+	block, _ := pem.Decode(pemBytes)
+	if block == nil {
+		return nil, fmt.Errorf("kms: failed to decode PEM block")
+	}
+	return x509.ParseECPrivateKey(block.Bytes)
 }
 
 // parseRSAPrivateKey decodes a PEM-encoded RSA private key.

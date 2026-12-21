@@ -690,7 +690,7 @@ func (h *Handler) vpcHasInternetGateway(ctx context.Context, vpcID string) bool 
 	}
 	for _, igw := range igws {
 		for _, att := range igw.Attachments {
-			if att.VpcID == vpcID && att.State == "attached" {
+			if att.VpcID == vpcID && att.isAttached() {
 				return true
 			}
 		}
@@ -924,7 +924,7 @@ func (h *Handler) gatewayView(ctx context.Context) ([]*VPC, map[string]bool, *pr
 	attached := make(map[string]bool)
 	for _, igw := range igws {
 		for _, att := range igw.Attachments {
-			if att.State == "attached" {
+			if att.isAttached() {
 				attached[att.VpcID] = true
 			}
 		}

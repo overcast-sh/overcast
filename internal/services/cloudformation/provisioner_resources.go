@@ -1356,17 +1356,33 @@ func (h *kmsKeyHandler) Create(ctx context.Context, router http.Handler, cfg *co
 			return cleanupOnFailure(fmt.Errorf("DisableKey: %w", err))
 		}
 	}
-	// EnableKeyRotation is dispatched to the real (currently unmodeled)
-	// operation rather than silently dropped — this KMS emulation does not
-	// track rotation state at all, so a template that turns rotation on
-	// deserves a loud failure telling the CDK user that, not a key that
-	// quietly reports rotation off forever.
+	// EnableKeyRotation and RotationPeriodInDays go to the emulated KMS
+	// EnableKeyRotation operation, which stores the setting; a key that
+	// cannot rotate (asymmetric) fails the create the way AWS does.
 	if rotation, ok := props["EnableKeyRotation"]; ok && asBool(rotation) {
-		if _, err := internalJSON(ctx, router, rCtx.Region, "TrentService.EnableKeyRotation", map[string]any{"KeyId": resp.KeyMetadata.KeyID}); err != nil {
+		body, err := kmsEnableRotationBody(resp.KeyMetadata.KeyID, props)
+		if err != nil {
+			return cleanupOnFailure(err)
+		}
+		if _, err := internalJSON(ctx, router, rCtx.Region, "TrentService.EnableKeyRotation", body); err != nil {
 			return cleanupOnFailure(fmt.Errorf("EnableKeyRotation: %w", err))
 		}
 	}
 	return resp.KeyMetadata.KeyID, attrs, nil
+}
+
+// kmsEnableRotationBody builds the EnableKeyRotation request for a template's
+// EnableKeyRotation/RotationPeriodInDays pair.
+func kmsEnableRotationBody(keyID string, props map[string]any) (map[string]any, error) {
+	body := map[string]any{"KeyId": keyID}
+	if raw, ok := props["RotationPeriodInDays"]; ok {
+		days, err := cfnInt64(raw)
+		if err != nil {
+			return nil, fmt.Errorf("EnableKeyRotation: RotationPeriodInDays: %w", err)
+		}
+		body["RotationPeriodInDays"] = days
+	}
+	return body, nil
 }
 
 // DeleteWithProperties tears down the key, carrying the template's
@@ -1518,11 +1534,11 @@ func (h *kmsKeyHandler) Update(ctx context.Context, router http.Handler, _ *conf
 	newRotation := asBool(props["EnableKeyRotation"])
 	oldRotation := asBool(oldProps["EnableKeyRotation"])
 	if newRotation && !oldRotation {
-		// Dispatched to the real (currently unmodeled) operation so a template
-		// that turns rotation on gets a loud failure instead of a key that
-		// quietly reports rotation off forever — see the matching comment on
-		// Create.
-		if _, err := internalJSON(ctx, router, rCtx.Region, "TrentService.EnableKeyRotation", map[string]any{"KeyId": physicalID}); err != nil {
+		body, err := kmsEnableRotationBody(physicalID, props)
+		if err != nil {
+			return restorePolicy(err)
+		}
+		if _, err := internalJSON(ctx, router, rCtx.Region, "TrentService.EnableKeyRotation", body); err != nil {
 			return restorePolicy(fmt.Errorf("EnableKeyRotation: %w", err))
 		}
 	}

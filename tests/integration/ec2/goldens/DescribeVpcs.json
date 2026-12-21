@@ -3,5 +3,5 @@
   "headers": {
     "Content-Type": "text/xml"
   },
-  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-0000-0000-000000000000</requestId><vpcSet><item><vpcId>vpc-00000000</vpcId><state>available</state><cidrBlock>10.100.0.0/16</cidrBlock><dhcpOptionsId>dopt-00000000</dhcpOptionsId><instanceTenancy>default</instanceTenancy><isDefault>false</isDefault><cidrBlockAssociationSet></cidrBlockAssociationSet><tagSet><item><key>overcast:network-status</key><value>unbacked</value></item></tagSet></item></vpcSet></DescribeVpcsResponse>"
+  "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<DescribeVpcsResponse xmlns=\"http://ec2.amazonaws.com/doc/2016-11-15/\"><requestId>00000000-0000-0000-0000-000000000000</requestId><vpcSet><item><vpcId>vpc-00000000</vpcId><state>available</state><cidrBlock>10.100.0.0/16</cidrBlock><dhcpOptionsId>dopt-00000000</dhcpOptionsId><instanceTenancy>default</instanceTenancy><isDefault>false</isDefault><cidrBlockAssociationSet></cidrBlockAssociationSet><tagSet></tagSet></item></vpcSet></DescribeVpcsResponse>"
 }

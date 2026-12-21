@@ -135,10 +135,8 @@ Calls `CreatePolicyVersion` with `SetAsDefault=true`.
   change), `Enabled`, `Tags` (ad-hoc add/remove diff, same shape as the
   Lambda/Secrets Manager handlers — see the cross-cutting tag-diff item below)
 - `EnableKeyRotation` false→true is dispatched to `TrentService.EnableKeyRotation`
-  rather than applied: the KMS service does not model rotation state at all
-  (no `GetKeyRotationStatus`/`EnableKeyRotation`/`DisableKeyRotation` ops
-  exist), so the dispatch 501s and the create/update fails loudly instead of
-  silently reporting rotation off. `RotationPeriodInDays` rides along with it.
+  with `RotationPeriodInDays`; KMS stores the setting. Turning rotation off on
+  update is not dispatched yet.
 - Replacement: `KeySpec`, `KeyUsage`, `Origin`, `MultiRegion` — `Origin` other
   than `AWS_KMS` and `MultiRegion: true` are also rejected by `CreateKey`
   itself (#525), so a replacement can never actually apply a non-default

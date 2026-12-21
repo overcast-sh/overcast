@@ -64,7 +64,7 @@ type xmlModifyVpcAttributeResponse struct {
 	Return    bool     `xml:"return"`
 }
 
-// ModifyVpcAttribute modifies EnableDnsSupport and/or EnableDnsHostnames on a
+// ModifyVpcAttribute modifies the DNS and network address usage attributes of a
 // VPC. Real AWS accepts only one attribute per call; this handler accepts
 // either or both in one request since it is only ever called internally (by
 // the CloudFormation provisioner) rather than validated against a client SDK.
@@ -92,6 +92,10 @@ func (h *Handler) ModifyVpcAttribute(w http.ResponseWriter, r *http.Request) {
 		vpc.EnableDnsHostnames = strings.EqualFold(v, "true")
 		changed = true
 	}
+	if v := r.FormValue("EnableNetworkAddressUsageMetrics.Value"); v != "" {
+		vpc.EnableNetworkAddressUsageMetrics = strings.EqualFold(v, "true")
+		changed = true
+	}
 	if changed {
 		if aerr := h.store.putVPC(r.Context(), vpc); aerr != nil {
 			protocol.WriteEC2QueryXMLError(w, r, aerr)
@@ -114,6 +118,9 @@ type xmlDescribeVpcAttributeResponse struct {
 	VpcID              string           `xml:"vpcId"`
 	EnableDnsSupport   *xmlAttributeVal `xml:"enableDnsSupport,omitempty"`
 	EnableDnsHostnames *xmlAttributeVal `xml:"enableDnsHostnames,omitempty"`
+	// EnableNetworkAddressUsageMetrics is the value the AWS Terraform provider
+	// waits for after CreateVpc; without it aws_vpc never leaves "creating".
+	EnableNetworkAddressUsageMetrics *xmlAttributeVal `xml:"enableNetworkAddressUsageMetrics,omitempty"`
 }
 
 type xmlAttributeVal struct {
@@ -149,6 +156,23 @@ func (h *Handler) describeVpcAttribute(ctx context.Context, vpcID, attr string) 
 		resp.EnableDnsSupport = &xmlAttributeVal{Value: vpc.EnableDnsSupport}
 	case "enableDnsHostnames":
 		resp.EnableDnsHostnames = &xmlAttributeVal{Value: vpc.EnableDnsHostnames}
+	case "enableNetworkAddressUsageMetrics":
+		// Off for every VPC until ModifyVpcAttribute turns it on.
+		resp.EnableNetworkAddressUsageMetrics = &xmlAttributeVal{Value: vpc.EnableNetworkAddressUsageMetrics}
+	case "":
+		return nil, &protocol.AWSError{
+			Code:       "MissingParameter",
+			Message:    "The request must contain the parameter Attribute",
+			HTTPStatus: http.StatusBadRequest,
+		}
+	default:
+		// AWS enumerates the three attributes above; anything else is
+		// refused rather than answered with no value.
+		return nil, &protocol.AWSError{
+			Code:       "InvalidParameterValue",
+			Message:    fmt.Sprintf("Value (%s) for parameter attribute is invalid. Unknown attribute.", attr),
+			HTTPStatus: http.StatusBadRequest,
+		}
 	}
 	return resp, nil
 }
@@ -319,6 +343,7 @@ func (h *Handler) CreateNetworkInterface(w http.ResponseWriter, r *http.Request)
 		PrivateIPAddress:   realPrivateIP,
 		Status:             "available",
 		MacAddress:         mac,
+		GroupIDs:           parseIndexedParam(r, "SecurityGroupId"),
 	}
 	if aerr := h.store.putNetworkInterface(r.Context(), eni); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)

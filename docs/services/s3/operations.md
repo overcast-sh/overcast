@@ -1,6 +1,6 @@
 ---
 title: "S3 operations"
-description: "Every S3 operation Overcast declares — 45 of 53 implemented — with status, behaviour notes and a link to the AWS API reference for each."
+description: "Every S3 operation Overcast declares — 55 of 62 implemented — with status, behaviour notes and a link to the AWS API reference for each."
 section: "Service Reference"
 tags:
   - docs
@@ -13,18 +13,18 @@ tags:
 
 # S3 operations
 
-45 of 53 listed operations are implemented. Back to [S3](../s3.md).
+55 of 62 listed operations are implemented. Back to [S3](../s3.md).
 
 ## Summary
 
 | Category          | ✅ Supported | ⚠️ Partial | ❌ Unsupported |
 | ----------------- | ------------ | ---------- | -------------- |
-| Buckets           | 8            |            |                |
+| Buckets           | 9            | 8          |                |
 | CORS              | 1            | 2          |                |
 | Website           | 1            | 2          |                |
 | Objects           | 11           |            | 3              |
 | Multipart uploads | 6            |            | 1              |
-| ACLs & policies   | 3            |            | 4              |
+| ACLs & policies   | 3            | 1          | 3              |
 | Versioning        | 3            |            |                |
 | Tagging           | 3            |            |                |
 | Lifecycle         | 2            | 1          |                |
@@ -36,16 +36,25 @@ tags:
 
 ### Buckets
 
-| Operation                | Status       | Notes                                                                    | AWS Docs                                                                                |
-| ------------------------ | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `CreateBucket`           | ✅ Supported | Account regional namespaces via x-amz-bucket-namespace: account-regional | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html)           |
-| `DeleteBucket`           | ✅ Supported | Bucket must be empty                                                     | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucket.html)           |
-| `HeadBucket`             | ✅ Supported |                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadBucket.html)             |
-| `ListBuckets`            | ✅ Supported |                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html)            |
-| `GetBucketLocation`      | ✅ Supported |                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLocation.html)      |
-| `GetBucketEncryption`    | ✅ Supported | Returns default SSE-S3 config; stores AES256/KMS bucket encryption rules | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketEncryption.html)    |
-| `PutBucketEncryption`    | ✅ Supported | Stores AES256/KMS bucket encryption rules                                | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html)    |
-| `DeleteBucketEncryption` | ✅ Supported |                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketEncryption.html) |
+| Operation                          | Status       | Notes                                                                                                                                                         | AWS Docs                                                                                          |
+| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `CreateBucket`                     | ✅ Supported | Account regional namespaces via x-amz-bucket-namespace: account-regional                                                                                      | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html)                     |
+| `DeleteBucket`                     | ✅ Supported | Bucket must be empty                                                                                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucket.html)                     |
+| `HeadBucket`                       | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadBucket.html)                       |
+| `ListBuckets`                      | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html)                      |
+| `GetBucketLocation`                | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLocation.html)                |
+| `GetBucketEncryption`              | ✅ Supported | Returns default SSE-S3 config; stores AES256/KMS bucket encryption rules                                                                                      | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketEncryption.html)              |
+| `PutBucketEncryption`              | ✅ Supported | Stores AES256/KMS bucket encryption rules                                                                                                                     | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html)              |
+| `DeleteBucketEncryption`           | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketEncryption.html)           |
+| `GetBucketAccelerateConfiguration` | ⚠️ Partial   | Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers                                                                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAccelerateConfiguration.html) |
+| `GetBucketRequestPayment`          | ⚠️ Partial   | Always BucketOwner                                                                                                                                            | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketRequestPayment.html)          |
+| `GetBucketLogging`                 | ⚠️ Partial   | Always an empty BucketLoggingStatus; no server access logging is configured                                                                                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLogging.html)                 |
+| `GetBucketReplication`             | ⚠️ Partial   | Always 404 ReplicationConfigurationNotFoundError; replication is not configurable                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketReplication.html)             |
+| `GetObjectLockConfiguration`       | ⚠️ Partial   | Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable                                                                              | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectLockConfiguration.html)       |
+| `GetBucketOwnershipControls`       | ⚠️ Partial   | Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable                                                                            | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketOwnershipControls.html)       |
+| `GetPublicAccessBlock`             | ⚠️ Partial   | Returns the four settings PutPublicAccessBlock stored, 404 NoSuchPublicAccessBlockConfiguration until then; the settings are not enforced on ACLs or policies | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html)             |
+| `PutPublicAccessBlock`             | ⚠️ Partial   | Stores the four settings; they are not enforced on ACLs or policies                                                                                           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutPublicAccessBlock.html)             |
+| `DeletePublicAccessBlock`          | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.html)          |
 
 ### CORS
 
@@ -96,15 +105,15 @@ tags:
 
 ### ACLs & policies
 
-| Operation            | Status         | Notes             | AWS Docs                                                                            |
-| -------------------- | -------------- | ----------------- | ----------------------------------------------------------------------------------- |
-| `GetBucketAcl`       | ❌ Unsupported | stub; returns 501 | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAcl.html)       |
-| `PutBucketAcl`       | ❌ Unsupported | stub; returns 501 | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketAcl.html)       |
-| `GetObjectAcl`       | ❌ Unsupported | stub; returns 501 | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectAcl.html)       |
-| `PutObjectAcl`       | ❌ Unsupported | stub; returns 501 | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObjectAcl.html)       |
-| `GetBucketPolicy`    | ✅ Supported   |                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketPolicy.html)    |
-| `PutBucketPolicy`    | ✅ Supported   |                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketPolicy.html)    |
-| `DeleteBucketPolicy` | ✅ Supported   |                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketPolicy.html) |
+| Operation            | Status         | Notes                                                                                                                       | AWS Docs                                                                            |
+| -------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `GetBucketAcl`       | ⚠️ Partial     | Always the account as owner with one FULL_CONTROL grant to it; PutBucketAcl is not implemented, so no other grant can exist | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAcl.html)       |
+| `PutBucketAcl`       | ❌ Unsupported | stub; returns 501                                                                                                           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketAcl.html)       |
+| `GetObjectAcl`       | ❌ Unsupported | stub; returns 501                                                                                                           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectAcl.html)       |
+| `PutObjectAcl`       | ❌ Unsupported | stub; returns 501                                                                                                           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObjectAcl.html)       |
+| `GetBucketPolicy`    | ✅ Supported   |                                                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketPolicy.html)    |
+| `PutBucketPolicy`    | ✅ Supported   |                                                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketPolicy.html)    |
+| `DeleteBucketPolicy` | ✅ Supported   |                                                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketPolicy.html) |
 
 ### Versioning
 

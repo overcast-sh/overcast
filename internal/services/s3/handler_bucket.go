@@ -905,7 +905,8 @@ func (h *Handler) ListObjectsV2(w http.ResponseWriter, r *http.Request) {
 	// ListBuckets already report.
 	var owner *ownerXML
 	if fetchOwner {
-		owner = &ownerXML{ID: h.cfg.AccountID, DisplayName: "overcast"}
+		bo := h.bucketOwner()
+		owner = &bo
 	}
 
 	// Build typed response slices.

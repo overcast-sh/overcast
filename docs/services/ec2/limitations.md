@@ -31,7 +31,9 @@ the backing network, internet gateways and overlapping CIDRs — are in
 | VPC peering | `pending-acceptance` → `active` → `deleted` | No cross-network routing. Peered VPCs cannot communicate |
 | VPC endpoints | Gateway and interface types, always `available` | No private-link path |
 
-Not emulated at all: network ACLs, VPC flow logs, and DHCP option sets beyond a
+Network ACLs exist only as the default ACL each VPC is created with, readable
+through `DescribeNetworkAcls` and not enforced; there is no way to create or
+change one. VPC flow logs are not emulated, and DHCP option sets are a
 fabricated default response.
 
 Lambda is the one place a VPC has a real data plane: a function with a

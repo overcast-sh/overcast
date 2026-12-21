@@ -135,7 +135,7 @@ func TestRoutedEgress_realDaemonDefaultRouteFollowsTheEgressNetwork(t *testing.T
 
 	// When: the subnet's route table gains a default route to an attached
 	// internet gateway, and the placements are revisited.
-	igw := &InternetGateway{InternetGatewayID: "igw-egr" + suffix[:8], Attachments: []IGWAttachment{{VpcID: vpc.VpcID, State: "attached"}}}
+	igw := &InternetGateway{InternetGatewayID: "igw-egr" + suffix[:8], Attachments: []IGWAttachment{{VpcID: vpc.VpcID, State: "available"}}}
 	if aerr := h.store.putInternetGateway(ctx, igw); aerr != nil {
 		t.Fatal(aerr.Message)
 	}

@@ -14,8 +14,8 @@ import (
 // #525 — properties CDK sends on AWS::KMS::Key that CloudFormation parsed
 // into nothing: PendingWindowInDays (dropped on Delete, hardcoded to 7
 // instead), Tags (never forwarded to CreateKey at all), and Origin /
-// MultiRegion / EnableKeyRotation (silently accepted and ignored instead of
-// failing loudly for values the emulator cannot honour).
+// MultiRegion (silently accepted and ignored instead of failing loudly for
+// values the emulator cannot honour). EnableKeyRotation is honoured.
 
 func kmsPropsKeyTemplate(extraProps string) string {
 	props := `"KeySpec":"SYMMETRIC_DEFAULT"`
@@ -203,15 +203,61 @@ func TestCreateStack_KMSKeyRejectsMultiRegion(t *testing.T) {
 	waitForStackStatus(t, srv, stackName, "ROLLBACK_COMPLETE")
 }
 
-// EnableKeyRotation:true (CDK's `enableKeyRotation: true`, a very common
-// setting) used to be silently dropped: the stack came up CREATE_COMPLETE
-// with a key that would never rotate and no record that rotation was ever
-// requested. The emulator does not model rotation state at all, so this must
-// now fail the resource loudly rather than keep lying about it.
-func TestCreateStack_KMSKeyRejectsEnableKeyRotation(t *testing.T) {
+func kmsRotationStatus(t *testing.T, srv *helpers.TestServer, keyID string) (enabled bool, days int) {
+	t.Helper()
+	resp := kmsJSONCall(t, srv, "GetKeyRotationStatus", map[string]any{"KeyId": keyID})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	var out struct {
+		KeyRotationEnabled   bool `json:"KeyRotationEnabled"`
+		RotationPeriodInDays int  `json:"RotationPeriodInDays"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatalf("decode GetKeyRotationStatus: %v", err)
+	}
+	return out.KeyRotationEnabled, out.RotationPeriodInDays
+}
+
+// EnableKeyRotation:true (CDK's `enableKeyRotation: true`) reaches the KMS
+// EnableKeyRotation operation, so GetKeyRotationStatus reports it.
+func TestCreateStack_KMSKeyEnableKeyRotationEnablesRotation(t *testing.T) {
 	srv := helpers.NewTestServer(t)
 	stackName := "kms-enable-rotation"
 	template := kmsPropsKeyTemplate(`"EnableKeyRotation":true`)
+
+	resp := cfnQuery(t, srv, "CreateStack", url.Values{"StackName": {stackName}, "TemplateBody": {template}})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	waitForStackStatus(t, srv, stackName, "CREATE_COMPLETE")
+
+	if enabled, _ := kmsRotationStatus(t, srv, kmsKeyPhysicalID(t, srv, stackName)); !enabled {
+		t.Fatal("KeyRotationEnabled = false, want true")
+	}
+}
+
+// RotationPeriodInDays is forwarded to EnableKeyRotation.
+func TestCreateStack_KMSKeyForwardsRotationPeriodInDays(t *testing.T) {
+	srv := helpers.NewTestServer(t)
+	stackName := "kms-rotation-period"
+	template := kmsPropsKeyTemplate(`"EnableKeyRotation":true,"RotationPeriodInDays":90`)
+
+	resp := cfnQuery(t, srv, "CreateStack", url.Values{"StackName": {stackName}, "TemplateBody": {template}})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	waitForStackStatus(t, srv, stackName, "CREATE_COMPLETE")
+
+	enabled, days := kmsRotationStatus(t, srv, kmsKeyPhysicalID(t, srv, stackName))
+	if !enabled || days != 90 {
+		t.Fatalf("rotation = (%v, %d days), want (true, 90)", enabled, days)
+	}
+}
+
+// AWS rejects automatic rotation on an asymmetric key (KMS answers
+// UnsupportedOperationException), so the resource fails and the stack rolls back.
+func TestCreateStack_KMSKeyRejectsEnableKeyRotationOnAsymmetricKey(t *testing.T) {
+	srv := helpers.NewTestServer(t)
+	stackName := "kms-enable-rotation-ecc"
+	template := `{"Resources":{"Key":{"Type":"AWS::KMS::Key","Properties":{"KeySpec":"ECC_NIST_P256","KeyUsage":"SIGN_VERIFY","EnableKeyRotation":true}}}}`
 
 	resp := cfnQuery(t, srv, "CreateStack", url.Values{"StackName": {stackName}, "TemplateBody": {template}})
 	defer resp.Body.Close()

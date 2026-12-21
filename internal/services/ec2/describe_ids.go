@@ -254,6 +254,12 @@ var internetGatewayIDScope = newIDScope("igw",
 	"InvalidInternetGatewayID.NotFound", "The internetGateway ID '%s' does not exist",
 	"InvalidInternetGatewayId.Malformed")
 
+// networkAclIDScope — InvalidNetworkAclID.NotFound /
+// InvalidNetworkAclId.Malformed, with the same ID/Id split as the route table.
+var networkAclIDScope = newIDScope("acl",
+	"InvalidNetworkAclID.NotFound", "The networkAcl ID '%s' does not exist",
+	"InvalidNetworkAclId.Malformed")
+
 // networkInterfaceIDScope — InvalidNetworkInterfaceID.NotFound /
 // InvalidNetworkInterfaceId.Malformed. Third of the three #1708 left blank,
 // and documented. The reference also carries a bare
@@ -375,6 +381,7 @@ var describeIDScopes = map[string][]idScope{
 	"DescribeSecurityGroups":        {securityGroupIDScope},
 	"DescribeRouteTables":           {routeTableIDScope},
 	"DescribeInternetGateways":      {internetGatewayIDScope},
+	"DescribeNetworkAcls":           {networkAclIDScope},
 	"DescribeNetworkInterfaces":     {networkInterfaceIDScope},
 	"DescribeInstances":             {instanceIDScope},
 	"DescribeAddresses":             {allocationIDScope, publicIPScope},

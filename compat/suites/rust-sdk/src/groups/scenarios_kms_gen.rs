@@ -672,20 +672,6 @@ impl ServiceGroup for ScenariosKms {
         {
             let client = self.client.clone();
             impls.insert(
-                "kms-gen-probe:GetKeyRotationStatus".to_string(),
-                Arc::new(move |ctx: TestContext| {
-                    let client = client.clone();
-                    Box::pin(async move {
-                        GROUP_KMS_GEN_PROBE
-                            .run_test(&ctx, "GetKeyRotationStatus", test_kms_gen_probe_get_key_rotation_status(&client))
-                            .await
-                    })
-                }),
-            );
-        }
-        {
-            let client = self.client.clone();
-            impls.insert(
                 "kms-gen-probe:GetParametersForImport".to_string(),
                 Arc::new(move |ctx: TestContext| {
                     let client = client.clone();
@@ -2912,36 +2898,6 @@ fn test_kms_gen_probe_describe_custom_key_stores(client: &aws_sdk_kms::Client) -
         assert: vec![
             scenario::response_field(vec![
                 scenario::non_empty("$.Truncated"),
-            ]),
-        ],
-    }
-}
-
-fn test_kms_gen_probe_get_key_rotation_status(client: &aws_sdk_kms::Client) -> Test {
-    Test {
-        call: Call {
-            op: "GetKeyRotationStatus",
-            params: scenario::lit(::serde_json::json!({"KeyId": "00000000-0000-0000-0000-000000000000"})),
-            export: Vec::new(),
-            invoke: {
-                let client = client.clone();
-                scenario::invoker(move |_b| {
-                    let client = client.clone();
-                    Box::pin(async move {
-                        let capture = scenario::Capture::new();
-                        let request = client
-                            .get_key_rotation_status()
-                            .key_id("00000000-0000-0000-0000-000000000000")
-                            .customize()
-                            .interceptor(capture.clone());
-                        Ok(scenario::observe(request.send().await, &capture))
-                    })
-                })
-            },
-        },
-        assert: vec![
-            scenario::response_field(vec![
-                scenario::non_empty("$.KeyId"),
             ]),
         ],
     }

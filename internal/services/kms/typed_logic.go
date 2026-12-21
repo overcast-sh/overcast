@@ -692,17 +692,28 @@ func (h *Handler) getPublicKeyTyped(ctx context.Context, req *keyIDRequest) (*ge
 	if aerr != nil {
 		return nil, aerr
 	}
-	if k.RSAPrivKey == nil {
+	var pub any
+	switch {
+	case k.RSAPrivKey != nil:
+		priv, err := parseRSAPrivateKey(k.RSAPrivKey)
+		if err != nil {
+			return nil, protocol.ErrInternalError
+		}
+		pub = &priv.PublicKey
+	case k.ECPrivKey != nil:
+		priv, err := parseECPrivateKey(k.ECPrivKey)
+		if err != nil {
+			return nil, protocol.ErrInternalError
+		}
+		pub = &priv.PublicKey
+	default:
 		return nil, &protocol.AWSError{
 			Code: "UnsupportedOperationException", Message: "GetPublicKey is only supported for asymmetric keys.",
 			HTTPStatus: 400,
 		}
 	}
-	privKey, err := parseRSAPrivateKey(k.RSAPrivKey)
-	if err != nil {
-		return nil, protocol.ErrInternalError
-	}
-	pubDER, err := x509.MarshalPKIXPublicKey(&privKey.PublicKey)
+	// DER-encoded X.509 SubjectPublicKeyInfo, as AWS returns for every key spec.
+	pubDER, err := x509.MarshalPKIXPublicKey(pub)
 	if err != nil {
 		return nil, protocol.ErrInternalError
 	}
@@ -714,12 +725,11 @@ func (h *Handler) getPublicKeyTyped(ctx context.Context, req *keyIDRequest) (*ge
 		KeyUsage:              k.KeyUsage,
 	}
 	if k.KeyUsage == "SIGN_VERIFY" {
-		resp.SigningAlgorithms = []string{
-			"RSASSA_PKCS1_V1_5_SHA_256", "RSASSA_PKCS1_V1_5_SHA_384", "RSASSA_PKCS1_V1_5_SHA_512",
-			"RSASSA_PSS_SHA_256", "RSASSA_PSS_SHA_384", "RSASSA_PSS_SHA_512",
-		}
-	} else if k.KeyUsage == "ENCRYPT_DECRYPT" {
+		resp.SigningAlgorithms = keySpecSigningAlgorithms[k.KeySpec]
+	} else if k.KeyUsage == "ENCRYPT_DECRYPT" && k.RSAPrivKey != nil {
 		resp.EncryptionAlgorithms = []string{"RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"}
+	} else if k.KeyUsage == "KEY_AGREEMENT" && k.ECPrivKey != nil {
+		resp.KeyAgreementAlgorithms = []string{"ECDH"}
 	}
 	return resp, nil
 }

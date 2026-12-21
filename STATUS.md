@@ -14,7 +14,7 @@
 
 | Service     | Ops | Highlights                                                                                                       |
 | ----------- | --- | ---------------------------------------------------------------------------------------------------------------- |
-| S3          | 53  | Bucket CRUD, object CRUD, list, copy, multipart, notifications                                                   |
+| S3          | 62  | Bucket CRUD, object CRUD, list, copy, multipart, notifications                                                   |
 | SQS         | 21  | Queue + message CRUD, batches, purge, attributes, visibility, DLQ, FIFO, long polling                            |
 | DynamoDB    | 28  | Table/item CRUD, Scan, Query, Streams, TTL, batch ops, transactions                                              |
 | Lambda      | 64  | Function CRUD, Invoke (Docker), versions, aliases, layers, event source mappings, function URLs (Host-routed invoke); resource policies stored always, **opt-in** enforcement for service-originated invokes (`OVERCAST_ENFORCE_LAMBDA_RESOURCE_POLICY`, default off) |
@@ -22,7 +22,7 @@
 | AppSync     | 81  | Full CRUD, GraphQL execution (NONE/HTTP/Lambda/DynamoDB), CloudFormation/CDK provisioning, merged APIs, Events API, channel namespaces |
 | CloudFront  | 88  | Distribution CRUD, invalidations, OAC/OAI, cache policies, CloudFront Functions, key groups, field-level encrypt |
 | Cognito     | 70  | User Pools + Clients, Users, Auth flows, TOTP MFA, Groups, RS256 JWT + JWKS endpoint                             |
-| EC2 / VPC   | 79  | Instances, VPCs, subnets, security groups, key pairs, route tables, IGWs, VPC peering                            |
+| EC2 / VPC   | 81  | Instances, VPCs, subnets, security groups, key pairs, route tables, IGWs, VPC peering                            |
 | SNS         | 30  | Topics, subscriptions (SQS/email), Publish/PublishBatch, FilterPolicy message filtering                          |
 | Step Functions | 37 | Whole API plus a real ASL interpreter for JSONPath and JSONata: all eight state types, concurrent Parallel/Map, distributed Map with map runs, variables, Retry/Catch, callbacks and activities, redrive, TestState, optimized and aws-sdk integrations |
 
@@ -33,7 +33,7 @@
 | IAM             | 74  | Users, roles, groups, policies, instance profiles; real policy simulation, **opt-in** request-time enforcement (`OVERCAST_ENFORCE_IAM`, default off)                                                                                                                                    |
 | ECS             | 48  | Clusters, task definitions, tasks (Docker), services with reconciler                                                                                                                                       |
 | ECR             | 25  | Repository CRUD + registry metadata (DescribeRegistry), image metadata (PutImage/DescribeImages/BatchGetImage/BatchDeleteImage/DescribeImageScanFindings), auth token, repository+lifecycle policies, tags |
-| KMS             | 34  | Keys, aliases, symmetric AES-256-GCM + RSA-2048 signing                                                                                                                                                    |
+| KMS             | 37  | Keys, aliases, symmetric AES-256-GCM, RSA-2048 + ECDSA signing, rotation status                                                                                                                                                 |
 | Kinesis         | 23  | Streams, records, shards, tags, retention                                                                                                                                                                  |
 | EventBridge     | 31  | Event buses, rules, targets, PutEvents, tags                                                                                                                                                               |
 | Scheduler       | 12  | Schedule groups, schedules, tags, clock-driven target firing, incl. universal `aws-sdk:` targets                                                                                                           |
@@ -67,7 +67,7 @@
 
 | Service         | Ops |
 | --------------- | --- |
-| S3              | 53  |
+| S3              | 62  |
 | SQS             | 21  |
 | DynamoDB        | 28  |
 | Lambda          | 64  |
@@ -75,13 +75,13 @@
 | AppSync         | 81  |
 | CloudFront      | 88  |
 | Cognito         | 70  |
-| EC2 / VPC       | 79  |
+| EC2 / VPC       | 81  |
 | SNS             | 30  |
 | Step Functions  | 37  |
 | IAM             | 74  |
 | ECS             | 48  |
 | ECR             | 25  |
-| KMS             | 34  |
+| KMS             | 37  |
 | Kinesis         | 23  |
 | EventBridge     | 31  |
 | Scheduler       | 12  |

@@ -125,7 +125,7 @@ func (h *Handler) egressView(ctx context.Context) (*egressView, *protocol.AWSErr
 	}
 	for _, igw := range igws {
 		for _, att := range igw.Attachments {
-			if att.State == "attached" {
+			if att.isAttached() {
 				v.igwAttachedTo[igw.InternetGatewayID] = att.VpcID
 			}
 		}

@@ -4115,13 +4115,6 @@
       "suite": "python-sdk",
       "service": "kms",
       "group": "kms-gen-probe",
-      "test": "GetKeyRotationStatus",
-      "status": "unimplemented"
-    },
-    {
-      "suite": "python-sdk",
-      "service": "kms",
-      "group": "kms-gen-probe",
       "test": "GetParametersForImport",
       "status": "unimplemented"
     },

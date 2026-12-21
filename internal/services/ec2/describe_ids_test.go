@@ -127,6 +127,7 @@ func TestDescribeIDScopes_carryAWSsOwnCodes(t *testing.T) {
 		"DescribeSecurityGroups":    {{"sg", "InvalidGroup.NotFound", "InvalidGroupId.Malformed"}},
 		"DescribeRouteTables":       {{"rtb", "InvalidRouteTableID.NotFound", "InvalidRouteTableId.Malformed"}},
 		"DescribeInternetGateways":  {{"igw", "InvalidInternetGatewayID.NotFound", "InvalidInternetGatewayId.Malformed"}},
+		"DescribeNetworkAcls":       {{"acl", "InvalidNetworkAclID.NotFound", "InvalidNetworkAclId.Malformed"}},
 		"DescribeNetworkInterfaces": {{"eni", "InvalidNetworkInterfaceID.NotFound", "InvalidNetworkInterfaceId.Malformed"}},
 		"DescribeInstances":         {{"i", "InvalidInstanceID.NotFound", "InvalidInstanceID.Malformed"}},
 		"DescribeAddresses": {

@@ -4079,13 +4079,6 @@
       "suite": "dotnet-sdk",
       "service": "kms",
       "group": "kms-gen-probe",
-      "test": "GetKeyRotationStatus",
-      "status": "unimplemented"
-    },
-    {
-      "suite": "dotnet-sdk",
-      "service": "kms",
-      "group": "kms-gen-probe",
       "test": "GetParametersForImport",
       "status": "unimplemented"
     },

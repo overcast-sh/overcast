@@ -230,7 +230,7 @@ func (h *Handler) AttachInternetGateway(w http.ResponseWriter, r *http.Request) 
 	// recording a gateway the network does not reflect, which is what a 200
 	// over a swallowed failure used to do (#1569). See changeVPCGateway.
 	if aerr := h.changeVPCGateway(r.Context(), vpcID, true, func() *protocol.AWSError {
-		igw.Attachments = append(igw.Attachments, IGWAttachment{VpcID: vpcID, State: "attached"})
+		igw.Attachments = append(igw.Attachments, IGWAttachment{VpcID: vpcID, State: igwAttachmentAttached})
 		return h.store.putInternetGateway(r.Context(), igw)
 	}); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)

@@ -68,7 +68,6 @@ func ScenariosKms(c *clients.Clients) ServiceGroup {
 			"kms-gen-key:CancelKeyDeletion":               g.testKmsGenKeyCancelKeyDeletion,
 			"kms-gen-key:ScheduleKeyDeletionFinal":        g.testKmsGenKeyScheduleKeyDeletionFinal,
 			"kms-gen-probe:DescribeCustomKeyStores":       g.testKmsGenProbeDescribeCustomKeyStores,
-			"kms-gen-probe:GetKeyRotationStatus":          g.testKmsGenProbeGetKeyRotationStatus,
 			"kms-gen-probe:GetParametersForImport":        g.testKmsGenProbeGetParametersForImport,
 			"kms-gen-probe:ListKeyRotations":              g.testKmsGenProbeListKeyRotations,
 		},
@@ -1513,28 +1512,6 @@ func (g *kmsScenarios) testKmsGenProbeDescribeCustomKeyStores(ctx context.Contex
 		Assert: []scenario.Clause{
 			scenario.ResponseField(
 				scenario.NonEmpty("$.Truncated"),
-			),
-		},
-	})
-}
-
-func (g *kmsScenarios) testKmsGenProbeGetKeyRotationStatus(ctx context.Context, t *harness.TestContext) error {
-	return groupKmsGenProbe.RunTest(ctx, t, "GetKeyRotationStatus", scenario.Test{
-		Call: scenario.Call{
-			Op:     "GetKeyRotationStatus",
-			Params: `{"KeyId":"00000000-0000-0000-0000-000000000000"}`,
-			Build: func(b *scenario.Binder) any {
-				in := &kms.GetKeyRotationStatusInput{}
-				in.KeyId = aws.String("00000000-0000-0000-0000-000000000000")
-				return in
-			},
-			Send: func(ctx context.Context, in any) (any, error) {
-				return g.cl().GetKeyRotationStatus(ctx, in.(*kms.GetKeyRotationStatusInput))
-			},
-		},
-		Assert: []scenario.Clause{
-			scenario.ResponseField(
-				scenario.NonEmpty("$.KeyId"),
 			),
 		},
 	})
