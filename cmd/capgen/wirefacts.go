@@ -74,8 +74,9 @@ import (
 // Athena is recorded on purpose (#2365). AWS moved its SDKs from awsJson1.1 to
 // restJson1 and the models dropped the `AmazonAthena.` target prefix, but
 // botocore before 1.44.17, AWS CLI v2 before 2.43.1 and every SDK pinned to an
-// older release still send it, so Overcast serves both wires. The entry goes
-// when those releases are old enough to stop supporting.
+// older release still send it, so Overcast serves both wires. Remove the entry
+// when awsJson1.1 Athena clients no longer need to be served, i.e. after
+// botocore <1.44.17 and AWS CLI <=2.43.0 are out of use.
 var unmodeledTargetPrefixes = map[string]string{
 	"athena": "serves awsJson1.1 for SDKs older than the restJson1 move; restJson1 is registered too (#2365)",
 }

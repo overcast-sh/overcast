@@ -11,16 +11,20 @@ package athena
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/go-chi/chi/v5"
 
 	"github.com/overcast-sh/overcast/internal/awsapi"
+	"github.com/overcast-sh/overcast/internal/awsshapes"
 	"github.com/overcast-sh/overcast/internal/protocol"
 	"github.com/overcast-sh/overcast/internal/protocol/codec"
 )
@@ -128,11 +132,45 @@ func uriLabels(uri string) []string {
 	return labels
 }
 
+// queryMembers returns the query-bound members of an operation's input, keyed
+// by query parameter name, from the model's shape table. The table is decoded
+// on first use rather than at construction.
+func queryMembers(operation string) (map[string]string, error) {
+	svc, ok, err := awsshapes.Lookup("athena")
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, errors.New("athena has no shape table")
+	}
+	op, ok := svc.Operation(operation)
+	if !ok || op.Input == nil {
+		return nil, fmt.Errorf("athena operation %s is not in the shape table", operation)
+	}
+	out := map[string]string{}
+	for _, m := range op.Input.Members {
+		if m.Query != "" {
+			out[m.Query] = m.Name
+		}
+	}
+	return out, nil
+}
+
 func (s *Service) restHandler(b restBinding) http.HandlerFunc {
 	typed := s.typedOp[b.name]
 	labels := uriLabels(b.uri)
+	var (
+		once    sync.Once
+		queries map[string]string
+		qerr    error
+	)
 	return func(w http.ResponseWriter, r *http.Request) {
-		doc, aerr := restDocument(r, labels)
+		once.Do(func() { queries, qerr = queryMembers(b.name) })
+		if qerr != nil {
+			codec.RESTJSON.WriteError(w, r, errInternal(qerr))
+			return
+		}
+		doc, aerr := restDocument(r, labels, queries)
 		if aerr != nil {
 			codec.RESTJSON.WriteError(w, r, aerr)
 			return
@@ -146,8 +184,10 @@ func (s *Service) restHandler(b restBinding) http.HandlerFunc {
 // restDocument builds the JSON document an operation's input decodes from: the
 // request body, then the URI labels, then the query members. A label or query
 // member wins over a body member of the same name, as it does in Smithy, where
-// a bound member is never in the body.
-func restDocument(r *http.Request, labels []string) (map[string]any, *protocol.AWSError) {
+// a bound member is never in the body. Only the query parameters the binding
+// declares (queries, parameter name to member name) are folded in; any other
+// parameter is ignored.
+func restDocument(r *http.Request, labels []string, queries map[string]string) (map[string]any, *protocol.AWSError) {
 	doc := map[string]any{}
 	if r.Body != nil {
 		raw, err := io.ReadAll(r.Body)
@@ -172,11 +212,15 @@ func restDocument(r *http.Request, labels []string) (map[string]any, *protocol.A
 		doc[name] = raw
 	}
 	for name, values := range r.URL.Query() {
-		value, aerr := restQueryValue(name, values)
+		member, declared := queries[name]
+		if !declared || len(values) == 0 {
+			continue
+		}
+		value, aerr := restQueryValue(member, values)
 		if aerr != nil {
 			return nil, aerr
 		}
-		doc[name] = value
+		doc[member] = value
 	}
 	return doc, nil
 }

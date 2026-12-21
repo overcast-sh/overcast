@@ -1,6 +1,8 @@
 package athena
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"testing"
 
@@ -93,5 +95,31 @@ func checkQueryKind(t *testing.T, m *awsshapes.Member) {
 		}
 	default:
 		t.Errorf("query member %s has kind %v the adapter does not convert", m.Name, kind)
+	}
+}
+
+// TestRESTDocument_foldsOnlyDeclaredQueryParameters checks that a query
+// parameter the binding does not declare never reaches the typed input, while a
+// declared one lands under its member name.
+func TestRESTDocument_foldsOnlyDeclaredQueryParameters(t *testing.T) {
+	// Given: ListQueryExecutions' declared query members and a request with a stray one
+	queries, err := queryMembers("ListQueryExecutions")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := httptest.NewRequest(http.MethodGet, "/query-executions?WorkGroup=wg&MaxResults=5&Stray=1", nil)
+
+	// When: the document is built
+	doc, aerr := restDocument(r, nil, queries)
+
+	// Then: the declared members are folded, typed, and the stray one is not
+	if aerr != nil {
+		t.Fatalf("restDocument: %v", aerr)
+	}
+	if doc["WorkGroup"] != "wg" || doc["MaxResults"] != 5 {
+		t.Errorf("declared members = %v, want WorkGroup=wg MaxResults=5", doc)
+	}
+	if _, stray := doc["Stray"]; stray {
+		t.Errorf("document carries the undeclared parameter: %v", doc)
 	}
 }

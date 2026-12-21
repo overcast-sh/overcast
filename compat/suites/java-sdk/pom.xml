@@ -17,10 +17,11 @@
          operation the snapshot covers does not exist in the SDK (AppConfig
          ListExperimentDefinitions / ListExperimentRuns / ListExperimentRunEvents
          first appear in 2.46.18). 2.56.0 (2026-10-14) is the first release on or
-         after the snapshot date. An operation the pinned SDK does not have is a
+         after the snapshot date; the 2026-12-18 refresh added IAM
+         ListWorkloadIdentityProviders, first present in 2.60.0. An operation the pinned SDK does not have is a
          `mvn package` failure naming the class rather than a generation-time
          refusal - see cmd/compatgen/emit_java.go's header. -->
-    <aws.sdk.version>2.56.0</aws.sdk.version>
+    <aws.sdk.version>2.60.0</aws.sdk.version>
     <jackson.version>2.17.2</jackson.version>
     <junit.version>5.11.3</junit.version>
   </properties>
