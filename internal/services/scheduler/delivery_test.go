@@ -384,7 +384,10 @@ func TestValidateTarget_cases(t *testing.T) {
 			wantErr: true,
 		},
 		{name: "logs", target: scheduleTarget{Arn: "arn:aws:logs:us-east-1:000000000000:log-group:/aws/x"}, wantErr: true},
-		{name: "universal target", target: scheduleTarget{Arn: "arn:aws:scheduler:::aws-sdk:sqs:sendMessage"}, wantErr: true},
+		{name: "universal target", target: scheduleTarget{Arn: "arn:aws:scheduler:::aws-sdk:rds:stopDBInstance", Input: `{"DBInstanceIdentifier":"db"}`}},
+		{name: "universal target on a service not emulated", target: scheduleTarget{Arn: "arn:aws:scheduler:::aws-sdk:quicksight:listUsers"}, wantErr: true},
+		{name: "universal target naming no action", target: scheduleTarget{Arn: "arn:aws:scheduler:::aws-sdk:rds:stopEverything"}, wantErr: true},
+		{name: "universal target with a stray parameter", target: scheduleTarget{Arn: "arn:aws:scheduler:::aws-sdk:rds:stopDBInstance", Input: `{"Bogus":1}`}, wantErr: true},
 		{name: "not an arn", target: scheduleTarget{Arn: "my-queue"}, wantErr: true},
 		{name: "empty", target: scheduleTarget{}, wantErr: true},
 	}
@@ -405,5 +408,45 @@ func TestValidateTarget_cases(t *testing.T) {
 				t.Fatalf("error code = %q, want ValidationException", aerr.Code)
 			}
 		})
+	}
+}
+
+func TestParseUniversalTarget(t *testing.T) {
+	cases := []struct {
+		arn             string
+		service, action string
+		ok              bool
+	}{
+		{"arn:aws:scheduler:::aws-sdk:rds:stopDBInstance", "rds", "stopDBInstance", true},
+		{"arn:aws-cn:scheduler:::aws-sdk:ecs:updateService", "ecs", "updateService", true},
+		{"arn:aws:scheduler:::aws-sdk:ecs", "", "", false},
+		{"arn:aws:sqs:us-east-1:000000000000:q", "", "", false},
+	}
+	for _, tc := range cases {
+		service, action, ok := parseUniversalTarget(tc.arn)
+		if service != tc.service || action != tc.action || ok != tc.ok {
+			t.Errorf("parseUniversalTarget(%q) = %q, %q, %v", tc.arn, service, action, ok)
+		}
+	}
+}
+
+func TestFire_universalTargetCallsTheActionWithTheInput(t *testing.T) {
+	// Given: a router that records what reaches it
+	rec := &recordingRouter{}
+	s, _ := newFiringService(t, rec)
+
+	// When: a schedule fires at rds:stopDBInstance with an Input
+	fireSchedule(s, scheduleTarget{
+		Arn:   "arn:aws:scheduler:::aws-sdk:rds:stopDBInstance",
+		Input: `{"DBInstanceIdentifier":"nightly"}`,
+	})
+
+	// Then: one RDS Query request carries the action and the identifier
+	calls := rec.recorded()
+	if len(calls) != 1 {
+		t.Fatalf("calls = %d, want 1", len(calls))
+	}
+	if !strings.Contains(calls[0].Body, "Action=StopDBInstance") || !strings.Contains(calls[0].Body, "DBInstanceIdentifier=nightly") {
+		t.Errorf("request body = %q", calls[0].Body)
 	}
 }

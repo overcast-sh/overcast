@@ -1,6 +1,6 @@
 ---
 title: "Scheduler — Amazon EventBridge Scheduler"
-description: "Quick start, the expressions and eight target types the engine fires, target parameters, retries and dead-lettering, and why an unfirable target is refused at create time."
+description: "Quick start, the expressions, the eight target types and universal `aws-sdk:` targets the engine fires, target parameters, retries and dead-lettering, and why an unfirable target is refused at create time."
 section: "Service Reference"
 tags:
   - docs
@@ -12,7 +12,8 @@ tags:
 # Scheduler — Amazon EventBridge Scheduler
 
 Schedules and groups, with a clock-driven engine that fires them into the same
-eight target types EventBridge rules reach.
+eight target types EventBridge rules reach, and into any API action of a service
+Overcast emulates through a universal target.
 
 **Status:** ⚠️ Partial
 
@@ -44,6 +45,7 @@ Any credentials work; with none configured, run `eval "$(overcast env)"` first
 | Expressions | `rate(...)`, `at(...)` and AWS's six-field `cron(...)` — the same parser [EventBridge rules](./eventbridge.md#gotchas) use, down to the refusal of the five-field Unix form. |
 | Engine | A 1-second ticker hands each due schedule to a pool of delivery workers, so a slow or retrying target delays only its own schedule. A schedule is never in flight twice, so its firings stay in order. |
 | Targets | Lambda, SQS, SNS, Step Functions, Kinesis, Firehose, ECS `RunTask` and EventBridge event buses — through the same dispatcher EventBridge rules and Pipes use, so a target ARN behaves identically wherever it is used. |
+| Universal targets | `arn:aws:scheduler:::aws-sdk:<service>:<action>` calls the action in-process with `Target.Input` as its parameters, for example `aws-sdk:rds:stopDBInstance` with `{"DBInstanceIdentifier":"db"}` or `aws-sdk:ecs:updateService` with `{"Cluster":"c","Service":"s","DesiredCount":0}`. The call runs over the service's own protocol, through the dispatcher Step Functions `aws-sdk:` integrations use. A service Overcast does not emulate and an event-stream action are refused at create. An action the emulated service has not implemented is accepted, and fails when the schedule fires. |
 | Target parameters | `SqsParameters.MessageGroupId`, `KinesisParameters.PartitionKey`, `EventBridgeParameters` (`Source`, `DetailType`), and `EcsParameters` (`TaskDefinitionArn`, `TaskCount`, `LaunchType`, `PlatformVersion`, `Group`, `NetworkConfiguration`). |
 | Payload | `Target.Input` is delivered verbatim; a target with none receives a generated `{"source":"aws.scheduler","time":…,"id":…}` envelope. |
 | Retries | `RetryPolicy.MaximumRetryAttempts` and `MaximumEventAgeInSeconds`, with a `DeadLetterConfig` SQS queue after the final failed attempt. |
@@ -53,7 +55,8 @@ Any credentials work; with none configured, run `eval "$(overcast env)"` first
 
 | Area                         | On AWS                                                 | Overcast                                                                                                        |
 | ---------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Target types                 | ~270, via templated and universal (`aws-sdk:`) targets | Eight, validated at `CreateSchedule`/`UpdateSchedule`                                                           |
+| Target types                 | ~270, via templated and universal (`aws-sdk:`) targets | Eight templated types, and universal targets for services Overcast emulates, validated at `CreateSchedule`/`UpdateSchedule` |
+| Universal target parameters  | `Input` names the action's members in PascalCase       | Stricter. A member the action does not take, or an `Input` that is not a JSON object, is refused at create; AWS accepts any name at create and fails when the schedule runs |
 | Retries                      | Up to 185 attempts with backoff                        | Back to back, no backoff, capped at 6 total attempts. No `RetryPolicy` means **one** attempt                    |
 | `FlexibleTimeWindow`         | Jittered across the window                             | Stored and returned; a schedule always fires at its exact due tick                                              |
 | `ScheduleExpressionTimezone` | Evaluated in the named zone                            | Stored and returned; expressions evaluate against the emulator's clock                                          |
@@ -61,7 +64,9 @@ Any credentials work; with none configured, run `eval "$(overcast env)"` first
 | List responses               | `ScheduleSummary` / `ScheduleGroupSummary`             | Return the full stored object rather than AWS's summary shape — a superset, so an SDK deserialises it unchanged |
 
 A target type Overcast cannot fire is **rejected at create and update** with a
-`ValidationException`, rather than accepted and dropped at fire time — as are an
+`ValidationException` — a universal target included, when its service is not
+emulated or its action is not an AWS action (the action starts with a lower-case
+letter: `stopDBInstance`, not `StopDBInstance`) — rather than accepted and dropped at fire time — as are an
 ECS target without `EcsParameters.TaskDefinitionArn` and an event-bus target
 without `EventBridgeParameters`. An expression the engine cannot evaluate is
 refused the same way. Nothing is stored that would read correctly in
