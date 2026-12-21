@@ -1,2 +1,5 @@
-boto3>=1.43.107
-botocore>=1.43.107
+# Upper bounds: botocore 1.44.17 and boto3 1.44.17 switched Athena to restJson1,
+# which Overcast does not serve yet. Remove the bounds when Athena serves
+# restJson1 (https://github.com/overcast-sh/overcast/issues/2365).
+boto3>=1.43.107,<1.44.17
+botocore>=1.43.107,<1.44.17
