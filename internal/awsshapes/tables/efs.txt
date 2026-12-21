@@ -49,7 +49,7 @@ CreateAccessPointRequest structure
 .PosixUser PosixUser
 .RootDirectory RootDirectory
 .Tags Tags
-CreateFileSystem operation in=CreateFileSystemRequest out=FileSystemDescription err=BadRequest,FileSystemAlreadyExists,FileSystemLimitExceeded,InsufficientThroughputCapacity,InternalServerError,ThroughputLimitExceeded,UnsupportedAvailabilityZone method=POST uri=/2015-02-01/file-systems code=201
+CreateFileSystem operation in=CreateFileSystemRequest out=FileSystemDescription err=BadRequest,FileSystemAlreadyExists,FileSystemLimitExceeded,InsufficientThroughputCapacity,InternalServerError,ThrottlingException,ThroughputLimitExceeded,UnsupportedAvailabilityZone method=POST uri=/2015-02-01/file-systems code=201
 CreateFileSystemRequest structure
 .AvailabilityZoneName AvailabilityZoneName
 .Backup Backup
@@ -60,7 +60,16 @@ CreateFileSystemRequest structure
 .ProvisionedThroughputInMibps ProvisionedThroughputInMibps
 .Tags Tags
 .ThroughputMode ThroughputMode
-CreateMountTarget operation in=CreateMountTargetRequest out=MountTargetDescription err=AvailabilityZonesMismatch,BadRequest,FileSystemNotFound,IncorrectFileSystemLifeCycleState,InternalServerError,IpAddressInUse,MountTargetConflict,NetworkInterfaceLimitExceeded,NoFreeAddressesInSubnet,SecurityGroupLimitExceeded,SecurityGroupNotFound,SubnetNotFound,UnsupportedAvailabilityZone method=POST uri=/2015-02-01/mount-targets code=200
+CreateMountSession operation in=CreateMountSessionRequest out=CreateMountSessionResponse err=BadRequest,FileSystemNotFound,IncorrectFileSystemLifeCycleState,InternalServerError,ThrottlingException method=POST uri=/2015-02-01/file-systems/{FileSystemId}/mount-sessions code=200
+CreateMountSessionRequest structure
+.FileSystemId FileSystemId label
+.NetworkOrigin NetworkOrigin
+.PreferredAvailabilityZoneId AvailabilityZoneId
+CreateMountSessionResponse structure
+.Endpoints MountSessionEndpoints
+.FileSystemId FileSystemId
+.PreferredAvailabilityZoneId AvailabilityZoneId
+CreateMountTarget operation in=CreateMountTargetRequest out=MountTargetDescription err=AvailabilityZonesMismatch,BadRequest,FileSystemNotFound,IncorrectFileSystemLifeCycleState,InternalServerError,IpAddressInUse,MountTargetConflict,NetworkInterfaceLimitExceeded,NoFreeAddressesInSubnet,SecurityGroupLimitExceeded,SecurityGroupNotFound,SubnetNotFound,ThrottlingException,UnsupportedAvailabilityZone method=POST uri=/2015-02-01/mount-targets code=200
 CreateMountTargetRequest structure
 .FileSystemId FileSystemId
 .IpAddress IpAddress
@@ -90,10 +99,10 @@ DeleteFileSystemPolicyRequest structure
 .FileSystemId FileSystemId label
 DeleteFileSystemRequest structure
 .FileSystemId FileSystemId label
-DeleteMountTarget operation in=DeleteMountTargetRequest out=~Unit err=BadRequest,DependencyTimeout,InternalServerError,MountTargetNotFound method=DELETE uri=/2015-02-01/mount-targets/{MountTargetId} code=204
+DeleteMountTarget operation in=DeleteMountTargetRequest out=~Unit err=BadRequest,DependencyTimeout,InternalServerError,MountTargetNotFound,ThrottlingException method=DELETE uri=/2015-02-01/mount-targets/{MountTargetId} code=204
 DeleteMountTargetRequest structure
 .MountTargetId MountTargetId label
-DeleteReplicationConfiguration operation in=DeleteReplicationConfigurationRequest out=~Unit err=BadRequest,FileSystemNotFound,InternalServerError,ReplicationNotFound method=DELETE uri=/2015-02-01/file-systems/{SourceFileSystemId}/replication-configuration code=204
+DeleteReplicationConfiguration operation in=DeleteReplicationConfigurationRequest out=~Unit err=BadRequest,FileSystemNotFound,InternalServerError,ReplicationNotFound,ThrottlingException method=DELETE uri=/2015-02-01/file-systems/{SourceFileSystemId}/replication-configuration code=204
 DeleteReplicationConfigurationRequest structure
 .DeletionMode DeletionMode query=deletionMode
 .SourceFileSystemId FileSystemId label
@@ -116,8 +125,8 @@ DescribeAccessPointsResponse structure
 .NextToken Token
 DescribeAccountPreferences operation in=DescribeAccountPreferencesRequest out=DescribeAccountPreferencesResponse err=InternalServerError method=GET uri=/2015-02-01/account-preferences code=200
 DescribeAccountPreferencesRequest structure
-.MaxResults MaxResults
-.NextToken Token
+.MaxResults MaxResults query=MaxResults
+.NextToken Token query=NextToken
 DescribeAccountPreferencesResponse structure
 .NextToken Token
 .ResourceIdPreference ResourceIdPreference
@@ -282,10 +291,19 @@ ListTagsForResourceResponse structure
 Marker string
 MaxItems integer
 MaxResults integer
-ModifyMountTargetSecurityGroups operation in=ModifyMountTargetSecurityGroupsRequest out=~Unit err=BadRequest,IncorrectMountTargetState,InternalServerError,MountTargetNotFound,SecurityGroupLimitExceeded,SecurityGroupNotFound method=PUT uri=/2015-02-01/mount-targets/{MountTargetId}/security-groups code=204
+ModifyMountTargetSecurityGroups operation in=ModifyMountTargetSecurityGroupsRequest out=~Unit err=BadRequest,IncorrectMountTargetState,InternalServerError,MountTargetNotFound,SecurityGroupLimitExceeded,SecurityGroupNotFound,ThrottlingException method=PUT uri=/2015-02-01/mount-targets/{MountTargetId}/security-groups code=204
 ModifyMountTargetSecurityGroupsRequest structure
 .MountTargetId MountTargetId label
 .SecurityGroups SecurityGroups
+MountSessionEndpoint structure
+.AvailabilityZoneId AvailabilityZoneId
+.Ipv4Address IpAddress
+.Ipv6Address Ipv6Address
+.IssuedAt Timestamp
+.MountToken MountToken
+.Port MountSessionPort
+MountSessionEndpoints list m=MountSessionEndpoint
+MountSessionPort integer
 MountTargetConflict structure error=client code=409
 .ErrorCode ErrorCode
 .Message ErrorMessage
@@ -300,6 +318,7 @@ MountTargetDescription structure
 .MountTargetId MountTargetId
 .NetworkInterfaceId NetworkInterfaceId
 .OwnerId AwsAccountId
+.StatusMessage StatusMessage
 .SubnetId SubnetId
 .VpcId VpcId
 MountTargetDescriptions list m=MountTargetDescription
@@ -307,11 +326,13 @@ MountTargetId string
 MountTargetNotFound structure error=client code=404
 .ErrorCode ErrorCode
 .Message ErrorMessage
+MountToken string
 Name string
 NetworkInterfaceId string
 NetworkInterfaceLimitExceeded structure error=client code=409
 .ErrorCode ErrorCode
 .Message ErrorMessage
+NetworkOrigin enum
 NoFreeAddressesInSubnet structure error=client code=409
 .ErrorCode ErrorCode
 .Message ErrorMessage

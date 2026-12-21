@@ -2,6 +2,11 @@ service RESTXML version=2013-04-01 ns=https://route53.amazonaws.com/doc/2013-04-
 ARN string
 AWSAccountID string
 AWSRegion string
+AZAffinity structure
+.LocationId AZAffinityLocationId
+.LocationType AZAffinityLocationType
+AZAffinityLocationId string
+AZAffinityLocationType enum
 AcceleratedRecoveryEnabled boolean
 AcceleratedRecoveryStatus enum
 AccountLimit structure
@@ -31,6 +36,7 @@ AssociateVPCWithHostedZoneRequest structure
 .VPC VPC
 AssociateVPCWithHostedZoneResponse structure
 .ChangeInfo ChangeInfo
+AvailabilityZoneId string
 Bias integer
 Change structure
 .Action ChangeAction
@@ -39,6 +45,15 @@ ChangeAction enum
 ChangeBatch structure
 .Changes Changes
 .Comment ResourceDescription
+ChangeBatchSummaries list m=ChangeBatchSummary mxml=ChangeBatchSummary
+ChangeBatchSummary structure
+.ChangeCount ChangeCount
+.ChangeId ResourceId
+.Comment ResourceDescription
+.Operation ChangeHistoryOperation
+.RequestId ChangeRequestId
+.SubmittedAt TimeStamp
+.SubmittedBy ChangeSubmitter
 ChangeCidrCollection operation in=ChangeCidrCollectionRequest out=ChangeCidrCollectionResponse err=CidrBlockInUseException,CidrCollectionVersionMismatchException,ConcurrentModification,InvalidInput,LimitsExceeded,NoSuchCidrCollectionException method=POST uri=/2013-04-01/cidrcollection/{Id} code=200
 ChangeCidrCollectionRequest structure
 .Changes CidrCollectionChanges
@@ -46,12 +61,26 @@ ChangeCidrCollectionRequest structure
 .Id UUID label
 ChangeCidrCollectionResponse structure
 .Id ChangeId
+ChangeCount long
+ChangeGuardrail structure
+.Name ChangeGuardrailName
+.Status ChangeGuardrailStatus
+ChangeGuardrailName enum
+ChangeGuardrailStatus enum
+ChangeGuardrails list m=ChangeGuardrail mxml=ChangeGuardrail
+ChangeHistoryFeature structure
+.RetentionStartsAt TimeStamp
+.Status FeatureEnablement
+ChangeHistoryOperation enum
+ChangeHistorySortOrder enum
+ChangeHistoryTimeBound string
 ChangeId string
 ChangeInfo structure
 .Comment ResourceDescription
 .Id ResourceId
 .Status ChangeStatus
 .SubmittedAt TimeStamp
+ChangeRequestId string
 ChangeResourceRecordSets operation in=ChangeResourceRecordSetsRequest out=ChangeResourceRecordSetsResponse err=InvalidChangeBatch,InvalidInput,NoSuchHealthCheck,NoSuchHostedZone,PriorRequestNotComplete method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/rrset code=200
 ChangeResourceRecordSetsRequest structure
 .ChangeBatch ChangeBatch
@@ -59,7 +88,8 @@ ChangeResourceRecordSetsRequest structure
 ChangeResourceRecordSetsResponse structure
 .ChangeInfo ChangeInfo
 ChangeStatus enum
-ChangeTagsForResource operation in=ChangeTagsForResourceRequest out=ChangeTagsForResourceResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=POST uri=/2013-04-01/tags/{ResourceType}/{ResourceId} code=200
+ChangeSubmitter string
+ChangeTagsForResource operation in=ChangeTagsForResourceRequest out=ChangeTagsForResourceResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHealthCheckSource,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=POST uri=/2013-04-01/tags/{ResourceType}/{ResourceId} code=200
 ChangeTagsForResourceRequest structure
 .AddTags TagList
 .RemoveTagKeys TagKeyList
@@ -143,10 +173,21 @@ CreateHealthCheckRequest structure
 CreateHealthCheckResponse structure
 .HealthCheck HealthCheck
 .Location ResourceURI header=Location
+CreateHealthCheckSource operation in=CreateHealthCheckSourceRequest out=CreateHealthCheckSourceResponse err=HealthCheckSourceAlreadyExists,InvalidInput,InvalidVPCId,TooManyHealthCheckSources method=POST uri=/2013-04-01/healthchecksource code=201
+CreateHealthCheckSourceRequest structure
+.CallerReference HealthCheckNonce
+.HealthCheckSourceConfig HealthCheckSourceConfig
+.Tags TagList
+CreateHealthCheckSourceResponse structure
+.HealthCheckSourceId HealthCheckSourceId
+.HealthCheckSourceStatus HealthCheckSourceStatus
+.Location ResourceURI header=Location
 CreateHostedZone operation in=CreateHostedZoneRequest out=CreateHostedZoneResponse err=ConflictingDomainExists,DelegationSetNotAvailable,DelegationSetNotReusable,HostedZoneAlreadyExists,InvalidDomainName,InvalidInput,InvalidVPCId,NoSuchDelegationSet,TooManyHostedZones method=POST uri=/2013-04-01/hostedzone code=201
 CreateHostedZoneRequest structure
 .CallerReference Nonce
+.ChangeGuardrails ChangeGuardrails
 .DelegationSetId ResourceId
+.EnablePublicDNSFallback PublicDNSFallbackEnabled
 .HostedZoneConfig HostedZoneConfig
 .Name DNSName
 .VPC VPC
@@ -174,6 +215,11 @@ CreateQueryLoggingConfigRequest structure
 CreateQueryLoggingConfigResponse structure
 .Location ResourceURI header=Location
 .QueryLoggingConfig QueryLoggingConfig
+CreateResourceRecordSetProtections operation in=CreateResourceRecordSetProtectionsRequest out=CreateResourceRecordSetProtectionsResponse err=InvalidInput,InvalidResourceRecordSetProtectionBatch,LimitsExceeded,NoSuchHostedZone,PriorRequestNotComplete,ProtectionAlreadyExists method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection code=200
+CreateResourceRecordSetProtectionsRequest structure
+.HostedZoneId ResourceId label
+.Protections ResourceRecordSetProtectionConfigBatch
+CreateResourceRecordSetProtectionsResponse structure
 CreateReusableDelegationSet operation in=CreateReusableDelegationSetRequest out=CreateReusableDelegationSetResponse err=DelegationSetAlreadyCreated,DelegationSetAlreadyReusable,DelegationSetNotAvailable,HostedZoneNotFound,InvalidArgument,InvalidInput,LimitsExceeded method=POST uri=/2013-04-01/delegationset code=201
 CreateReusableDelegationSetRequest structure
 .CallerReference Nonce
@@ -251,6 +297,12 @@ DeleteHealthCheck operation in=DeleteHealthCheckRequest out=DeleteHealthCheckRes
 DeleteHealthCheckRequest structure
 .HealthCheckId HealthCheckId label
 DeleteHealthCheckResponse structure
+DeleteHealthCheckSource operation in=DeleteHealthCheckSourceRequest out=DeleteHealthCheckSourceResponse err=InvalidInput,NoSuchHealthCheckSource,PriorRequestNotComplete method=DELETE uri=/2013-04-01/healthchecksource/{HealthCheckSourceId} code=200
+DeleteHealthCheckSourceRequest structure
+.HealthCheckSourceId HealthCheckSourceId label
+DeleteHealthCheckSourceResponse structure
+.HealthCheckSourceId HealthCheckSourceId
+.HealthCheckSourceStatus HealthCheckSourceStatus
 DeleteHostedZone operation in=DeleteHostedZoneRequest out=DeleteHostedZoneResponse err=HostedZoneNotEmpty,InvalidDomainName,InvalidInput,NoSuchHostedZone,PriorRequestNotComplete method=DELETE uri=/2013-04-01/hostedzone/{Id} code=200
 DeleteHostedZoneRequest structure
 .Id ResourceId label
@@ -266,6 +318,11 @@ DeleteQueryLoggingConfig operation in=DeleteQueryLoggingConfigRequest out=Delete
 DeleteQueryLoggingConfigRequest structure
 .Id QueryLoggingConfigId label
 DeleteQueryLoggingConfigResponse structure
+DeleteResourceRecordSetProtections operation in=DeleteResourceRecordSetProtectionsRequest out=DeleteResourceRecordSetProtectionsResponse err=InvalidInput,InvalidResourceRecordSetProtectionBatch,NoSuchHostedZone,PriorRequestNotComplete method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection/delete code=200
+DeleteResourceRecordSetProtectionsRequest structure
+.HostedZoneId ResourceId label
+.Protections ResourceRecordSetProtectionKeyBatch
+DeleteResourceRecordSetProtectionsResponse structure
 DeleteReusableDelegationSet operation in=DeleteReusableDelegationSetRequest out=DeleteReusableDelegationSetResponse err=DelegationSetInUse,DelegationSetNotReusable,InvalidInput,NoSuchDelegationSet method=DELETE uri=/2013-04-01/delegationset/{Id} code=200
 DeleteReusableDelegationSetRequest structure
 .Id ResourceId label
@@ -303,17 +360,23 @@ DisassociateVPCFromHostedZoneRequest structure
 .VPC VPC
 DisassociateVPCFromHostedZoneResponse structure
 .ChangeInfo ChangeInfo
+DryRun boolean
 EnableHostedZoneDNSSEC operation in=EnableHostedZoneDNSSECRequest out=EnableHostedZoneDNSSECResponse err=ConcurrentModification,DNSSECNotFound,HostedZonePartiallyDelegated,InvalidArgument,InvalidInput,InvalidKMSArn,InvalidKeySigningKeyStatus,KeySigningKeyWithActiveStatusNotFound,NoSuchHostedZone method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/enable-dnssec code=200
 EnableHostedZoneDNSSECRequest structure
 .HostedZoneId ResourceId label
 EnableHostedZoneDNSSECResponse structure
 .ChangeInfo ChangeInfo
 EnableSNI boolean
+EndpointType enum
 ErrorMessage string
 ErrorMessages list m=ErrorMessage mxml=Message
 EvaluationPeriods integer
 FailureReason string
 FailureThreshold integer
+FeatureEnablement enum
+FeatureNotEnabled structure error=client code=403
+.message ErrorMessage
+FeatureStatus enum
 FullyQualifiedDomainName string
 GeoLocation structure
 .ContinentCode GeoLocationContinentCode
@@ -380,12 +443,24 @@ GetHealthCheckRequest structure
 .HealthCheckId HealthCheckId label
 GetHealthCheckResponse structure
 .HealthCheck HealthCheck
+GetHealthCheckSource operation in=GetHealthCheckSourceRequest out=GetHealthCheckSourceResponse err=InvalidInput,NoSuchHealthCheckSource method=GET uri=/2013-04-01/healthchecksource/{HealthCheckSourceId} code=200
+GetHealthCheckSourceRequest structure
+.HealthCheckSourceId HealthCheckSourceId label
+GetHealthCheckSourceResponse structure
+.HealthCheckSource HealthCheckSource
 GetHealthCheckStatus operation in=GetHealthCheckStatusRequest out=GetHealthCheckStatusResponse err=InvalidInput,NoSuchHealthCheck method=GET uri=/2013-04-01/healthcheck/{HealthCheckId}/status code=200
 GetHealthCheckStatusRequest structure
 .HealthCheckId HealthCheckId label
 GetHealthCheckStatusResponse structure
 .HealthCheckObservations HealthCheckObservations
 GetHostedZone operation in=GetHostedZoneRequest out=GetHostedZoneResponse err=InvalidInput,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{Id} code=200
+GetHostedZoneChangeBatch operation in=GetHostedZoneChangeBatchRequest out=GetHostedZoneChangeBatchResponse err=FeatureNotEnabled,InvalidInput,NoSuchChange,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{HostedZoneId}/changebatches/{ChangeId} code=200
+GetHostedZoneChangeBatchRequest structure
+.ChangeId ResourceId label
+.HostedZoneId ResourceId label
+GetHostedZoneChangeBatchResponse structure
+.ChangeBatch ChangeBatch
+.ChangeBatchSummary ChangeBatchSummary
 GetHostedZoneCount operation in=GetHostedZoneCountRequest out=GetHostedZoneCountResponse err=InvalidInput method=GET uri=/2013-04-01/hostedzonecount code=200
 GetHostedZoneCountRequest structure
 GetHostedZoneCountResponse structure
@@ -449,8 +524,10 @@ HealthCheckConfig structure
 .ChildHealthChecks ChildHealthCheckList
 .Disabled Disabled
 .EnableSNI EnableSNI
+.EndpointType EndpointType
 .FailureThreshold FailureThreshold
 .FullyQualifiedDomainName FullyQualifiedDomainName
+.HealthCheckSourceId HealthCheckSourceId
 .HealthThreshold HealthThreshold
 .IPAddress IPAddress
 .InsufficientDataHealthStatus InsufficientDataHealthStatus
@@ -475,6 +552,22 @@ HealthCheckObservation structure
 HealthCheckObservations list m=HealthCheckObservation mxml=HealthCheckObservation
 HealthCheckRegion enum
 HealthCheckRegionList list m=HealthCheckRegion mxml=Region
+HealthCheckSource structure
+.HealthCheckSourceConfig HealthCheckSourceConfig
+.HealthCheckSourceId HealthCheckSourceId
+.HealthCheckSourceStatus HealthCheckSourceStatus
+.StatusReason HealthCheckSourceStatusReason
+.StatusReasonCode HealthCheckSourceStatusReasonCode
+HealthCheckSourceAlreadyExists structure error=client code=409
+.message ErrorMessage
+HealthCheckSourceConfig structure
+.SubnetConfigurationList SubnetConfigurationList
+.VpcId VPCId
+HealthCheckSourceId string
+HealthCheckSourceStatus enum
+HealthCheckSourceStatusReason string
+HealthCheckSourceStatusReasonCode enum
+HealthCheckSources list m=HealthCheckSource mxml=HealthCheckSource
 HealthCheckType enum
 HealthCheckVersion long
 HealthCheckVersionMismatch structure error=client code=409
@@ -493,13 +586,17 @@ HostedZoneAlreadyExists structure error=client code=409
 .message ErrorMessage
 HostedZoneConfig structure
 .Comment ResourceDescription
+.HostedZoneTier HostedZoneTier
 .PrivateZone IsPrivateZone
 HostedZoneCount long
 HostedZoneFailureReasons structure
 .AcceleratedRecovery FailureReason
 HostedZoneFeatures structure
 .AcceleratedRecoveryStatus AcceleratedRecoveryStatus
+.ChangeGuardrails ChangeGuardrails
+.ChangeHistory ChangeHistoryFeature
 .FailureReasons HostedZoneFailureReasons
+.PublicDNSFallbackStatus FeatureStatus
 HostedZoneLimit structure
 .Type HostedZoneLimitType
 .Value LimitValue
@@ -522,6 +619,7 @@ HostedZoneSummary structure
 .HostedZoneId ResourceId
 .Name DNSName
 .Owner HostedZoneOwner
+HostedZoneTier enum
 HostedZoneType enum
 HostedZones list m=HostedZone mxml=HostedZone
 IPAddress string
@@ -548,6 +646,9 @@ InvalidKeySigningKeyStatus structure error=client code=400
 .message ErrorMessage
 InvalidPaginationToken structure error=client code=400
 .message ErrorMessage
+InvalidResourceRecordSetProtectionBatch structure qerr=InvalidResourceRecordSetProtectionBatch error=client code=400
+.Errors ProtectionErrors
+.Message ErrorMessage
 InvalidSigningStatus structure error=client
 .message ErrorMessage
 InvalidTrafficPolicyDocument structure error=client code=400
@@ -628,7 +729,25 @@ ListGeoLocationsResponse structure
 .NextContinentCode GeoLocationContinentCode
 .NextCountryCode GeoLocationCountryCode
 .NextSubdivisionCode GeoLocationSubdivisionCode
+ListHealthCheckSources operation in=ListHealthCheckSourcesRequest out=ListHealthCheckSourcesResponse err=InvalidInput method=GET uri=/2013-04-01/healthchecksource code=200
+ListHealthCheckSourcesRequest structure
+.MaxResults ~Integer query=maxresults
+.NextToken PageMarker query=nexttoken
+ListHealthCheckSourcesResponse structure
+.HealthCheckSources HealthCheckSources
+.NextToken PageMarker
 ListHealthChecks operation in=ListHealthChecksRequest out=ListHealthChecksResponse err=IncompatibleVersion,InvalidInput method=GET uri=/2013-04-01/healthcheck code=200
+ListHealthChecksBySource operation in=ListHealthChecksBySourceRequest out=ListHealthChecksBySourceResponse err=InvalidInput,NoSuchHealthCheckSource method=GET uri=/2013-04-01/healthchecks/source/{HealthCheckSourceId} code=200
+ListHealthChecksBySourceRequest structure
+.HealthCheckSourceId HealthCheckSourceId label
+.Marker PageMarker query=marker
+.MaxItems ~Integer query=maxitems
+ListHealthChecksBySourceResponse structure
+.HealthChecks HealthChecks
+.IsTruncated PageTruncated
+.Marker PageMarker
+.MaxItems ~Integer
+.NextMarker PageMarker
 ListHealthChecksRequest structure
 .Marker PageMarker query=marker
 .MaxItems ~Integer query=maxitems
@@ -638,6 +757,18 @@ ListHealthChecksResponse structure
 .Marker PageMarker
 .MaxItems ~Integer
 .NextMarker PageMarker
+ListHostedZoneChangeBatches operation in=ListHostedZoneChangeBatchesRequest out=ListHostedZoneChangeBatchesResponse err=FeatureNotEnabled,InvalidInput,InvalidPaginationToken,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{HostedZoneId}/changebatches code=200
+ListHostedZoneChangeBatchesRequest structure
+.HostedZoneId ResourceId label
+.MaxResults ~Integer query=maxresults
+.NextToken PaginationToken query=nexttoken
+.SortOrder ChangeHistorySortOrder query=sortorder
+.StartAfterChangeId ResourceId query=startafterchangeid
+.SubmittedAfter ChangeHistoryTimeBound query=submittedafter
+.SubmittedBefore ChangeHistoryTimeBound query=submittedbefore
+ListHostedZoneChangeBatchesResponse structure
+.ChangeBatchSummaries ChangeBatchSummaries
+.NextToken PaginationToken
 ListHostedZones operation in=ListHostedZonesRequest out=ListHostedZonesResponse err=DelegationSetNotReusable,InvalidInput,NoSuchDelegationSet method=GET uri=/2013-04-01/hostedzone code=200
 ListHostedZonesByName operation in=ListHostedZonesByNameRequest out=ListHostedZonesByNameResponse err=InvalidDomainName,InvalidInput method=GET uri=/2013-04-01/hostedzonesbyname code=200
 ListHostedZonesByNameRequest structure
@@ -681,6 +812,29 @@ ListQueryLoggingConfigsRequest structure
 ListQueryLoggingConfigsResponse structure
 .NextToken PaginationToken
 .QueryLoggingConfigs QueryLoggingConfigs
+ListResourceRecordSetChanges operation in=ListResourceRecordSetChangesRequest out=ListResourceRecordSetChangesResponse err=FeatureNotEnabled,InvalidInput,InvalidPaginationToken,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{HostedZoneId}/rrsetchanges code=200
+ListResourceRecordSetChangesRequest structure
+.HostedZoneId ResourceId label
+.MaxResults ~Integer query=maxresults
+.NextToken PaginationToken query=nexttoken
+.RecordName DNSName query=recordname
+.RecordType RRType query=recordtype
+.SortOrder ChangeHistorySortOrder query=sortorder
+.SubmittedAfter ChangeHistoryTimeBound query=submittedafter
+.SubmittedBefore ChangeHistoryTimeBound query=submittedbefore
+ListResourceRecordSetChangesResponse structure
+.NextToken PaginationToken
+.ResourceRecordSetChanges ResourceRecordSetChanges
+ListResourceRecordSetProtections operation in=ListResourceRecordSetProtectionsRequest out=ListResourceRecordSetProtectionsResponse err=InvalidInput,InvalidPaginationToken,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{HostedZoneId}/rrsetprotection code=200
+ListResourceRecordSetProtectionsRequest structure
+.HostedZoneId ResourceId label
+.MaxResults ~Integer query=maxresults
+.NextToken PaginationToken query=nexttoken
+.StartRecordName DNSName query=name
+.StartRecordType RRType query=type
+ListResourceRecordSetProtectionsResponse structure
+.NextToken PaginationToken
+.ResourceRecordSetProtections ResourceRecordSetProtections
 ListResourceRecordSets operation in=ListResourceRecordSetsRequest out=ListResourceRecordSetsResponse err=InvalidInput,NoSuchHostedZone method=GET uri=/2013-04-01/hostedzone/{HostedZoneId}/rrset code=200
 ListResourceRecordSetsRequest structure
 .HostedZoneId ResourceId label
@@ -705,13 +859,13 @@ ListReusableDelegationSetsResponse structure
 .Marker PageMarker
 .MaxItems ~Integer
 .NextMarker PageMarker
-ListTagsForResource operation in=ListTagsForResourceRequest out=ListTagsForResourceResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=GET uri=/2013-04-01/tags/{ResourceType}/{ResourceId} code=200
+ListTagsForResource operation in=ListTagsForResourceRequest out=ListTagsForResourceResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHealthCheckSource,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=GET uri=/2013-04-01/tags/{ResourceType}/{ResourceId} code=200
 ListTagsForResourceRequest structure
 .ResourceId TagResourceId label
 .ResourceType TagResourceType label
 ListTagsForResourceResponse structure
 .ResourceTagSet ResourceTagSet
-ListTagsForResources operation in=ListTagsForResourcesRequest out=ListTagsForResourcesResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=POST uri=/2013-04-01/tags/{ResourceType} code=200
+ListTagsForResources operation in=ListTagsForResourcesRequest out=ListTagsForResourcesResponse err=InvalidInput,NoSuchHealthCheck,NoSuchHealthCheckSource,NoSuchHostedZone,PriorRequestNotComplete,ThrottlingException method=POST uri=/2013-04-01/tags/{ResourceType} code=200
 ListTagsForResourcesRequest structure
 .ResourceIds TagResourceIdList
 .ResourceType TagResourceType label
@@ -809,6 +963,8 @@ NoSuchGeoLocation structure error=client code=404
 .message ErrorMessage
 NoSuchHealthCheck structure error=client code=404
 .message ErrorMessage
+NoSuchHealthCheckSource structure error=client code=404
+.message ErrorMessage
 NoSuchHostedZone structure error=client code=404
 .message ErrorMessage
 NoSuchKeySigningKey structure error=client code=404
@@ -829,6 +985,17 @@ Period integer
 Port integer
 PriorRequestNotComplete structure error=client code=400
 .message ErrorMessage
+ProtectionAlreadyExists structure qerr=ProtectionAlreadyExists error=client code=409
+.Errors ProtectionErrors
+.Message ErrorMessage
+ProtectionError structure
+.Code ProtectionErrorCode
+.Message ErrorMessage
+.RecordName DNSName
+.RecordType RRType
+ProtectionErrorCode string
+ProtectionErrors list m=ProtectionError mxml=ProtectionError
+PublicDNSFallbackEnabled boolean
 PublicZoneVPCAssociation structure error=client code=400
 .message ErrorMessage
 QueryLoggingConfig structure
@@ -852,6 +1019,7 @@ ResourcePath string
 ResourceRecord structure
 .Value RData
 ResourceRecordSet structure
+.AZAffinity AZAffinity
 .AliasTarget AliasTarget
 .CidrRoutingConfig CidrRoutingConfig
 .Failover ResourceRecordSetFailover
@@ -867,9 +1035,32 @@ ResourceRecordSet structure
 .TrafficPolicyInstanceId TrafficPolicyInstanceId
 .Type RRType
 .Weight ResourceRecordSetWeight
+ResourceRecordSetChange structure
+.Action ChangeAction
+.ChangeId ResourceId
+.Operation ChangeHistoryOperation
+.RequestId ChangeRequestId
+.ResourceRecordSet ResourceRecordSet
+.SubmittedAt TimeStamp
+.SubmittedBy ChangeSubmitter
+ResourceRecordSetChanges list m=ResourceRecordSetChange mxml=ResourceRecordSetChange
 ResourceRecordSetFailover enum
 ResourceRecordSetIdentifier string
 ResourceRecordSetMultiValueAnswer boolean
+ResourceRecordSetProtection structure
+.Comment ResourceDescription
+.RecordName DNSName
+.RecordType RRType
+ResourceRecordSetProtectionConfig structure
+.Comment ResourceDescription
+.RecordName DNSName
+.RecordType RRType
+ResourceRecordSetProtectionConfigBatch list m=ResourceRecordSetProtectionConfig mxml=ResourceRecordSetProtectionConfig
+ResourceRecordSetProtectionKey structure
+.RecordName DNSName
+.RecordType RRType
+ResourceRecordSetProtectionKeyBatch list m=ResourceRecordSetProtectionKey mxml=ResourceRecordSetProtectionKey
+ResourceRecordSetProtections list m=ResourceRecordSetProtection mxml=ResourceRecordSetProtection
 ResourceRecordSetRegion enum
 ResourceRecordSetWeight long
 ResourceRecordSets list m=ResourceRecordSet mxml=ResourceRecordSet
@@ -886,6 +1077,8 @@ ReusableDelegationSetLimit structure
 ReusableDelegationSetLimitType enum
 RoutingControlArn string
 SearchString string
+SecurityGroupId string
+SecurityGroupIdList list m=SecurityGroupId mxml=SecurityGroupId
 ServeSignature string
 ServicePrincipal string
 SigningKeyInteger integer
@@ -899,6 +1092,12 @@ Status string
 StatusReport structure
 .CheckedTime TimeStamp
 .Status Status
+SubnetConfiguration structure
+.AvailabilityZoneId AvailabilityZoneId
+.SecurityGroupIdList SecurityGroupIdList
+.SubnetId SubnetId
+SubnetConfigurationList list m=SubnetConfiguration mxml=SubnetConfiguration
+SubnetId string
 SubnetMask string
 TTL long
 Tag structure
@@ -930,6 +1129,8 @@ Threshold double
 ThrottlingException structure error=client code=400
 .message ErrorMessage
 TimeStamp timestamp
+TooManyHealthCheckSources structure error=client
+.message ErrorMessage
 TooManyHealthChecks structure error=client
 .message ErrorMessage
 TooManyHostedZones structure error=client code=400
@@ -996,6 +1197,7 @@ UpdateHealthCheckRequest structure
 .FailureThreshold FailureThreshold
 .FullyQualifiedDomainName FullyQualifiedDomainName
 .HealthCheckId HealthCheckId label
+.HealthCheckSourceId HealthCheckSourceId
 .HealthCheckVersion HealthCheckVersion
 .HealthThreshold HealthThreshold
 .IPAddress IPAddress
@@ -1016,9 +1218,18 @@ UpdateHostedZoneCommentResponse structure
 .HostedZone HostedZone
 UpdateHostedZoneFeatures operation in=UpdateHostedZoneFeaturesRequest out=UpdateHostedZoneFeaturesResponse err=InvalidInput,LimitsExceeded,NoSuchHostedZone,PriorRequestNotComplete method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/features code=200
 UpdateHostedZoneFeaturesRequest structure
+.ChangeGuardrails ChangeGuardrails
+.DryRun DryRun
 .EnableAcceleratedRecovery AcceleratedRecoveryEnabled
+.EnablePublicDNSFallback PublicDNSFallbackEnabled
 .HostedZoneId ResourceId label
 UpdateHostedZoneFeaturesResponse structure
+UpdateHostedZoneTier operation in=UpdateHostedZoneTierRequest out=UpdateHostedZoneTierResponse err=InvalidInput,NoSuchHostedZone,PriorRequestNotComplete method=POST uri=/2013-04-01/hostedzone/{HostedZoneId}/tier code=200
+UpdateHostedZoneTierRequest structure
+.DryRun DryRun
+.HostedZoneId ResourceId label
+.HostedZoneTier HostedZoneTier
+UpdateHostedZoneTierResponse structure
 UpdateTrafficPolicyComment operation in=UpdateTrafficPolicyCommentRequest out=UpdateTrafficPolicyCommentResponse err=ConcurrentModification,InvalidInput,NoSuchTrafficPolicy method=POST uri=/2013-04-01/trafficpolicy/{Id}/{Version} code=200
 UpdateTrafficPolicyCommentRequest structure
 .Comment TrafficPolicyComment

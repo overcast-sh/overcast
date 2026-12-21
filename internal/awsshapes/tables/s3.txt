@@ -7,6 +7,7 @@ AbortIncompleteMultipartUpload structure
 AbortMultipartUpload operation in=AbortMultipartUploadRequest out=AbortMultipartUploadOutput err=NoSuchUpload method=DELETE uri=/{Bucket}/{Key+}?x-id=AbortMultipartUpload code=204
 AbortMultipartUploadOutput structure
 .RequestCharged RequestCharged header=x-amz-request-charged
+.VersionId ObjectVersionId header=x-amz-version-id
 AbortMultipartUploadRequest structure
 .Bucket BucketName label
 .ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
@@ -100,6 +101,7 @@ BucketAccelerateStatus enum
 BucketAlreadyExists structure error=client code=409
 BucketAlreadyOwnedByYou structure error=client code=409
 BucketCannedACL enum
+BucketDefaultStorageClass enum
 BucketInfo structure
 .DataRedundancy DataRedundancy
 .Type BucketType
@@ -403,6 +405,7 @@ CreateMultipartUploadOutput structure xml=InitiateMultipartUploadResult
 .SSEKMSKeyId SSEKMSKeyId header=x-amz-server-side-encryption-aws-kms-key-id
 .ServerSideEncryption ServerSideEncryption header=x-amz-server-side-encryption
 .UploadId MultipartUploadId
+.VersionId ObjectVersionId header=x-amz-version-id
 CreateMultipartUploadRequest structure
 .ACL ObjectCannedACL header=x-amz-acl
 .Bucket BucketName label
@@ -462,6 +465,8 @@ DefaultRetention structure
 .DefaultEventHold EventHoldDuration
 .Mode ObjectLockRetentionMode
 .Years Years
+DefaultStorageClassConfiguration structure xml=DefaultStorageClassConfiguration
+.DefaultStorageClass BucketDefaultStorageClass
 Delete structure
 .Objects ObjectIdentifierList flat xml=Object
 .Quiet Quiet
@@ -626,6 +631,7 @@ Encryption structure
 .KMSKeyId SSEKMSKeyId
 EncryptionConfiguration structure
 .ReplicaKmsKeyID ReplicaKmsKeyID
+.UseSourceMultiRegionKey UseSourceMultiRegionKey
 EncryptionType enum
 EncryptionTypeList list m=EncryptionType mxml=EncryptionType
 EncryptionTypeMismatch structure error=client code=400
@@ -703,6 +709,12 @@ GetBucketCors operation in=GetBucketCorsRequest out=GetBucketCorsOutput method=G
 GetBucketCorsOutput structure xml=CORSConfiguration
 .CORSRules CORSRules flat xml=CORSRule
 GetBucketCorsRequest structure
+.Bucket BucketName label
+.ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
+GetBucketDefaultStorageClass operation in=GetBucketDefaultStorageClassRequest out=GetBucketDefaultStorageClassOutput method=GET uri=/{Bucket}?default-storage-class code=200
+GetBucketDefaultStorageClassOutput structure
+.DefaultStorageClassConfiguration DefaultStorageClassConfiguration payload
+GetBucketDefaultStorageClassRequest structure
 .Bucket BucketName label
 .ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
 GetBucketEncryption operation in=GetBucketEncryptionRequest out=GetBucketEncryptionOutput method=GET uri=/{Bucket}?encryption code=200
@@ -1009,6 +1021,39 @@ GetObjectTorrentRequest structure
 .ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
 .Key ObjectKey label
 .RequestPayer RequestPayer header=x-amz-request-payer
+GetPart operation in=GetPartRequest out=GetPartOutput err=InvalidObjectState,NoSuchBucket,NoSuchPart,NoSuchUpload method=GET uri=/{Bucket}/{Key+}?part code=200
+GetPartOutput structure
+.AcceptRanges AcceptRanges header=accept-ranges
+.Body StreamingBlob payload
+.BucketKeyEnabled BucketKeyEnabled header=x-amz-server-side-encryption-bucket-key-enabled
+.ChecksumCRC32 ChecksumCRC32 header=x-amz-checksum-crc32
+.ChecksumCRC32C ChecksumCRC32C header=x-amz-checksum-crc32c
+.ChecksumCRC64NVME ChecksumCRC64NVME header=x-amz-checksum-crc64nvme
+.ChecksumMD5 ChecksumMD5 header=x-amz-checksum-md5
+.ChecksumSHA1 ChecksumSHA1 header=x-amz-checksum-sha1
+.ChecksumSHA256 ChecksumSHA256 header=x-amz-checksum-sha256
+.ChecksumSHA512 ChecksumSHA512 header=x-amz-checksum-sha512
+.ChecksumXXHASH128 ChecksumXXHASH128 header=x-amz-checksum-xxhash128
+.ChecksumXXHASH3 ChecksumXXHASH3 header=x-amz-checksum-xxhash3
+.ChecksumXXHASH64 ChecksumXXHASH64 header=x-amz-checksum-xxhash64
+.ContentLength ContentLength header=Content-Length
+.ContentRange ContentRange header=Content-Range
+.ETag ETag header=ETag
+.MultipartUploadStatus MultipartUploadStatus header=x-amz-multipart-upload-status
+.RequestCharged RequestCharged header=x-amz-request-charged
+.SSEKMSKeyId SSEKMSKeyId header=x-amz-server-side-encryption-aws-kms-key-id
+.ServerSideEncryption ServerSideEncryption header=x-amz-server-side-encryption
+.StorageClass StorageClass header=x-amz-storage-class
+.VersionId ObjectVersionId header=x-amz-version-id
+GetPartRequest structure
+.Bucket BucketName label
+.ChecksumMode ChecksumMode header=x-amz-checksum-mode
+.ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
+.Key ObjectKey label
+.PartNumber PartNumber query=partNumber
+.Range Range header=Range
+.RequestPayer RequestPayer header=x-amz-request-payer
+.UploadId MultipartUploadId query=uploadId
 GetPublicAccessBlock operation in=GetPublicAccessBlockRequest out=GetPublicAccessBlockOutput method=GET uri=/{Bucket}?publicAccessBlock code=200
 GetPublicAccessBlockOutput structure
 .PublicAccessBlockConfiguration PublicAccessBlockConfiguration payload
@@ -1462,6 +1507,7 @@ ListPartsOutput structure xml=ListPartsResult
 .RequestCharged RequestCharged header=x-amz-request-charged
 .StorageClass StorageClass
 .UploadId MultipartUploadId
+.VersionId ObjectVersionId header=x-amz-version-id
 ListPartsRequest structure
 .Bucket BucketName label
 .ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
@@ -1551,8 +1597,10 @@ MultipartUpload structure
 .Owner Owner
 .StorageClass StorageClass
 .UploadId MultipartUploadId
+.VersionId ObjectVersionId
 MultipartUploadId string
 MultipartUploadList list m=MultipartUpload
+MultipartUploadStatus enum
 NextKeyMarker string
 NextMarker string
 NextPartNumberMarker string
@@ -1562,6 +1610,7 @@ NextVersionIdMarker string
 NoSuchAnnotation structure error=client code=404
 NoSuchBucket structure error=client code=404
 NoSuchKey structure error=client code=404
+NoSuchPart structure error=client code=404
 NoSuchUpload structure error=client code=404
 NonEmptyKmsKeyArnString string
 NoncurrentVersionExpiration structure
@@ -1760,6 +1809,13 @@ PutBucketCorsRequest structure
 .CORSConfiguration CORSConfiguration payload xml=CORSConfiguration
 .ChecksumAlgorithm ChecksumAlgorithm header=x-amz-sdk-checksum-algorithm
 .ContentMD5 ContentMD5 header=Content-MD5
+.ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
+PutBucketDefaultStorageClass operation in=PutBucketDefaultStorageClassRequest out=~Unit method=PUT uri=/{Bucket}?default-storage-class code=200
+PutBucketDefaultStorageClassRequest structure
+.Bucket BucketName label
+.ChecksumAlgorithm ChecksumAlgorithm header=x-amz-sdk-checksum-algorithm
+.ContentMD5 ContentMD5 header=Content-MD5
+.DefaultStorageClassConfiguration DefaultStorageClassConfiguration payload xml=DefaultStorageClassConfiguration
 .ExpectedBucketOwner AccountId header=x-amz-expected-bucket-owner
 PutBucketEncryption operation in=PutBucketEncryptionRequest out=~Unit method=PUT uri=/{Bucket}?encryption code=200
 PutBucketEncryptionRequest structure
@@ -2105,6 +2161,7 @@ ReplicaModificationsStatus enum
 ReplicationConfiguration structure
 .Role Role
 .Rules ReplicationRules flat xml=Rule
+ReplicationPrefixList list m=Prefix mxml=Prefix
 ReplicationRule structure
 .DeleteMarkerReplication DeleteMarkerReplication
 .Destination Destination
@@ -2116,12 +2173,21 @@ ReplicationRule structure
 .SourceSelectionCriteria SourceSelectionCriteria
 .Status ReplicationRuleStatus
 ReplicationRuleAndOperator structure
+.Not ReplicationRuleNotOperator
 .Prefix Prefix
 .Tags TagSet flat xml=Tag
 ReplicationRuleFilter structure
 .And ReplicationRuleAndOperator
+.Not ReplicationRuleNotOperator
 .Prefix Prefix
 .Tag Tag
+ReplicationRuleNotOperator structure
+.Or ReplicationRuleOrOperator
+.Prefix Prefix
+.Tag Tag
+ReplicationRuleOrOperator structure
+.Prefixes ReplicationPrefixList flat xml=Prefix
+.Tags TagSet flat xml=Tag
 ReplicationRuleStatus enum
 ReplicationRules list m=ReplicationRule
 ReplicationStatus enum
@@ -2377,6 +2443,7 @@ UploadPartCopyOutput structure
 .SSECustomerKeyMD5 SSECustomerKeyMD5 header=x-amz-server-side-encryption-customer-key-MD5
 .SSEKMSKeyId SSEKMSKeyId header=x-amz-server-side-encryption-aws-kms-key-id
 .ServerSideEncryption ServerSideEncryption header=x-amz-server-side-encryption
+.VersionId ObjectVersionId header=x-amz-version-id
 UploadPartCopyRequest structure
 .Bucket BucketName label
 .CopySource CopySource header=x-amz-copy-source
@@ -2415,6 +2482,7 @@ UploadPartOutput structure
 .SSECustomerKeyMD5 SSECustomerKeyMD5 header=x-amz-server-side-encryption-customer-key-MD5
 .SSEKMSKeyId SSEKMSKeyId header=x-amz-server-side-encryption-aws-kms-key-id
 .ServerSideEncryption ServerSideEncryption header=x-amz-server-side-encryption
+.VersionId ObjectVersionId header=x-amz-version-id
 UploadPartRequest structure
 .Body StreamingBlob payload
 .Bucket BucketName label
@@ -2439,6 +2507,9 @@ UploadPartRequest structure
 .SSECustomerKey SSECustomerKey header=x-amz-server-side-encryption-customer-key
 .SSECustomerKeyMD5 SSECustomerKeyMD5 header=x-amz-server-side-encryption-customer-key-MD5
 .UploadId MultipartUploadId query=uploadId
+UseSourceMultiRegionKey structure
+.Status UseSourceMultiRegionKeyStatus
+UseSourceMultiRegionKeyStatus enum
 UserMetadata list m=MetadataEntry mxml=MetadataEntry
 Value string
 VersionCount integer

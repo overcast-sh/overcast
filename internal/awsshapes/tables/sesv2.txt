@@ -6,6 +6,7 @@ AccountDetails structure
 .ReviewDetails ReviewDetails
 .UseCaseDescription UseCaseDescription
 .WebsiteURL WebsiteURL
+AccountSharedPoolDeliveryMode enum
 AccountSuspendedException structure error=client code=400
 .message ErrorMessage
 AdditionalContactEmailAddress string
@@ -115,16 +116,75 @@ ConfigurationOverrides structure
 ConfigurationSetFilter map k=ConfigurationSetFilterKey v=ConfigurationSetFilterValue
 ConfigurationSetFilterKey enum
 ConfigurationSetFilterValue string
+ConfigurationSetListManagementOptions structure
+.ContactListName ContactListName
+.TopicName TopicName
 ConfigurationSetName string
 ConfigurationSetNameList list m=ConfigurationSetName
 ConflictException structure error=client code=409
 .message ErrorMessage
 Contact structure
+.AttributesData AttributesData
+.ContactExpiryTime Timestamp
+.DefaultSubscriptionStatus DefaultContactSubscriptionStatus
 .EmailAddress EmailAddress
 .LastUpdatedTimestamp Timestamp
 .TopicDefaultPreferences TopicPreferenceList
 .TopicPreferences TopicPreferenceList
 .UnsubscribeAll UnsubscribeAll
+ContactAttributeBooleanExpression structure
+.AttributeName ContactAttributeName
+.Operator ContactAttributeBooleanOperator
+ContactAttributeBooleanOperator enum
+ContactAttributeDateExpression structure
+.AttributeName ContactAttributeName
+.Operator ContactAttributeDateOperator
+.Value ContactAttributeDateValue
+ContactAttributeDateOperator enum
+ContactAttributeDateValue timestamp
+ContactAttributeExistenceExpression structure
+.AttributeName ContactAttributeName
+.Operator ContactAttributeExistenceOperator
+ContactAttributeExistenceOperator enum
+ContactAttributeExpression union
+.BooleanExpression ContactAttributeBooleanExpression
+.DateExpression ContactAttributeDateExpression
+.ExistenceExpression ContactAttributeExistenceExpression
+.NumberExpression ContactAttributeNumberExpression
+.StringExpression ContactAttributeStringExpression
+ContactAttributeExpressions list m=ContactAttributeExpression
+ContactAttributeFilter structure
+.FilterGroups ContactAttributeFilterGroups
+.LogicalOperator ContactAttributeLogicalOperator
+ContactAttributeFilterGroup structure
+.Expressions ContactAttributeExpressions
+.LogicalOperator ContactAttributeLogicalOperator
+ContactAttributeFilterGroups list m=ContactAttributeFilterGroup
+ContactAttributeLogicalOperator enum
+ContactAttributeName string
+ContactAttributeNumberExpression structure
+.AttributeName ContactAttributeName
+.Operator ContactAttributeNumberOperator
+.Value ContactAttributeNumberValue
+.Values ContactAttributeNumberValues
+ContactAttributeNumberOperator enum
+ContactAttributeNumberValue double
+ContactAttributeNumberValues list m=ContactAttributeNumberValue
+ContactAttributeStringExpression structure
+.AttributeName ContactAttributeName
+.Operator ContactAttributeStringOperator
+.Values ContactAttributeStringValues
+ContactAttributeStringOperator enum
+ContactAttributeStringValue string
+ContactAttributeStringValues list m=ContactAttributeStringValue
+ContactAttributeType enum
+ContactAttributesSchema map k=ContactAttributeName v=ContactAttributeType
+ContactAttributesSchemaDetail structure
+.Status ContactAttributesSchemaStatus
+.Type ContactAttributeType
+ContactAttributesSchemaDetailsMap map k=ContactAttributeName v=ContactAttributesSchemaDetail
+ContactAttributesSchemaStatus enum
+ContactAttributesToGet list m=ContactAttributeName
 ContactLanguage enum
 ContactList structure
 .ContactListName ContactListName
@@ -132,8 +192,12 @@ ContactList structure
 ContactListDestination structure
 .ContactListImportAction ContactListImportAction
 .ContactListName ContactListName
+.EmailAddressValidation EmailAddressValidation
 ContactListImportAction enum
 ContactListName string
+ContactListOptions union
+.ListManagementOptions ConfigurationSetListManagementOptions
+.NoContactListOptions NoContactListOptions
 Content structure
 .Charset Charset
 .Data MessageData
@@ -148,6 +212,7 @@ CreateConfigurationSetEventDestinationResponse structure
 CreateConfigurationSetRequest structure
 .ArchivingOptions ArchivingOptions
 .ConfigurationSetName ConfigurationSetName
+.ContactListOptions ContactListOptions
 .DeliveryOptions DeliveryOptions
 .MessageSecurityOptions MessageSecurityOptions
 .ReputationOptions ReputationOptions
@@ -160,6 +225,7 @@ CreateConfigurationSetResponse structure
 CreateContact operation in=CreateContactRequest out=CreateContactResponse err=AlreadyExistsException,BadRequestException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/contact-lists/{ContactListName}/contacts code=200
 CreateContactList operation in=CreateContactListRequest out=CreateContactListResponse err=AlreadyExistsException,BadRequestException,LimitExceededException,TooManyRequestsException method=POST uri=/v2/email/contact-lists code=200
 CreateContactListRequest structure
+.AttributesSchema ContactAttributesSchema
 .ContactListName ContactListName
 .Description Description
 .Tags TagList
@@ -168,6 +234,7 @@ CreateContactListResponse structure
 CreateContactRequest structure
 .AttributesData AttributesData
 .ContactListName ContactListName label
+.DefaultSubscriptionStatus DefaultContactSubscriptionStatus
 .EmailAddress EmailAddress
 .TopicPreferences TopicPreferenceList
 .UnsubscribeAll UnsubscribeAll
@@ -197,6 +264,18 @@ CreateDeliverabilityTestReportRequest structure
 CreateDeliverabilityTestReportResponse structure
 .DeliverabilityTestStatus DeliverabilityTestStatus
 .ReportId ReportId
+CreateDnsSetupUrl operation in=CreateDnsSetupUrlRequest out=CreateDnsSetupUrlResponse err=BadRequestException,DnsSetupNotSupportedException,InternalServiceErrorException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/identities/{EmailIdentity}/dns-setup-url code=200
+CreateDnsSetupUrlRequest structure
+.Bimi DnsSetupBimi
+.Dkim DnsSetupDkim
+.Dmarc DnsSetupDmarc
+.EmailIdentity Identity label
+.MailFrom DnsSetupMailFrom
+.Tracking DnsSetupTracking
+CreateDnsSetupUrlResponse structure
+.DnsProvider DnsSetupProvider
+.SetupRecords DnsSetupRecords
+.SetupUrl DnsSetupUrl
 CreateEmailIdentity operation in=CreateEmailIdentityRequest out=CreateEmailIdentityResponse err=AlreadyExistsException,BadRequestException,ConcurrentModificationException,LimitExceededException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/identities code=200
 CreateEmailIdentityPolicy operation in=CreateEmailIdentityPolicyRequest out=CreateEmailIdentityPolicyResponse err=AlreadyExistsException,BadRequestException,LimitExceededException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/identities/{EmailIdentity}/policies/{PolicyName} code=200
 CreateEmailIdentityPolicyRequest structure
@@ -284,6 +363,7 @@ DedicatedIpList list m=DedicatedIp
 DedicatedIpPool structure
 .PoolName PoolName
 .ScalingMode ScalingMode
+DefaultContactSubscriptionStatus enum
 DefaultDimensionValue string
 DefaultSigningScheme structure
 DeleteConfigurationSet operation in=DeleteConfigurationSetRequest out=DeleteConfigurationSetResponse err=BadRequestException,ConcurrentModificationException,NotFoundException,TooManyRequestsException method=DELETE uri=/v2/email/configuration-sets/{ConfigurationSetName} code=200
@@ -355,10 +435,13 @@ DeliverabilityTestReport structure
 DeliverabilityTestReports list m=DeliverabilityTestReport
 DeliverabilityTestStatus enum
 DeliverabilityTestSubject string
+DeliveryAttributes structure
+.SharedPoolDeliveryMode AccountSharedPoolDeliveryMode
 DeliveryEventType enum
 DeliveryOptions structure
 .MaxDeliverySeconds MaxDeliverySeconds
 .SendingPoolName PoolName
+.SharedPoolDeliveryMode SharedPoolDeliveryMode
 .TlsPolicy TlsPolicy
 Description string
 Destination structure
@@ -394,6 +477,31 @@ DkimSigningAttributes structure
 DkimSigningAttributesOrigin enum
 DkimSigningKeyLength enum
 DkimStatus enum
+DnsSetupBimi structure
+.CertificateUrl DnsSetupBimiUrl
+.LogoUrl DnsSetupBimiUrl
+DnsSetupBimiUrl string
+DnsSetupDkim structure
+DnsSetupDmarc structure
+DnsSetupMailFrom structure
+DnsSetupNotSupportedException structure error=client code=400
+.message ErrorMessage
+DnsSetupProvider string
+DnsSetupRecords structure
+.Bimi DnsSetupRecordsResult
+.Dkim DnsSetupRecordsResult
+.Dmarc DnsSetupRecordsResult
+.MailFrom DnsSetupRecordsResult
+.Tracking DnsSetupRecordsResult
+DnsSetupRecordsOutcome enum
+DnsSetupRecordsResult structure
+.Outcome DnsSetupRecordsOutcome
+.Reason DnsSetupSkipReason
+DnsSetupSkipReason enum
+DnsSetupSubdomainPrefix string
+DnsSetupTracking structure
+.SubdomainPrefix DnsSetupSubdomainPrefix
+DnsSetupUrl string
 DnsToken string
 DnsTokenList list m=DnsToken
 Domain string
@@ -438,6 +546,10 @@ EmailAddressInsightsMailboxEvaluations structure
 EmailAddressInsightsVerdict structure
 .ConfidenceVerdict EmailAddressInsightsConfidenceVerdict
 EmailAddressList list m=EmailAddress
+EmailAddressValidation structure
+.ConfidenceVerdictThreshold EmailAddressValidationConfidenceVerdictThreshold
+.Status FeatureStatus
+EmailAddressValidationConfidenceVerdictThreshold enum
 EmailContent structure
 .Raw RawMessage
 .Simple Message
@@ -533,6 +645,7 @@ GetAccount operation in=GetAccountRequest out=GetAccountResponse err=BadRequestE
 GetAccountRequest structure
 GetAccountResponse structure
 .DedicatedIpAutoWarmupEnabled Enabled
+.DeliveryAttributes DeliveryAttributes
 .Details AccountDetails
 .EnforcementStatus GeneralEnforcementStatus
 .PricingAttributes PricingAttributes
@@ -557,6 +670,7 @@ GetConfigurationSetRequest structure
 GetConfigurationSetResponse structure
 .ArchivingOptions ArchivingOptions
 .ConfigurationSetName ConfigurationSetName
+.ContactListOptions ContactListOptions
 .DeliveryOptions DeliveryOptions
 .MessageSecurityOptions MessageSecurityOptions
 .ReputationOptions ReputationOptions
@@ -570,6 +684,7 @@ GetContactList operation in=GetContactListRequest out=GetContactListResponse err
 GetContactListRequest structure
 .ContactListName ContactListName label
 GetContactListResponse structure
+.AttributesSchemaDetails ContactAttributesSchemaDetailsMap
 .ContactListName ContactListName
 .CreatedTimestamp Timestamp
 .Description Description
@@ -581,8 +696,10 @@ GetContactRequest structure
 .EmailAddress EmailAddress label
 GetContactResponse structure
 .AttributesData AttributesData
+.ContactExpiryTime Timestamp
 .ContactListName ContactListName
 .CreatedTimestamp Timestamp
+.DefaultSubscriptionStatus DefaultContactSubscriptionStatus
 .EmailAddress EmailAddress
 .LastUpdatedTimestamp Timestamp
 .TopicDefaultPreferences TopicPreferenceList
@@ -691,6 +808,13 @@ GetExportJobResponse structure
 .JobId JobId
 .JobStatus JobStatus
 .Statistics ExportStatistics
+GetHealth operation in=GetHealthRequest out=GetHealthResponse err=BadRequestException,InternalServiceErrorException,NotFoundException,TooManyRequestsException method=GET uri=/v2/email/vdm/health code=200
+GetHealthRequest structure
+GetHealthResponse structure
+.LastUpdatedTimestamp Timestamp
+.Score HealthScore
+.Status HealthStatus
+.Vitals HealthVitalList
 GetImportJob operation in=GetImportJobRequest out=GetImportJobResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=GET uri=/v2/email/import-jobs/{JobId} code=200
 GetImportJobRequest structure
 .JobId JobId label
@@ -723,6 +847,11 @@ GetMultiRegionEndpointResponse structure
 .LastUpdatedTimestamp Timestamp
 .Routes Routes
 .Status Status
+GetRecommendation operation in=GetRecommendationRequest out=GetRecommendationResponse err=BadRequestException,InternalServiceErrorException,NotFoundException,TooManyRequestsException method=GET uri=/v2/email/vdm/recommendations/{RecommendationId} code=200
+GetRecommendationRequest structure
+.RecommendationId RecommendationId label
+GetRecommendationResponse structure
+.Recommendation RecommendationDetails
 GetReputationEntity operation in=GetReputationEntityRequest out=GetReputationEntityResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=GET uri=/v2/email/reputation/entities/{ReputationEntityType}/{ReputationEntityReference} code=200
 GetReputationEntityRequest structure
 .ReputationEntityReference ReputationEntityReference label
@@ -741,9 +870,27 @@ GetTenantRequest structure
 GetTenantResponse structure
 .Tenant Tenant
 GuardianAttributes structure
+.ActionMode RecommendationActionMode
 .OptimizedSharedDelivery FeatureStatus
 GuardianOptions structure
 .OptimizedSharedDelivery FeatureStatus
+HealthIssue structure
+.Points HealthScore
+.RecommendationIds RecommendationIdList
+.Title RecommendationTitle
+HealthIssueList list m=HealthIssue
+HealthScore integer
+HealthStatus enum
+HealthStatusReason enum
+HealthVital structure
+.Issues HealthIssueList
+.MaxScore HealthScore
+.Reason HealthStatusReason
+.Score HealthScore
+.Status HealthStatus
+.VitalName HealthVitalName
+HealthVitalList list m=HealthVital
+HealthVitalName enum
 HostedZone string
 HttpsPolicy enum
 Identity string
@@ -830,9 +977,11 @@ ListContactListsResponse structure
 .NextToken NextToken
 ListContacts operation in=ListContactsRequest out=ListContactsResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/contact-lists/{ContactListName}/contacts/list code=200
 ListContactsFilter structure
+.AttributeFilter ContactAttributeFilter
 .FilteredStatus SubscriptionStatus
 .TopicFilter TopicFilter
 ListContactsRequest structure
+.AttributesToGet ContactAttributesToGet
 .ContactListName ContactListName label
 .Filter ListContactsFilter
 .NextToken NextToken
@@ -924,6 +1073,16 @@ ListMultiRegionEndpointsResponse structure
 ListOfContactLists list m=ContactList
 ListOfContacts list m=Contact
 ListOfDedicatedIpPools list m=PoolName
+ListRecommendationEvents operation in=ListRecommendationEventsRequest out=ListRecommendationEventsResponse err=BadRequestException,InternalServiceErrorException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/vdm/recommendations/{RecommendationId}/events/list code=200
+ListRecommendationEventsRequest structure
+.NextToken NextToken
+.PageSize MaxItems
+.RecommendationId RecommendationId label
+.SortOrder SortOrder
+.Type RecommendationEventType
+ListRecommendationEventsResponse structure
+.Events RecommendationEventList
+.NextToken NextToken
 ListRecommendationFilterValue string
 ListRecommendations operation in=ListRecommendationsRequest out=ListRecommendationsResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=POST uri=/v2/email/vdm/recommendations code=200
 ListRecommendationsFilter map k=ListRecommendationsFilterKey v=ListRecommendationFilterValue
@@ -998,6 +1157,7 @@ MailFromDomainName string
 MailFromDomainNotVerifiedException structure error=client code=400
 .message ErrorMessage
 MailFromDomainStatus enum
+MailManagerRuleSetArn string
 MailType enum
 MailboxValidation structure
 .Evaluations EmailAddressInsightsMailboxEvaluations
@@ -1044,6 +1204,11 @@ MessageTag structure
 MessageTagList list m=MessageTag
 MessageTagName string
 MessageTagValue string
+MessageThreading structure
+.ReplyRuleSetArn MailManagerRuleSetArn
+.ReplyToDisplayName ReplyToDisplayName
+.ReplyToLocalPartPrefix ReplyToLocalPartPrefix
+.Status FeatureStatus
 Metric enum
 MetricAggregation enum
 MetricDataError structure
@@ -1076,6 +1241,7 @@ MultiRegionEndpoint structure
 MultiRegionEndpoints list m=MultiRegionEndpoint
 NextToken string
 NextTokenV2 string
+NoContactListOptions structure
 NotFoundException structure error=client code=404
 .message ErrorMessage
 OutboundMessageId string
@@ -1109,6 +1275,10 @@ PutAccountDedicatedIpWarmupAttributes operation in=PutAccountDedicatedIpWarmupAt
 PutAccountDedicatedIpWarmupAttributesRequest structure
 .AutoWarmupEnabled Enabled
 PutAccountDedicatedIpWarmupAttributesResponse structure
+PutAccountDeliveryAttributes operation in=PutAccountDeliveryAttributesRequest out=PutAccountDeliveryAttributesResponse err=BadRequestException,TooManyRequestsException method=POST uri=/v2/email/account/delivery code=200
+PutAccountDeliveryAttributesRequest structure
+.SharedPoolDeliveryMode AccountSharedPoolDeliveryMode
+PutAccountDeliveryAttributesResponse structure
 PutAccountDetails operation in=PutAccountDetailsRequest out=PutAccountDetailsResponse err=BadRequestException,ConflictException,TooManyRequestsException method=POST uri=/v2/email/account/details code=200
 PutAccountDetailsRequest structure
 .AdditionalContactEmailAddresses AdditionalContactEmailAddresses
@@ -1145,6 +1315,7 @@ PutConfigurationSetDeliveryOptionsRequest structure
 .ConfigurationSetName ConfigurationSetName label
 .MaxDeliverySeconds MaxDeliverySeconds
 .SendingPoolName SendingPoolName
+.SharedPoolDeliveryMode SharedPoolDeliveryMode
 .TlsPolicy TlsPolicy
 PutConfigurationSetDeliveryOptionsResponse structure
 PutConfigurationSetReputationOptions operation in=PutConfigurationSetReputationOptionsRequest out=PutConfigurationSetReputationOptionsResponse err=BadRequestException,NotFoundException,TooManyRequestsException method=PUT uri=/v2/email/configuration-sets/{ConfigurationSetName}/reputation-options code=200
@@ -1250,12 +1421,57 @@ Recommendation structure
 .Description RecommendationDescription
 .Impact RecommendationImpact
 .LastUpdatedTimestamp Timestamp
+.RecommendationId RecommendationId
 .ResourceArn AmazonResourceName
 .Status RecommendationStatus
+.Title RecommendationTitle
 .Type RecommendationType
+.Vital HealthVitalName
+RecommendationAction structure
+.ActionType RecommendationActionType
+.Description RecommendationActionDescription
+.Reversibility RecommendationActionReversibility
+.Status RecommendationActionStatus
+RecommendationActionDescription string
+RecommendationActionMode enum
+RecommendationActionReversibility enum
+RecommendationActionStatus enum
+RecommendationActionType enum
+RecommendationDecision enum
 RecommendationDescription string
+RecommendationDetails structure
+.Action RecommendationAction
+.CreatedTimestamp Timestamp
+.Description RecommendationDescription
+.Impact RecommendationImpact
+.LastUpdatedTimestamp Timestamp
+.RecommendationId RecommendationId
+.ResourceArn AmazonResourceName
+.Status RecommendationStatus
+.SuccessCondition RecommendationSuccessCondition
+.Title RecommendationTitle
+.Type RecommendationType
+.Vital HealthVitalName
+RecommendationEvent structure
+.Description RecommendationEventDescription
+.EventId RecommendationEventId
+.Metadata RecommendationEventMetadata
+.Timestamp Timestamp
+.Type RecommendationEventType
+RecommendationEventDescription string
+RecommendationEventId string
+RecommendationEventList list m=RecommendationEvent
+RecommendationEventMetadata map k=RecommendationEventMetadataName v=RecommendationEventMetadataValues
+RecommendationEventMetadataName string
+RecommendationEventMetadataValue string
+RecommendationEventMetadataValues list m=RecommendationEventMetadataValue
+RecommendationEventType enum
+RecommendationId string
+RecommendationIdList list m=RecommendationId
 RecommendationImpact enum
 RecommendationStatus enum
+RecommendationSuccessCondition string
+RecommendationTitle string
 RecommendationType enum
 RecommendationsList list m=Recommendation
 Region string
@@ -1265,6 +1481,8 @@ ReplacementEmailContent structure
 .ReplacementTemplate ReplacementTemplate
 ReplacementTemplate structure
 .ReplacementTemplateData EmailTemplateData
+ReplyToDisplayName string
+ReplyToLocalPartPrefix string
 ReportId string
 ReportName string
 ReputationEntitiesList list m=ReputationEntity
@@ -1360,6 +1578,7 @@ SendingPoolName string
 SendingStatus enum
 SentLast24Hours double
 SerialNumber long
+SharedPoolDeliveryMode enum
 SignatureFormat enum
 SigningScheme union
 .DefaultScheme DefaultSigningScheme
@@ -1368,6 +1587,7 @@ SmimeSigningScheme structure
 .SignatureFormat SignatureFormat
 SnsDestination structure
 .TopicArn AmazonResourceName
+SortOrder enum
 Status enum
 StatusCause string
 StatusRecord structure
@@ -1474,6 +1694,7 @@ Topic structure
 .DefaultSubscriptionStatus SubscriptionStatus
 .Description Description
 .DisplayName DisplayName
+.SubscriptionManagement FeatureStatus
 .TopicName TopicName
 TopicFilter structure
 .TopicName TopicName
@@ -1490,6 +1711,7 @@ TrackingConfigurationOverrides structure
 TrackingOptions structure
 .CustomRedirectDomain CustomRedirectDomain
 .HttpsPolicy HttpsPolicy
+.MessageThreading MessageThreading
 UnsubscribeAll boolean
 UntagResource operation in=UntagResourceRequest out=UntagResourceResponse err=BadRequestException,ConcurrentModificationException,NotFoundException,TooManyRequestsException method=DELETE uri=/v2/email/tags code=200
 UntagResourceRequest structure
@@ -1505,11 +1727,14 @@ UpdateConfigurationSetEventDestinationRequest structure
 UpdateConfigurationSetEventDestinationResponse structure
 UpdateConfigurationSetRequest structure
 .ConfigurationSetName ConfigurationSetName
+.ContactListOptions ContactListOptions
 .MessageSecurityOptions MessageSecurityOptions
+.TrackingOptions TrackingOptions
 UpdateConfigurationSetResponse structure
 UpdateContact operation in=UpdateContactRequest out=UpdateContactResponse err=BadRequestException,ConcurrentModificationException,NotFoundException,TooManyRequestsException method=PUT uri=/v2/email/contact-lists/{ContactListName}/contacts/{EmailAddress} code=200
 UpdateContactList operation in=UpdateContactListRequest out=UpdateContactListResponse err=BadRequestException,ConcurrentModificationException,NotFoundException,TooManyRequestsException method=PUT uri=/v2/email/contact-lists/{ContactListName} code=200
 UpdateContactListRequest structure
+.AttributesSchema ContactAttributesSchema
 .ContactListName ContactListName label
 .Description Description
 .Topics Topics
@@ -1517,6 +1742,7 @@ UpdateContactListResponse structure
 UpdateContactRequest structure
 .AttributesData AttributesData
 .ContactListName ContactListName label
+.DefaultSubscriptionStatus DefaultContactSubscriptionStatus
 .EmailAddress EmailAddress label
 .TopicPreferences TopicPreferenceList
 .UnsubscribeAll UnsubscribeAll
@@ -1541,6 +1767,11 @@ UpdateEmailTemplateRequest structure
 .TemplateContent EmailTemplateContent
 .TemplateName EmailTemplateName label
 UpdateEmailTemplateResponse structure
+UpdateRecommendation operation in=UpdateRecommendationRequest out=UpdateRecommendationResponse err=BadRequestException,ConflictException,InternalServiceErrorException,NotFoundException,TooManyRequestsException method=PUT uri=/v2/email/vdm/recommendations/{RecommendationId} code=200
+UpdateRecommendationRequest structure
+.RecommendationId RecommendationId label
+.Status RecommendationDecision
+UpdateRecommendationResponse structure
 UpdateReputationEntityCustomerManagedStatus operation in=UpdateReputationEntityCustomerManagedStatusRequest out=UpdateReputationEntityCustomerManagedStatusResponse err=BadRequestException,ConflictException,TooManyRequestsException method=PUT uri=/v2/email/reputation/entities/{ReputationEntityType}/{ReputationEntityReference}/customer-managed-status code=200
 UpdateReputationEntityCustomerManagedStatusRequest structure
 .ReputationEntityReference ReputationEntityReference label
