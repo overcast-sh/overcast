@@ -4079,13 +4079,6 @@
       "suite": "java-sdk",
       "service": "kms",
       "group": "kms-gen-probe",
-      "test": "GetKeyRotationStatus",
-      "status": "unimplemented"
-    },
-    {
-      "suite": "java-sdk",
-      "service": "kms",
-      "group": "kms-gen-probe",
       "test": "GetParametersForImport",
       "status": "unimplemented"
     },
