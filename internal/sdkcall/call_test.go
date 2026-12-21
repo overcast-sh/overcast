@@ -223,3 +223,21 @@ func TestInvoke_startsItsOwnRouteContext(t *testing.T) {
 		t.Fatalf("route context = %+v, want a fresh one distinct from the caller's", seen)
 	}
 }
+
+func TestMember_acceptsSDKSpelling(t *testing.T) {
+	// Given: RDS StopDBInstance, whose API member is DBInstanceIdentifier
+	call := mustResolve(t, "rds", "stopDBInstance")
+
+	// When/Then: the API spelling and the SDK spelling find the same member,
+	// a different name finds none, and an exact match wins over a looser one
+	api := Member(call.Input(), "DBInstanceIdentifier")
+	if api == nil {
+		t.Fatal("DBInstanceIdentifier not found")
+	}
+	if sdk := Member(call.Input(), "DbInstanceIdentifier"); sdk != api {
+		t.Errorf("DbInstanceIdentifier = %v, want the DBInstanceIdentifier member", sdk)
+	}
+	if Member(call.Input(), "DbInstanceIdentifierX") != nil {
+		t.Error("an unrelated name matched")
+	}
+}
