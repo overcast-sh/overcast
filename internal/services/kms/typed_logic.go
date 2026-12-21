@@ -724,13 +724,7 @@ func (h *Handler) getPublicKeyTyped(ctx context.Context, req *keyIDRequest) (*ge
 		KeySpec:               k.KeySpec,
 		KeyUsage:              k.KeyUsage,
 	}
-	if k.KeyUsage == "SIGN_VERIFY" {
-		resp.SigningAlgorithms = keySpecSigningAlgorithms[k.KeySpec]
-	} else if k.KeyUsage == "ENCRYPT_DECRYPT" && k.RSAPrivKey != nil {
-		resp.EncryptionAlgorithms = []string{"RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"}
-	} else if k.KeyUsage == "KEY_AGREEMENT" && k.ECPrivKey != nil {
-		resp.KeyAgreementAlgorithms = []string{"ECDH"}
-	}
+	resp.SigningAlgorithms, resp.EncryptionAlgorithms, resp.KeyAgreementAlgorithms = keyAlgorithms(k.KeySpec, k.KeyUsage)
 	return resp, nil
 }
 

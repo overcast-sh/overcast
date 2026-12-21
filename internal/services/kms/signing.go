@@ -77,6 +77,31 @@ var keySpecSigningAlgorithms = map[string][]string{
 	"ML_DSA_87":             {"ML_DSA_SHAKE_256"},
 }
 
+// keyAlgorithms returns the algorithm list KeyMetadata and GetPublicKey carry
+// for a key: signing algorithms for SIGN_VERIFY, encryption algorithms for
+// ENCRYPT_DECRYPT, key agreement algorithms for KEY_AGREEMENT. Only the list
+// for the key's usage is non-nil, as in the API Reference's KeyMetadata.
+func keyAlgorithms(keySpec, keyUsage string) (signing, encryption, keyAgreement []string) {
+	switch keyUsage {
+	case "SIGN_VERIFY":
+		signing = keySpecSigningAlgorithms[keySpec]
+	case "ENCRYPT_DECRYPT":
+		switch {
+		case keySpec == "SYMMETRIC_DEFAULT":
+			encryption = []string{"SYMMETRIC_DEFAULT"}
+		case strings.HasPrefix(keySpec, "RSA_"):
+			encryption = []string{"RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"}
+		case keySpec == "SM2":
+			encryption = []string{"SM2PKE"}
+		}
+	case "KEY_AGREEMENT":
+		if strings.HasPrefix(keySpec, "ECC_") || keySpec == "SM2" {
+			keyAgreement = []string{"ECDH"}
+		}
+	}
+	return signing, encryption, keyAgreement
+}
+
 // rsaScheme is how an RSASSA_* algorithm signs: the hash named by its suffix,
 // with PSS or PKCS #1 v1.5 padding. KMS's PSS uses the same hash for MGF1 and a
 // salt as long as the hash ("SHA-256 for both the message digest and the MGF1
