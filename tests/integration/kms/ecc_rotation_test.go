@@ -12,7 +12,8 @@ package kms_test
 //   - https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
 //   - https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html
 //     RotationPeriodInDays 90-2560, default 365; asymmetric keys answer
-//     UnsupportedOperationException.
+//     UnsupportedOperationException, but GetKeyRotationStatus reads them as
+//     not rotating (#2369).
 
 import (
 	"crypto"
@@ -186,13 +187,20 @@ func TestKeyRotation_periodOutOfRange(t *testing.T) {
 	}
 }
 
-func TestKeyRotation_asymmetricKeyUnsupported(t *testing.T) {
+func TestKeyRotation_asymmetricKey(t *testing.T) {
 	// Given: an asymmetric key
 	srv := helpers.NewTestServer(t)
 	keyID := createSigningKey(t, srv, "ECC_NIST_P256", "SIGN_VERIFY")
 
-	// Then: all three operations answer UnsupportedOperationException
-	for _, action := range []string{"GetKeyRotationStatus", "EnableKeyRotation", "DisableKeyRotation"} {
+	// Then: GetKeyRotationStatus reads it as not rotating. terraform-provider-aws
+	// calls it for every AWS_KMS key (internal/service/kms/key.go,
+	// findKeyRotationEnabledByKeyID) and fails the read on any other error.
+	if enabled, period, next := rotationStatus(t, srv, keyID); enabled || period != 0 || next != 0 {
+		t.Errorf("status = enabled %v period %d next %v, want false 0 0", enabled, period, next)
+	}
+
+	// And: enabling or disabling rotation is refused
+	for _, action := range []string{"EnableKeyRotation", "DisableKeyRotation"} {
 		resp := kmsCall(t, srv, action, map[string]any{"KeyId": keyID})
 		helpers.AssertStatus(t, resp, http.StatusBadRequest)
 		helpers.AssertJSONError(t, resp, "UnsupportedOperationException")

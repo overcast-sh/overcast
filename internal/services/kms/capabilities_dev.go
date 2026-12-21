@@ -33,7 +33,7 @@ func init() {
 		capabilities.Capability{Service: "kms", Operation: "GetPublicKey", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys"},
 		capabilities.Capability{Service: "kms", Operation: "EnableKeyRotation", Category: "Key rotation", Status: capabilities.StatusPartial, Notes: "Symmetric keys only (asymmetric: UnsupportedOperationException); `RotationPeriodInDays` 90-2560, default 365; the setting is stored but key material is never rotated"},
 		capabilities.Capability{Service: "kms", Operation: "DisableKeyRotation", Category: "Key rotation", Status: capabilities.StatusSupported, Notes: "Symmetric keys only"},
-		capabilities.Capability{Service: "kms", Operation: "GetKeyRotationStatus", Category: "Key rotation", Status: capabilities.StatusPartial, Notes: "`KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"},
+		capabilities.Capability{Service: "kms", Operation: "GetKeyRotationStatus", Category: "Key rotation", Status: capabilities.StatusPartial, Notes: "`KeyRotationEnabled` is false by default and for asymmetric keys; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"},
 		capabilities.Capability{Service: "kms", Operation: "VerifyMac", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512"},
 
 		capabilities.Capability{Service: "kms", Operation: "TagResource", Category: "Tags", Status: capabilities.StatusSupported, Notes: "Add tags to a KMS key"},

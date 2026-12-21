@@ -18,9 +18,11 @@ import (
 //   - https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
 //
 // RotationPeriodInDays is 90-2560 and defaults to 365. Automatic rotation is
-// supported only for symmetric encryption keys; asymmetric, HMAC and
-// imported-material keys answer UnsupportedOperationException. Rotation is off
-// for a new key. The three operations answer KMSInvalidStateException for a
+// supported only for symmetric encryption keys; EnableKeyRotation and
+// DisableKeyRotation answer UnsupportedOperationException for any other spec.
+// GetKeyRotationStatus reads an asymmetric key as not rotating, because
+// terraform-provider-aws calls it for every AWS_KMS key whatever its spec
+// (#2369). Rotation is off for a new key. The three operations answer KMSInvalidStateException for a
 // key pending deletion, and Enable/Disable answer DisabledException for a
 // disabled key; GetKeyRotationStatus lists no DisabledException, so it reads
 // a disabled key. Overcast keeps the rotation setting and the next date but
@@ -54,7 +56,8 @@ func errInvalidState(arn string) *protocol.AWSError {
 
 // resolveRotationKey resolves the key and applies the checks the three
 // rotation operations share. requireEnabled is true for Enable and Disable.
-func (h *Handler) resolveRotationKey(ctx context.Context, keyID string, requireEnabled bool) (*Key, *protocol.AWSError) {
+// requireSymmetric is false for GetKeyRotationStatus.
+func (h *Handler) resolveRotationKey(ctx context.Context, keyID string, requireEnabled, requireSymmetric bool) (*Key, *protocol.AWSError) {
 	k, aerr := h.resolveKeyForTyped(ctx, keyID)
 	if aerr != nil {
 		return nil, aerr
@@ -65,7 +68,7 @@ func (h *Handler) resolveRotationKey(ctx context.Context, keyID string, requireE
 	if requireEnabled && !k.Enabled {
 		return nil, errDisabled(k.KeyID)
 	}
-	if k.KeySpec != "SYMMETRIC_DEFAULT" {
+	if requireSymmetric && k.KeySpec != "SYMMETRIC_DEFAULT" {
 		return nil, &protocol.AWSError{
 			Code:       "UnsupportedOperationException",
 			Message:    k.ARN + " key spec " + k.KeySpec + " does not support automatic key rotation.",
@@ -83,7 +86,7 @@ func (h *Handler) enableKeyRotationTyped(ctx context.Context, req *enableKeyRota
 			return nil, errRange("rotationPeriodInDays", period, minRotationPeriodDays, maxRotationPeriodDays)
 		}
 	}
-	k, aerr := h.resolveRotationKey(ctx, req.KeyId, true)
+	k, aerr := h.resolveRotationKey(ctx, req.KeyId, true, true)
 	if aerr != nil {
 		return nil, aerr
 	}
@@ -98,7 +101,7 @@ func (h *Handler) enableKeyRotationTyped(ctx context.Context, req *enableKeyRota
 }
 
 func (h *Handler) disableKeyRotationTyped(ctx context.Context, req *keyIDRequest) (*struct{}, *protocol.AWSError) {
-	k, aerr := h.resolveRotationKey(ctx, req.KeyId, true)
+	k, aerr := h.resolveRotationKey(ctx, req.KeyId, true, true)
 	if aerr != nil {
 		return nil, aerr
 	}
@@ -112,7 +115,7 @@ func (h *Handler) disableKeyRotationTyped(ctx context.Context, req *keyIDRequest
 }
 
 func (h *Handler) getKeyRotationStatusTyped(ctx context.Context, req *keyIDRequest) (*getKeyRotationStatusResponse, *protocol.AWSError) {
-	k, aerr := h.resolveRotationKey(ctx, req.KeyId, false)
+	k, aerr := h.resolveRotationKey(ctx, req.KeyId, false, false)
 	if aerr != nil {
 		return nil, aerr
 	}
