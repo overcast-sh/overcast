@@ -1,4 +1,4 @@
-package stepfunctions
+package sdkcall
 
 import (
 	"bytes"
@@ -31,7 +31,7 @@ import (
 // after them, so they are marked //exhaustive:ignore.
 
 // buildRequest renders the call as an HTTP request for the router.
-func (c *sdkCall) buildRequest(ctx context.Context, params map[string]any) (*http.Request, error) {
+func (c *Call) BuildRequest(ctx context.Context, params map[string]any) (*http.Request, error) {
 	input := c.shape.Input
 	if input == nil || input.Kind == awsshapes.KindUnit {
 		input = &awsshapes.Shape{Kind: awsshapes.KindStructure}
@@ -44,7 +44,7 @@ func (c *sdkCall) buildRequest(ctx context.Context, params map[string]any) (*htt
 	// strict: a mistyped member there would otherwise vanish silently.
 	known := make(map[string]any, len(params))
 	for key, value := range params {
-		if sdkMember(input, key) != nil {
+		if Member(input, key) != nil {
 			known[key] = value
 		}
 	}
@@ -201,7 +201,7 @@ func paramTime(v any, path string) (time.Time, error) {
 			return t, nil
 		}
 	case float64, json.Number, int:
-		f, _ := toNumber(x)
+		f, _ := epochNumber(x)
 		return epochTime(f), nil
 	}
 	return time.Time{}, paramError(path, "an ISO-8601 timestamp or epoch seconds", v)
@@ -272,7 +272,7 @@ func structureParams(shape *awsshapes.Shape, v any, path string) ([]*awsshapes.M
 		if obj[key] == nil {
 			continue
 		}
-		m := sdkMember(shape, key)
+		m := Member(shape, key)
 		if m == nil {
 			return nil, nil, fmt.Errorf("the field %q is not supported by Step Functions at Parameters%s", key, path)
 		}
@@ -300,7 +300,7 @@ func jsonValue(target *awsshapes.Shape, member *awsshapes.Member, v any, rest bo
 			if rest && m.JSONName != "" {
 				name = m.JSONName
 			}
-			if out[name], err = jsonValue(m.Target, m, values[i], rest, path+"."+capitalize(m.Name)); err != nil {
+			if out[name], err = jsonValue(m.Target, m, values[i], rest, path+"."+Capitalize(m.Name)); err != nil {
 				return nil, err
 			}
 		}
@@ -368,7 +368,7 @@ func cborValue(target *awsshapes.Shape, member *awsshapes.Member, v any, path st
 		}
 		out := make(map[string]any, len(members))
 		for i, m := range members {
-			if out[m.Name], err = cborValue(m.Target, m, values[i], path+"."+capitalize(m.Name)); err != nil {
+			if out[m.Name], err = cborValue(m.Target, m, values[i], path+"."+Capitalize(m.Name)); err != nil {
 				return nil, err
 			}
 		}
@@ -443,9 +443,9 @@ func (q queryEncoder) queryName(m *awsshapes.Member) string {
 			return m.EC2QueryName
 		}
 		if m.XMLName != "" {
-			return capitalize(m.XMLName)
+			return Capitalize(m.XMLName)
 		}
-		return capitalize(m.Name)
+		return Capitalize(m.Name)
 	}
 	if m.XMLName != "" {
 		return m.XMLName
@@ -466,7 +466,7 @@ func (q queryEncoder) encode(key string, target *awsshapes.Shape, member *awssha
 			if key != "" {
 				sub = key + "." + sub
 			}
-			if err := q.encode(sub, m.Target, m, values[i], path+"."+capitalize(m.Name)); err != nil {
+			if err := q.encode(sub, m.Target, m, values[i], path+"."+Capitalize(m.Name)); err != nil {
 				return err
 			}
 		}
@@ -563,7 +563,7 @@ func scalarText(target *awsshapes.Shape, member *awsshapes.Member, v any, tsDefa
 
 var uriLabel = regexp.MustCompile(`\{([^}]+)\}`)
 
-func (c *sdkCall) restRequest(ctx context.Context, input *awsshapes.Shape, params map[string]any) (*http.Request, error) {
+func (c *Call) restRequest(ctx context.Context, input *awsshapes.Shape, params map[string]any) (*http.Request, error) {
 	pathTemplate, literalQuery, _ := strings.Cut(c.shape.URI, "?")
 	var query []string
 	if literalQuery != "" {
@@ -581,7 +581,7 @@ func (c *sdkCall) restRequest(ctx context.Context, input *awsshapes.Shape, param
 	}
 	for i, m := range members {
 		v := values[i]
-		path := "." + capitalize(m.Name)
+		path := "." + Capitalize(m.Name)
 		switch {
 		case m.Label:
 			if labels[m.Name], err = scalarText(m.Target, m, v, "date-time", path); err != nil {
@@ -656,7 +656,7 @@ func (c *sdkCall) restRequest(ctx context.Context, input *awsshapes.Shape, param
 		case m.Payload:
 			payload, payloadValue = m, v
 		default:
-			body[capitalize(m.Name)] = v
+			body[Capitalize(m.Name)] = v
 		}
 	}
 
@@ -668,7 +668,7 @@ func (c *sdkCall) restRequest(ctx context.Context, input *awsshapes.Shape, param
 		value, ok := labels[name]
 		if !ok || value == "" {
 			if missing == "" {
-				missing = capitalize(name)
+				missing = Capitalize(name)
 			}
 			return ""
 		}
@@ -734,7 +734,7 @@ func hasBodyMembers(input *awsshapes.Shape) bool {
 }
 
 // payloadBody renders an @httpPayload member.
-func (c *sdkCall) payloadBody(m *awsshapes.Member, v any) ([]byte, string, error) {
+func (c *Call) payloadBody(m *awsshapes.Member, v any) ([]byte, string, error) {
 	//exhaustive:ignore
 	switch m.Target.Kind {
 	case awsshapes.KindBlob:
@@ -748,7 +748,7 @@ func (c *sdkCall) payloadBody(m *awsshapes.Member, v any) ([]byte, string, error
 		return b, "application/json", err
 	}
 	if c.protocol == awsapi.ProtocolRESTJSON {
-		obj, err := jsonValue(m.Target, m, v, true, "."+capitalize(m.Name))
+		obj, err := jsonValue(m.Target, m, v, true, "."+Capitalize(m.Name))
 		if err != nil {
 			return nil, "", err
 		}
@@ -758,7 +758,7 @@ func (c *sdkCall) payloadBody(m *awsshapes.Member, v any) ([]byte, string, error
 	var buf bytes.Buffer
 	name := orDefault(m.XMLName, orDefault(m.Target.XMLName, m.Target.Name))
 	ns := orDefault(m.XMLNamespace, orDefault(m.Target.XMLNamespace, c.svc.XMLNamespace))
-	if err := c.writeXMLElement(&buf, name, ns, m.Target, m, v, "."+capitalize(m.Name)); err != nil {
+	if err := c.writeXMLElement(&buf, name, ns, m.Target, m, v, "."+Capitalize(m.Name)); err != nil {
 		return nil, "", err
 	}
 	return buf.Bytes(), "application/xml", nil
@@ -783,7 +783,7 @@ func escapeLabel(value string, greedy bool) string {
 }
 
 // writeXMLElement writes one REST-XML element for a structure or scalar.
-func (c *sdkCall) writeXMLElement(buf *bytes.Buffer, name, ns string, target *awsshapes.Shape, member *awsshapes.Member, v any, path string) error {
+func (c *Call) writeXMLElement(buf *bytes.Buffer, name, ns string, target *awsshapes.Shape, member *awsshapes.Member, v any, path string) error {
 	buf.WriteString("<" + name)
 	if ns != "" {
 		buf.WriteString(` xmlns="` + xmlEscape(ns) + `"`)
@@ -799,14 +799,14 @@ func (c *sdkCall) writeXMLElement(buf *bytes.Buffer, name, ns string, target *aw
 		for i, m := range members {
 			memberName := orDefault(m.XMLName, m.Name)
 			if m.XMLAttribute {
-				text, err := scalarText(m.Target, m, values[i], "date-time", path+"."+capitalize(m.Name))
+				text, err := scalarText(m.Target, m, values[i], "date-time", path+"."+Capitalize(m.Name))
 				if err != nil {
 					return err
 				}
 				buf.WriteString(" " + memberName + `="` + xmlEscape(text) + `"`)
 				continue
 			}
-			if err := c.writeXMLMember(&children, memberName, m, values[i], path+"."+capitalize(m.Name)); err != nil {
+			if err := c.writeXMLMember(&children, memberName, m, values[i], path+"."+Capitalize(m.Name)); err != nil {
 				return err
 			}
 		}
@@ -824,7 +824,7 @@ func (c *sdkCall) writeXMLElement(buf *bytes.Buffer, name, ns string, target *aw
 }
 
 // writeXMLMember writes a member, expanding lists and maps.
-func (c *sdkCall) writeXMLMember(buf *bytes.Buffer, name string, m *awsshapes.Member, v any, path string) error {
+func (c *Call) writeXMLMember(buf *bytes.Buffer, name string, m *awsshapes.Member, v any, path string) error {
 	target := m.Target
 	//exhaustive:ignore
 	switch target.Kind {
@@ -886,4 +886,18 @@ func xmlEscape(s string) string {
 	var buf bytes.Buffer
 	_ = xml.EscapeText(&buf, []byte(s))
 	return buf.String()
+}
+
+// epochNumber reads a JSON number, however the caller's decoder produced it.
+func epochNumber(v any) (float64, bool) {
+	switch x := v.(type) {
+	case float64:
+		return x, true
+	case int:
+		return float64(x), true
+	case json.Number:
+		f, err := x.Float64()
+		return f, err == nil
+	}
+	return 0, false
 }

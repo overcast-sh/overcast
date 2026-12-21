@@ -175,6 +175,10 @@ type Service struct {
 	// from the root router in InitRouter; nil until then.
 	targets *eventtarget.Dispatcher
 
+	// router is the root router a universal target's call goes through, the
+	// same one targets delivers on. nil until InitRouter.
+	router http.Handler
+
 	// scheduleLocks serialises the read-modify-write of one schedule record.
 	// Held by every operation that removes or replaces a stored schedule —
 	// UpdateSchedule, DeleteSchedule and DeleteScheduleGroup's cascade — across
@@ -234,6 +238,7 @@ func (s *Service) InitRouter(router http.Handler) {
 // tests can drive fire() on their own schedule.
 func (s *Service) initDispatcher(router http.Handler) {
 	s.targets = eventtarget.NewDispatcher(router, s.cfg.Region)
+	s.router = router
 }
 
 // dispatcher returns the target dispatcher, or nil before InitRouter has run.

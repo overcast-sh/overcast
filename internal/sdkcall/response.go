@@ -1,4 +1,4 @@
-package stepfunctions
+package sdkcall
 
 import (
 	"bytes"
@@ -31,7 +31,7 @@ import (
 // after them, so they are marked //exhaustive:ignore.
 
 // decodeResponse reads a successful response.
-func (c *sdkCall) decodeResponse(rec *httptest.ResponseRecorder) (any, error) {
+func (c *Call) DecodeResponse(rec *httptest.ResponseRecorder) (any, error) {
 	output := c.shape.Output
 	if output == nil || output.Kind == awsshapes.KindUnit {
 		output = &awsshapes.Shape{Kind: awsshapes.KindStructure}
@@ -94,12 +94,12 @@ func parseJSONBody(body []byte) (any, error) {
 }
 
 // restResult assembles a REST response from its status, headers and body.
-func (c *sdkCall) restResult(output *awsshapes.Shape, rec *httptest.ResponseRecorder) (any, error) {
+func (c *Call) restResult(output *awsshapes.Shape, rec *httptest.ResponseRecorder) (any, error) {
 	out := map[string]any{}
 	body := rec.Body.Bytes()
 	bodyBound := false
 	for _, m := range output.Members {
-		name := capitalize(m.Name)
+		name := Capitalize(m.Name)
 		switch {
 		case m.Header != "":
 			raw := strings.Join(rec.Header().Values(m.Header), ", ")
@@ -165,7 +165,7 @@ func isBound(m *awsshapes.Member) bool {
 }
 
 // restBody decodes a REST body — JSON or XML — as target.
-func (c *sdkCall) restBody(target *awsshapes.Shape, member *awsshapes.Member, body []byte, skip func(*awsshapes.Member) bool) (any, error) {
+func (c *Call) restBody(target *awsshapes.Shape, member *awsshapes.Member, body []byte, skip func(*awsshapes.Member) bool) (any, error) {
 	if c.protocol == awsapi.ProtocolRESTJSON {
 		v, err := parseJSONBody(body)
 		if err != nil {
@@ -240,7 +240,7 @@ func jsonResult(target *awsshapes.Shape, member *awsshapes.Member, v any, rest b
 				wire = m.JSONName
 			}
 			if val, ok := obj[wire]; ok && val != nil {
-				out[capitalize(m.Name)] = jsonResult(m.Target, m, val, rest, nil)
+				out[Capitalize(m.Name)] = jsonResult(m.Target, m, val, rest, nil)
 			}
 		}
 		return out
@@ -286,7 +286,7 @@ func cborResult(target *awsshapes.Shape, v any) any {
 		out := make(map[string]any, len(obj))
 		for _, m := range target.Members {
 			if val, ok := obj[m.Name]; ok && val != nil {
-				out[capitalize(m.Name)] = cborResult(m.Target, val)
+				out[Capitalize(m.Name)] = cborResult(m.Target, val)
 			}
 		}
 		return out
@@ -431,12 +431,12 @@ func xmlResult(target *awsshapes.Shape, member *awsshapes.Member, node *xmlNode,
 			name := orDefault(m.XMLName, m.Name)
 			if m.XMLAttribute {
 				if v, ok := node.attrs[name]; ok {
-					out[capitalize(m.Name)] = textResult(m.Target, m, v)
+					out[Capitalize(m.Name)] = textResult(m.Target, m, v)
 				}
 				continue
 			}
 			if v, ok := xmlMember(m, name, node); ok {
-				out[capitalize(m.Name)] = v
+				out[Capitalize(m.Name)] = v
 			}
 		}
 		return out
@@ -562,7 +562,7 @@ func leftPad(n, width int) string {
 
 // errorDetails reads the code, message and request ID from an error response
 // in whichever envelope the service answered with.
-func (c *sdkCall) errorDetails(rec *httptest.ResponseRecorder) (code, message, requestID string) {
+func (c *Call) ErrorDetails(rec *httptest.ResponseRecorder) (code, message, requestID string) {
 	header := rec.Header()
 	for _, name := range []string{"X-Amzn-Requestid", "X-Amz-Request-Id", "X-Amzn-Request-Id"} {
 		if v := header.Get(name); v != "" {
