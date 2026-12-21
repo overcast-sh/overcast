@@ -341,6 +341,7 @@ type xmlDBInstance struct {
 	PerformanceInsightsEnabled   bool                   `xml:"PerformanceInsightsEnabled"`
 	EnabledCloudwatchLogsExports xmlLogTypeList         `xml:"EnabledCloudwatchLogsExports"`
 	CopyTagsToSnapshot           bool                   `xml:"CopyTagsToSnapshot"`
+	VpcSecurityGroups            xmlVpcSecurityGroups   `xml:"VpcSecurityGroups"`
 }
 
 // xmlCertificateDetails is AWS's CertificateDetails shape
@@ -633,6 +634,7 @@ func (h *Handler) toXMLDBInstance(ctx context.Context, inst *DBInstance) xmlDBIn
 		PerformanceInsightsEnabled:       inst.PerformanceInsightsEnabled,
 		EnabledCloudwatchLogsExports:     xmlLogTypeList{Items: inst.EnabledCloudwatchLogsExports},
 		CopyTagsToSnapshot:               inst.CopyTagsToSnapshot,
+		VpcSecurityGroups:                xmlVpcSecurityGroupsFor(inst.VpcSecurityGroupIds),
 	}
 }
 

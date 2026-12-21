@@ -156,6 +156,9 @@ type DBInstance struct {
 	PerformanceInsightsEnabled      bool     `json:"PerformanceInsightsEnabled,omitempty"`
 	EnabledCloudwatchLogsExports    []string `json:"EnabledCloudwatchLogsExports,omitempty"`
 	CopyTagsToSnapshot              bool     `json:"CopyTagsToSnapshot,omitempty"`
+	// VpcSecurityGroupIds are the groups the caller attached. Overcast does
+	// not enforce them; they are echoed as VpcSecurityGroups, each "active".
+	VpcSecurityGroupIds []string `json:"VpcSecurityGroupIds,omitempty"`
 }
 
 // BackupRetentionPeriodOrDefault reports the automated-backup retention
