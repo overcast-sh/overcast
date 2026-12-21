@@ -1252,8 +1252,29 @@ func New(cfg *config.Config, store state.Store, logger *zap.Logger, clk clock.Cl
 			tagRouters["backup"] = servedByService(backupSvc.Name(), routes)
 			dispatchMounts = recordDispatchMount(dispatchMounts, "/tags", "backup", routes)
 		}
+		if registeredForTest(cfg, "athena") {
+			// Athena's restJson1 tag operations. Its ARNs name "athena".
+			routes := athenaSvc.TagsRouter()
+			tagRouters["athena"] = servedByService(athenaSvc.Name(), routes)
+			dispatchMounts = recordDispatchMount(dispatchMounts, "/tags", "athena", routes)
+		}
 		if len(tagRouters) > 0 {
 			shared.mount("/tags", tagsDispatch{routers: tagRouters, fallback: shared.s3})
+		}
+	}
+
+	// ---- Athena restJson1 root dispatch --------------------------------------
+	// Current AWS SDKs address Athena by its modeled bindings. Every root is
+	// also a legal S3 bucket name, so each is dispatched on the SigV4 signing
+	// name like S3 Tables' roots: a request signed for "athena" reaches Athena,
+	// and everything else reaches S3 as it did before. The awsJson1.1 wire is
+	// served through the X-Amz-Target dispatcher and is unaffected.
+	if registeredForTest(cfg, "athena") {
+		roots := athenaSvc.RootRouters()
+		for _, root := range athena.Roots {
+			sub := shared.delegate(athenaSvc.Name(), roots[root])
+			dispatchMounts = recordDispatchMount(dispatchMounts, root, "athena", sub)
+			shared.mount(root, signingNameDispatch{signingName: "athena", owner: sub, fallback: shared.s3})
 		}
 	}
 

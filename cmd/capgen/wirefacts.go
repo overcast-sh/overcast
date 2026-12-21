@@ -70,7 +70,15 @@ import (
 // Like every ledger in this repo it is a ratchet in both directions: a prefix
 // absent from here fails the build, and so does an entry whose service has
 // stopped declaring an unmodeled prefix.
-var unmodeledTargetPrefixes = map[string]string{}
+//
+// Athena is recorded on purpose (#2365). AWS moved its SDKs from awsJson1.1 to
+// restJson1 and the models dropped the `AmazonAthena.` target prefix, but
+// botocore before 1.44.17, AWS CLI v2 before 2.43.1 and every SDK pinned to an
+// older release still send it, so Overcast serves both wires. The entry goes
+// when those releases are old enough to stop supporting.
+var unmodeledTargetPrefixes = map[string]string{
+	"athena": "serves awsJson1.1 for SDKs older than the restJson1 move; restJson1 is registered too (#2365)",
+}
 
 // docOnlyRowsOutsideTheModel records the DocOnly rows whose Operation reads like
 // an AWS operation name and is not one for that service.

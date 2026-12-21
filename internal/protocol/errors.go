@@ -447,6 +447,36 @@ func WriteJSONError(w http.ResponseWriter, r *http.Request, aerr *AWSError) {
 	w.Write(body)
 }
 
+// restJSONErrorResponse is the body of a restJson1 error: the modeled error's
+// name travels in the x-amzn-errortype header, and the body carries only the
+// message.
+type restJSONErrorResponse struct {
+	Message string `json:"message"`
+}
+
+// WriteRESTJSONError writes a restJson1 error response: the error code in the
+// X-Amzn-Errortype header and {"message": ...} as an application/json body.
+func WriteRESTJSONError(w http.ResponseWriter, r *http.Request, aerr *AWSError) {
+	aerr = remapStorePressure(aerr, errThrottlingException)
+	recordAWSError(w, aerr)
+	body, _ := json.Marshal(&restJSONErrorResponse{Message: aerr.Message})
+
+	if r.Body != nil {
+		io.Copy(io.Discard, r.Body) //nolint:errcheck
+		r.Body.Close()              //nolint:errcheck
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.Header().Set("x-amzn-requestid", RequestIDFromContext(r.Context()))
+	w.Header().Set("X-Amzn-Errortype", aerr.Code)
+	if aerr.HTTPStatus == http.StatusNotImplemented {
+		w.Header().Set("x-emulator-unsupported", "true")
+	}
+	w.WriteHeader(aerr.HTTPStatus)
+	w.Write(body) //nolint:errcheck
+}
+
 // querySenderOrReceiver classifies an HTTP status the way the
 // awsQueryCompatible protocol's x-amzn-query-error header does: a 5xx is the
 // service's own fault ("Receiver"), anything else is the caller's
