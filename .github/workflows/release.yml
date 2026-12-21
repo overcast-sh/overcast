@@ -629,6 +629,9 @@ jobs:
     env:
       REGISTRY: ghcr.io
       OWNER: ${{ github.repository_owner }}
+      # Keeps docker/build-push-action from uploading a .dockerbuild build record
+      # as an artifact; the release-assets job downloads every `overcast*` artifact.
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -687,6 +690,9 @@ jobs:
     env:
       REGISTRY: ghcr.io
       OWNER: ${{ github.repository_owner }}
+      # Keeps docker/build-push-action from uploading a .dockerbuild build record
+      # as an artifact; the release-assets job downloads every `overcast*` artifact.
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
