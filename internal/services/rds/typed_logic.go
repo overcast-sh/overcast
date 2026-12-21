@@ -69,6 +69,8 @@ type createDBInstanceReq struct {
 	EnablePerformanceInsights       *bool    `json:"EnablePerformanceInsights"`
 	EnableCloudwatchLogsExports     []string `json:"EnableCloudwatchLogsExports"`
 	CopyTagsToSnapshot              *bool    `json:"CopyTagsToSnapshot"`
+	// VpcSecurityGroupIds is recorded and echoed as VpcSecurityGroups (#2387).
+	VpcSecurityGroupIds []string `json:"VpcSecurityGroupIds"`
 }
 
 // additionalStorageVolumeReq mirrors AWS's AdditionalStorageVolume request
@@ -156,6 +158,9 @@ type modifyDBInstanceReq struct {
 	MonitoringInterval              int    `json:"MonitoringInterval"`
 	EnablePerformanceInsights       *bool  `json:"EnablePerformanceInsights"`
 	CopyTagsToSnapshot              *bool  `json:"CopyTagsToSnapshot"`
+	// VpcSecurityGroupIds replaces the instance's groups when present; an
+	// absent list leaves them alone (#2387).
+	VpcSecurityGroupIds []string `json:"VpcSecurityGroupIds"`
 	// CloudwatchLogsExportConfiguration mirrors modifyDBClusterReq's field of
 	// the same name — ModifyDBInstanceMessage spells log-export changes as a
 	// delta the same way ModifyDBClusterMessage does, unlike
@@ -562,6 +567,7 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 		PerformanceInsightsEnabled:      req.EnablePerformanceInsights != nil && *req.EnablePerformanceInsights,
 		EnabledCloudwatchLogsExports:    req.EnableCloudwatchLogsExports,
 		CopyTagsToSnapshot:              req.CopyTagsToSnapshot != nil && *req.CopyTagsToSnapshot,
+		VpcSecurityGroupIds:             req.VpcSecurityGroupIds,
 	}
 
 	if aerr := h.store.putDBInstance(ctx, inst); aerr != nil {
@@ -1116,6 +1122,9 @@ func (h *Handler) modifyDBInstanceTyped(ctx context.Context, req *modifyDBInstan
 		}
 		if req.CopyTagsToSnapshot != nil {
 			inst.CopyTagsToSnapshot = *req.CopyTagsToSnapshot
+		}
+		if len(req.VpcSecurityGroupIds) > 0 {
+			inst.VpcSecurityGroupIds = req.VpcSecurityGroupIds
 		}
 		if cfg := req.CloudwatchLogsExportConfiguration; cfg != nil {
 			inst.EnabledCloudwatchLogsExports = applyLogExportConfiguration(inst.EnabledCloudwatchLogsExports, cfg)

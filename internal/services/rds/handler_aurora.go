@@ -175,6 +175,16 @@ type xmlVpcSecurityGroups struct {
 	Items []xmlVpcSecurityGroupMembership `xml:"VpcSecurityGroupMembership"`
 }
 
+// xmlVpcSecurityGroupsFor renders attached group IDs as AWS's membership
+// list, each "active" because Overcast applies them instantly.
+func xmlVpcSecurityGroupsFor(ids []string) xmlVpcSecurityGroups {
+	groups := make([]xmlVpcSecurityGroupMembership, 0, len(ids))
+	for _, id := range ids {
+		groups = append(groups, xmlVpcSecurityGroupMembership{VpcSecurityGroupId: id, Status: "active"})
+	}
+	return xmlVpcSecurityGroups{Items: groups}
+}
+
 type xmlVpcSecurityGroupMembership struct {
 	VpcSecurityGroupId string `xml:"VpcSecurityGroupId"`
 	Status             string `xml:"Status"`
@@ -274,10 +284,6 @@ func (h *Handler) toXMLDBCluster(ctx context.Context, c *DBCluster) xmlDBCluster
 	for _, m := range c.DBClusterMembers {
 		members = append(members, xmlDBClusterMember(m))
 	}
-	groups := make([]xmlVpcSecurityGroupMembership, 0, len(c.VpcSecurityGroupIds))
-	for _, id := range c.VpcSecurityGroupIds {
-		groups = append(groups, xmlVpcSecurityGroupMembership{VpcSecurityGroupId: id, Status: "active"})
-	}
 	return xmlDBCluster{
 		DBClusterIdentifier:          c.DBClusterIdentifier,
 		DBClusterArn:                 c.DBClusterArn,
@@ -298,7 +304,7 @@ func (h *Handler) toXMLDBCluster(ctx context.Context, c *DBCluster) xmlDBCluster
 		PreferredMaintenanceWindow:   c.PreferredMaintenanceWindow,
 		DBClusterParameterGroup:      c.DBClusterParameterGroup,
 		DeletionProtection:           c.DeletionProtection,
-		VpcSecurityGroups:            xmlVpcSecurityGroups{Items: groups},
+		VpcSecurityGroups:            xmlVpcSecurityGroupsFor(c.VpcSecurityGroupIds),
 		EnabledCloudwatchLogsExports: xmlLogTypeList{Items: c.EnabledCloudwatchLogsExports},
 		DBClusterMembers:             xmlDBClusterMembers{Items: members},
 		MasterUserSecret:             xmlMasterUserSecretFor(c.MasterUserSecretARN, c.MasterUserSecretKmsKeyId),
