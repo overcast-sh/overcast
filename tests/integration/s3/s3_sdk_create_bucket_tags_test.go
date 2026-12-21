@@ -99,3 +99,27 @@ func TestSDKCreateBucket_rejectsADuplicateTagKeyAndCreatesNothing(t *testing.T) 
 		t.Fatal("HeadBucket succeeded; a rejected CreateBucket must not leave a bucket behind")
 	}
 }
+
+// A CreateBucketConfiguration that carries only a LocationConstraint, as the
+// SDKs send for a bucket outside us-east-1, creates the bucket.
+func TestSDKCreateBucket_locationConstraintOnlyConfigurationSucceeds(t *testing.T) {
+	// Given: a CreateBucket request whose configuration names only a region
+	srv := helpers.NewTestServer(t)
+	client := s3Client(t, srv)
+
+	// When: the bucket is created
+	_, err := client.CreateBucket(context.Background(), &s3.CreateBucketInput{
+		Bucket: aws.String("create-with-location"),
+		CreateBucketConfiguration: &s3types.CreateBucketConfiguration{
+			LocationConstraint: s3types.BucketLocationConstraintUsWest2,
+		},
+	})
+
+	// Then: it succeeds and the bucket has no tag set
+	if err != nil {
+		t.Fatalf("CreateBucket: %v", err)
+	}
+	if _, err := client.GetBucketTagging(context.Background(), &s3.GetBucketTaggingInput{Bucket: aws.String("create-with-location")}); err == nil {
+		t.Fatal("GetBucketTagging succeeded for an untagged bucket")
+	}
+}

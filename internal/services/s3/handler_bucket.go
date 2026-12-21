@@ -229,7 +229,13 @@ type xmlCreateBucketConfiguration struct {
 //
 // AWS documents no x-amz-tagging header on CreateBucket (it belongs to
 // PutObject), so none is read here.
+//
+// body is nil when the request was served in process with no body at all
+// (internal/sdkconfig.InProcess); that reads as no configuration.
 func createBucketTags(body io.Reader) (map[string]string, *protocol.AWSError) {
+	if body == nil {
+		return nil, nil
+	}
 	var cfg xmlCreateBucketConfiguration
 	if err := xml.NewDecoder(body).Decode(&cfg); err != nil {
 		if errors.Is(err, io.EOF) {
