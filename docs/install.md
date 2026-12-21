@@ -97,6 +97,16 @@ docker run --rm -p 4566:4566 -p 4567:4567 ghcr.io/overcast-sh/overcast:latest
 docker run --rm -p 4566:4566 ghcr.io/overcast-sh/overcast-slim:latest
 ```
 
+Where the registry's blob host (`pkg-containers.githubusercontent.com`) is
+blocked, `docker pull` fails even though `ghcr.io` answers. Install the binary
+instead: the installer and the release assets are served from github.com, and
+`overcastd` is the same build as the slim image.
+
+```bash
+curl -fsSL https://overcast.sh/install.sh | sh -s -- --slim
+overcastd serve
+```
+
 Compose, Testcontainers and the image tags are covered in
 [Testcontainers](./testcontainers.md) and on the
 [downloads page](https://overcast.sh/downloads/).
