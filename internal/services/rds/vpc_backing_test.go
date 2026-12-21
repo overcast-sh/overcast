@@ -9,6 +9,10 @@ package rds
 import (
 	"context"
 	"testing"
+
+	"go.uber.org/zap"
+
+	"github.com/overcast-sh/overcast/internal/docker"
 )
 
 type fixedStatusResolver struct {
@@ -37,6 +41,15 @@ func TestCreateDBInstance_vpcNetworkStatus(t *testing.T) {
 			h := auroraHandler(t)
 			ctx := context.Background()
 			h.dockerReady.Store(tc.dockerReady)
+			if tc.dockerReady {
+				// A created instance launches its container in the background.
+				// Point Docker at a closed port so that launch fails fast
+				// instead of dereferencing a nil client, and wait for it so
+				// it cannot outlive the test.
+				h.docker = docker.NewClient("tcp://127.0.0.1:1", zap.NewNop())
+				h.puller = docker.NewImagePuller(h.docker)
+				t.Cleanup(h.dockerWg.Wait)
+			}
 			h.vpcResolver = fixedStatusResolver{
 				placementResolver: placementResolver{vpcID: "vpc-0abc", network: "net-vpc-0abc"},
 				status:            tc.status,
