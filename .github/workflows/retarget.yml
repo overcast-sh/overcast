@@ -105,8 +105,8 @@ jobs:
           fi
           # Deliberately strict. This value is about to name a git ref: no
           # spaces, no '..', no leading '-' or '/', nothing exotic.
-          if ! printf '%s' "$TARGET" | grep -qE '^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$' \
-            || printf '%s' "$TARGET" | grep -qE '\.\.|//|/$'; then
+          if ! printf '%s' "$TARGET" | grep -E '^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$' >/dev/null \
+            || printf '%s' "$TARGET" | grep -E '\.\.|//|/$' >/dev/null; then
             refuse "\`$TARGET\` is not a branch name I will create or target."
           fi
           if [ "${TARGET#release/}" != "$TARGET" ]; then

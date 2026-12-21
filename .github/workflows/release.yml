@@ -127,8 +127,8 @@ jobs:
             RELEASE_REASON="pull request validation"
           else
             VERSION_CHANGED=false
-            if [ -n "$BEFORE_SHA" ] && ! printf '%s' "$BEFORE_SHA" | grep -Eq '^0+$'; then
-              if git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- VERSION | grep -q '^VERSION$'; then
+            if [ -n "$BEFORE_SHA" ] && ! printf '%s' "$BEFORE_SHA" | grep -E '^0+$' >/dev/null; then
+              if git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- VERSION | grep '^VERSION$' >/dev/null; then
                 VERSION_CHANGED=true
               fi
             fi
@@ -845,7 +845,7 @@ jobs:
           curl -fsSL "$ASSETS/install.sh" | sh -s -- --both --dir "$RUNNER_TEMP/overcast-bin"
           "$RUNNER_TEMP/overcast-bin/overcast" --version | tee out.txt
           grep -q "version $VERSION" out.txt
-          "$RUNNER_TEMP/overcast-bin/overcastd" --version | grep -q "version $VERSION"
+          "$RUNNER_TEMP/overcast-bin/overcastd" --version | grep "version $VERSION" >/dev/null
       - name: Install with install.ps1
         if: runner.os == 'Windows'
         shell: pwsh
