@@ -818,7 +818,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           growth=""
-          if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' | grep -qx 'quarantine-approved'; then
+          if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' | grep -x 'quarantine-approved' >/dev/null; then
             echo "quarantine-approved label present — a reviewer has agreed to the new quarantine(s)."
             growth="--flaky-growth-approved"
           fi
