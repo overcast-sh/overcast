@@ -342,6 +342,12 @@ type xmlDBInstance struct {
 	EnabledCloudwatchLogsExports xmlLogTypeList         `xml:"EnabledCloudwatchLogsExports"`
 	CopyTagsToSnapshot           bool                   `xml:"CopyTagsToSnapshot"`
 	VpcSecurityGroups            xmlVpcSecurityGroups   `xml:"VpcSecurityGroups"`
+	// MaxAllocatedStorage is present only while storage autoscaling is on.
+	MaxAllocatedStorage *int `xml:"MaxAllocatedStorage,omitempty"`
+	// TagList is the same set ListTagsForResource returns for the instance's
+	// ARN. Terraform's aws_db_instance reads tags from here, not from a
+	// separate ListTagsForResource call (#2395).
+	TagList rdsXMLTagList `xml:"TagList"`
 }
 
 // xmlCertificateDetails is AWS's CertificateDetails shape
@@ -599,6 +605,11 @@ func (h *Handler) toXMLDBInstance(ctx context.Context, inst *DBInstance) xmlDBIn
 		address, port := h.instanceEndpointFor(ctx, inst)
 		ep = xmlEndpoint{Address: address, Port: port}
 	}
+	var maxAllocated *int
+	if inst.MaxAllocatedStorage != nil && *inst.MaxAllocatedStorage > 0 {
+		mas := *inst.MaxAllocatedStorage
+		maxAllocated = &mas
+	}
 	return xmlDBInstance{
 		DBInstanceIdentifier: inst.DBInstanceIdentifier,
 		DBInstanceClass:      inst.DBInstanceClass,
@@ -635,7 +646,24 @@ func (h *Handler) toXMLDBInstance(ctx context.Context, inst *DBInstance) xmlDBIn
 		EnabledCloudwatchLogsExports:     xmlLogTypeList{Items: inst.EnabledCloudwatchLogsExports},
 		CopyTagsToSnapshot:               inst.CopyTagsToSnapshot,
 		VpcSecurityGroups:                xmlVpcSecurityGroupsFor(inst.VpcSecurityGroupIds),
+		MaxAllocatedStorage:              maxAllocated,
+		TagList:                          h.instanceTagList(ctx, inst.DBInstanceArn),
 	}
+}
+
+// instanceTagList reads the instance's tags for the DBInstance response. A tag
+// store failure leaves the list empty rather than failing a describe that is
+// otherwise answerable.
+func (h *Handler) instanceTagList(ctx context.Context, arn string) rdsXMLTagList {
+	tags, aerr := h.store.tags().Load(ctx, arn)
+	if aerr != nil {
+		h.log.Warn("DBInstance TagList: loading tags failed",
+			zap.String("arn", arn), zap.String("error", aerr.Message))
+		return rdsXMLTagList{}
+	}
+	return rdsXMLTagList{Items: serviceutil.TagElements(tags, func(k, v string) rdsXMLTag {
+		return rdsXMLTag{Key: k, Value: v}
+	})}
 }
 
 // toXMLDBSubnetGroup converts a stored DBSubnetGroup to the XML response type.

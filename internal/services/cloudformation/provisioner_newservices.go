@@ -373,6 +373,9 @@ func (h *rdsDBInstanceHandler) Create(ctx context.Context, router http.Handler, 
 	if v := fmtPropString(props, "AllocatedStorage"); v != "" {
 		params["AllocatedStorage"] = v
 	}
+	if v := fmtPropString(props, "MaxAllocatedStorage"); v != "" {
+		params["MaxAllocatedStorage"] = v
+	}
 	if v := fmtPropString(props, "Port"); v != "" {
 		params["Port"] = v
 	}
@@ -567,6 +570,12 @@ func (h *rdsDBInstanceHandler) Update(ctx context.Context, router http.Handler, 
 	}
 	if v := fmtPropString(props, "AllocatedStorage"); v != "" {
 		params["AllocatedStorage"] = v
+	}
+	if v := fmtPropString(props, "MaxAllocatedStorage"); v != "" {
+		params["MaxAllocatedStorage"] = v
+	} else if _, had := oldProps["MaxAllocatedStorage"]; had {
+		// A template that drops the property turns autoscaling off.
+		params["MaxAllocatedStorage"] = "0"
 	}
 	if v, _ := props["DBInstanceClass"].(string); v != "" {
 		params["DBInstanceClass"] = v
