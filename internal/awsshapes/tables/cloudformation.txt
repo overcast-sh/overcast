@@ -7,6 +7,7 @@ AccountGateResult structure
 .StatusReason AccountGateStatusReason
 AccountGateStatus enum
 AccountGateStatusReason string
+AccountId string
 AccountLimit structure
 .Name LimitName
 .Value LimitValue
@@ -33,6 +34,7 @@ ActivateTypeOutput structure
 AfterContext string
 AfterValue string
 AfterValueFrom enum
+AliasName string
 AllowedValue string
 AllowedValues list m=AllowedValue
 AlreadyExistsException structure qerr=AlreadyExistsException error=client code=400
@@ -82,6 +84,7 @@ CancelUpdateStack operation in=CancelUpdateStackInput out=~Unit err=TokenAlready
 CancelUpdateStackInput structure
 .ClientRequestToken ClientRequestToken
 .StackName StackName
+CancelledStackInstancesCount integer
 Capabilities list m=Capability
 CapabilitiesReason string
 Capability enum
@@ -136,6 +139,8 @@ ChangeType enum
 Changes list m=Change
 ClientRequestToken string
 ClientToken string
+CompletedAccountsCount integer
+CompletedStackInstancesCount integer
 ConcurrencyMode enum
 ConcurrentResourcesLimitExceededException structure qerr=ConcurrentResourcesLimitExceeded error=client code=429
 .Message ErrorMessage
@@ -238,11 +243,14 @@ CreateStackSetInput structure
 .ClientRequestToken ClientRequestToken
 .Description Description
 .ExecutionRoleName ExecutionRoleName
+.ExecutionRoleTemplateBody TemplateBody
+.ExecutionRoleTemplateUrl TemplateURL
 .ManagedExecution ManagedExecution
 .Parameters Parameters
 .PermissionModel PermissionModels
 .StackId StackId
 .StackSetName StackSetName
+.StackSetOutputBucket StackSetOutputBucket
 .Tags Tags
 .TemplateBody TemplateBody
 .TemplateURL TemplateURL
@@ -293,6 +301,11 @@ DeleteStackSetInput structure
 .CallAs CallAs
 .StackSetName StackSetName
 DeleteStackSetOutput structure
+DeleteTypePolicy operation in=DeleteTypePolicyInput out=DeleteTypePolicyOutput err=CFNRegistryException,TypeNotFoundException
+DeleteTypePolicyInput structure
+.Type RegistryType
+.TypeName TypeName
+DeleteTypePolicyOutput structure
 DeletionMode enum
 DeletionTime timestamp
 DeploymentConfig structure
@@ -604,6 +617,7 @@ Export structure
 ExportName string
 ExportValue string
 Exports list m=Export
+FailedAccountsCount integer
 FailedEventsFilter boolean
 FailedStackInstancesCount integer
 FailureToleranceCount integer
@@ -673,7 +687,17 @@ GetTemplateSummaryOutput structure
 .ResourceTypes ResourceTypes
 .Version Version
 .Warnings Warnings
+GetTypePolicy operation in=GetTypePolicyInput out=GetTypePolicyOutput err=CFNRegistryException,TypeNotFoundException,TypePolicyNotFoundException
+GetTypePolicyInput structure
+.Type RegistryType
+.TypeName TypeName
+GetTypePolicyOutput structure
+.OrganizationId OrganizationId
+.OwnerAccountId AccountId
+.PolicyDocument TypePolicyDocument
+.UpdatedAt Timestamp
 HandlerErrorCode enum
+HookCategory enum
 HookFailureMode enum
 HookInvocationCount integer
 HookInvocationId string
@@ -684,6 +708,7 @@ HookResultNotFoundException structure qerr=HookResultNotFound error=client code=
 HookResultSummaries list m=HookResultSummary
 HookResultSummary structure
 .FailureMode HookFailureMode
+.HookCategory HookCategory
 .HookExecutionTarget HookResultId
 .HookResultId HookInvocationId
 .HookStatusReason HookStatusReason
@@ -774,6 +799,7 @@ ListGeneratedTemplatesOutput structure
 .Summaries TemplateSummaries
 ListHookResults operation in=ListHookResultsInput out=ListHookResultsOutput err=HookResultNotFoundException
 ListHookResultsInput structure
+.HookCategory HookCategory
 .NextToken NextToken
 .Status HookStatus
 .TargetId HookResultId
@@ -1032,6 +1058,7 @@ OperationStatusCheckFailedException structure qerr=ConditionalCheckFailed error=
 .Message ErrorMessage
 OperationType enum
 OptionalSecureUrl string
+OrganizationId string
 OrganizationStatus enum
 OrganizationalUnitId string
 OrganizationalUnitIdList list m=OrganizationalUnitId
@@ -1062,6 +1089,8 @@ ParameterKey string
 ParameterType string
 ParameterValue string
 Parameters list m=Parameter
+PendingAccountsCount integer
+PendingStackInstancesCount integer
 PercentageCompleted double
 PermissionModels enum
 PhysicalResourceId string
@@ -1097,6 +1126,12 @@ PublisherId string
 PublisherName string
 PublisherProfile string
 PublisherStatus enum
+PutTypePolicy operation in=PutTypePolicyInput out=PutTypePolicyOutput err=CFNRegistryException,TypeNotFoundException,ValidationException
+PutTypePolicyInput structure
+.PolicyDocument TypePolicyDocument
+.Type RegistryType
+.TypeName TypeName
+PutTypePolicyOutput structure
 Reason string
 RecordHandlerProgress operation in=RecordHandlerProgressInput out=RecordHandlerProgressOutput err=InvalidStateTransitionException,OperationStatusCheckFailedException
 RecordHandlerProgressInput structure
@@ -1112,6 +1147,22 @@ RefreshAllResources boolean
 Region string
 RegionConcurrencyType enum
 RegionList list m=Region
+RegionalStackInstancesDeployment structure
+.CancelledStackInstancesCount CancelledStackInstancesCount
+.CompletedStackInstancesCount CompletedStackInstancesCount
+.FailedStackInstancesCount StackInstancesDeploymentFailedStackInstancesCount
+.PendingStackInstancesCount PendingStackInstancesCount
+.PercentageCompleted StagePercentageCompleted
+.SkippedStackInstancesCount SkippedStackInstancesCount
+.Status StageStatus
+.SucceededStackInstancesCount SucceededStackInstancesCount
+.TotalStackInstancesCount RegionalTotalStackInstancesCount
+RegionalStages structure
+.RegionalStackInstancesDeployment RegionalStackInstancesDeployment
+RegionalStatusDetail structure
+.Stages RegionalStages
+RegionalStatusDetails map k=Region v=RegionalStatusDetail
+RegionalTotalStackInstancesCount integer
 RegisterPublisher operation in=RegisterPublisherInput out=RegisterPublisherOutput err=CFNRegistryException
 RegisterPublisherInput structure
 .AcceptTermsAndConditions AcceptTermsAndConditions
@@ -1135,6 +1186,9 @@ RegistryType enum
 RelatedResources list m=ScannedResource
 RemediationMessageRemediationMessage string
 RemediationMessageStatusMessage string
+RemoveAlias operation in=RemoveAliasInput out=~Unit
+RemoveAliasInput structure
+.AliasName AliasName
 Replacement enum
 RequestToken string
 RequiredActivatedType structure
@@ -1266,6 +1320,13 @@ RetainStacksNullable boolean
 RetainStacksOnAccountRemovalNullable boolean
 RoleARN string
 RoleARN2 string
+RoleProvisioning structure
+.CompletedAccountsCount CompletedAccountsCount
+.FailedAccountsCount FailedAccountsCount
+.PendingAccountsCount PendingAccountsCount
+.PercentageCompleted StagePercentageCompleted
+.Status StageStatus
+.SucceededAccountsCount SucceededAccountsCount
 RollbackConfiguration structure
 .MonitoringTimeInMinutes MonitoringTimeInMinutes
 .RollbackTriggers RollbackTriggers
@@ -1299,6 +1360,10 @@ ScannedResourceIdentifier structure
 ScannedResourceIdentifiers list m=ScannedResourceIdentifier
 ScannedResources list m=ScannedResource
 Scope list m=ResourceAttribute
+SetAlias operation in=SetAliasInput out=~Unit err=AlreadyExistsException,LimitExceededException
+SetAliasInput structure
+.AliasName AliasName
+.StackName StackName
 SetStackPolicy operation in=SetStackPolicyInput out=~Unit
 SetStackPolicyInput structure
 .StackName StackName
@@ -1326,7 +1391,9 @@ SignalResourceInput structure
 .StackName StackNameOrId
 .Status ResourceSignalStatus
 .UniqueId ResourceSignalUniqueId
+SkippedStackInstancesCount integer
 Stack structure
+.AliasName AliasName
 .Capabilities Capabilities
 .ChangeSetId ChangeSetId
 .CreationTime CreationTime
@@ -1442,6 +1509,16 @@ StackInstanceSummary structure
 .StackSetId StackSetId
 .Status StackInstanceStatus
 .StatusReason Reason
+StackInstancesDeployment structure
+.CancelledStackInstancesCount CancelledStackInstancesCount
+.CompletedStackInstancesCount CompletedStackInstancesCount
+.FailedStackInstancesCount StackInstancesDeploymentFailedStackInstancesCount
+.PendingStackInstancesCount PendingStackInstancesCount
+.PercentageCompleted StagePercentageCompleted
+.SkippedStackInstancesCount SkippedStackInstancesCount
+.Status StageStatus
+.SucceededStackInstancesCount SucceededStackInstancesCount
+StackInstancesDeploymentFailedStackInstancesCount integer
 StackName string
 StackNameOrId string
 StackNotFoundException structure qerr=StackNotFoundException error=client code=404
@@ -1557,6 +1634,7 @@ StackSet structure
 .StackSetDriftDetectionDetails StackSetDriftDetectionDetails
 .StackSetId StackSetId
 .StackSetName StackSetName
+.StackSetOutputBucketPath StackSetOutputBucketPath
 .Status StackSetStatus
 .Tags Tags
 .TemplateBody TemplateBody
@@ -1593,6 +1671,7 @@ StackSetOperation structure
 .ExecutionRoleName ExecutionRoleName
 .OperationId ClientRequestToken
 .OperationPreferences StackSetOperationPreferences
+.RegionalStatusDetails RegionalStatusDetails
 .RetainStacks RetainStacksNullable
 .StackSetDriftDetectionDetails StackSetDriftDetectionDetails
 .StackSetId StackSetId
@@ -1620,6 +1699,9 @@ StackSetOperationResultSummary structure
 StackSetOperationStatus enum
 StackSetOperationStatusDetails structure
 .FailedStackInstancesCount FailedStackInstancesCount
+.Stages Stages
+.TotalAccountsCount TotalAccountsCount
+.TotalStackInstancesCount StackSetOperationTotalStackInstancesCount
 StackSetOperationStatusReason string
 StackSetOperationSummaries list m=StackSetOperationSummary
 StackSetOperationSummary structure
@@ -1631,6 +1713,9 @@ StackSetOperationSummary structure
 .Status StackSetOperationStatus
 .StatusDetails StackSetOperationStatusDetails
 .StatusReason StackSetOperationStatusReason
+StackSetOperationTotalStackInstancesCount integer
+StackSetOutputBucket string
+StackSetOutputBucketPath string
 StackSetStatus enum
 StackSetSummaries list m=StackSetSummary
 StackSetSummary structure
@@ -1648,6 +1733,7 @@ StackStatusFilter list m=StackStatus
 StackStatusReason string
 StackSummaries list m=StackSummary
 StackSummary structure
+.AliasName AliasName
 .CreationTime CreationTime
 .DeletionTime DeletionTime
 .DriftInformation StackDriftInformationSummary
@@ -1662,6 +1748,11 @@ StackSummary structure
 .TemplateDescription TemplateDescription
 Stacks list m=Stack
 StageList list m=TemplateStage
+StagePercentageCompleted double
+StageStatus enum
+Stages structure
+.RoleProvisioning RoleProvisioning
+.StackInstancesDeployment StackInstancesDeployment
 StaleRequestException structure qerr=StaleRequestException error=client code=409
 .Message ErrorMessage
 StartResourceScan operation in=StartResourceScanInput out=StartResourceScanOutput err=ResourceScanInProgressException,ResourceScanLimitExceededException
@@ -1677,6 +1768,8 @@ StopStackSetOperationInput structure
 .OperationId ClientRequestToken
 .StackSetName StackSetName
 StopStackSetOperationOutput structure
+SucceededAccountsCount integer
+SucceededStackInstancesCount integer
 SupportedMajorVersion integer
 SupportedMajorVersions list m=SupportedMajorVersion
 Tag structure
@@ -1731,6 +1824,7 @@ TimeoutMinutes integer
 Timestamp timestamp
 TokenAlreadyExistsException structure qerr=TokenAlreadyExistsException error=client code=400
 .Message ErrorMessage
+TotalAccountsCount integer
 TotalStackInstancesCount integer
 TotalWarnings integer
 TransformName string
@@ -1767,6 +1861,9 @@ TypeHierarchy string
 TypeName string
 TypeNamePrefix string
 TypeNotFoundException structure qerr=TypeNotFoundException error=client code=404
+.Message ErrorMessage
+TypePolicyDocument string
+TypePolicyNotFoundException structure qerr=TypePolicyNotFoundException error=client code=404
 .Message ErrorMessage
 TypeSchema string
 TypeSummaries list m=TypeSummary
@@ -1855,6 +1952,8 @@ UpdateStackSetInput structure
 .DeploymentTargets DeploymentTargets
 .Description Description
 .ExecutionRoleName ExecutionRoleName
+.ExecutionRoleTemplateBody TemplateBody
+.ExecutionRoleTemplateUrl TemplateURL
 .ManagedExecution ManagedExecution
 .OperationId ClientRequestToken
 .OperationPreferences StackSetOperationPreferences
@@ -1862,9 +1961,11 @@ UpdateStackSetInput structure
 .PermissionModel PermissionModels
 .Regions RegionList
 .StackSetName StackSetName
+.StackSetOutputBucket StackSetOutputBucket
 .Tags Tags
 .TemplateBody TemplateBody
 .TemplateURL TemplateURL
+.UseAdminExecutionRole UseAdminExecutionRoleNullable
 .UsePreviousTemplate UsePreviousTemplate
 UpdateStackSetOutput structure
 .OperationId ClientRequestToken
@@ -1875,6 +1976,7 @@ UpdateTerminationProtectionInput structure
 UpdateTerminationProtectionOutput structure
 .StackId StackId
 Url string
+UseAdminExecutionRoleNullable boolean
 UsePreviousTemplate boolean
 UsePreviousValue boolean
 ValidateTemplate operation in=ValidateTemplateInput out=ValidateTemplateOutput
@@ -1887,6 +1989,8 @@ ValidateTemplateOutput structure
 .DeclaredTransforms TransformsList
 .Description Description
 .Parameters TemplateParameters
+ValidationException structure qerr=ValidationException error=client code=400
+.Message ErrorMessage
 ValidationName string
 ValidationPath string
 ValidationStatus enum

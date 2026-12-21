@@ -51,6 +51,14 @@ AddDirectQueryDataSourceRequest structure
 .TagList TagList
 AddDirectQueryDataSourceResponse structure
 .DataSourceArn String
+AddReplicationPeer operation in=AddReplicationPeerRequest out=AddReplicationPeerResponse err=DisabledOperationException,InternalException,ResourceAlreadyExistsException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/replication/addPeer code=200
+AddReplicationPeerRequest structure
+.DomainName DomainName label
+.DryRun Boolean
+.PeerDomainArn DomainArn
+AddReplicationPeerResponse structure
+.DomainArn DomainArn
+.Status ReplicationStatus
 AddTags operation in=AddTagsRequest out=~Unit err=BaseException,InternalException,LimitExceededException,ValidationException method=POST uri=/2021-01-01/tags code=200
 AddTagsRequest structure
 .ARN ARN
@@ -213,6 +221,15 @@ CancelDomainConfigChangeResponse structure
 .CancelledChangeIds GUIDList
 .CancelledChangeProperties CancelledChangePropertyList
 .DryRun DryRun
+CancelIngestionJob operation in=CancelIngestionJobRequest out=CancelIngestionJobResponse err=AccessDeniedException,ConflictException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionJob/{IngestionJobId}/cancel code=200
+CancelIngestionJobRequest structure
+.DomainName DomainName label
+.IngestionJobId IngestionJobId label
+CancelIngestionJobResponse structure
+.DomainName DomainName
+.IngestionJobId IngestionJobId
+.IngestionJobName IngestionJobName
+.Status IngestionJobStatus
 CancelServiceSoftwareUpdate operation in=CancelServiceSoftwareUpdateRequest out=CancelServiceSoftwareUpdateResponse err=BaseException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/serviceSoftwareUpdate/cancel code=200
 CancelServiceSoftwareUpdateRequest structure
 .DomainName DomainName
@@ -237,6 +254,22 @@ CapabilityFailureReason enum
 CapabilityFailures list m=CapabilityFailure
 CapabilityName string
 CapabilityStatus enum
+CatalogConfiguration union
+.ServiceManagedS3Tables ServiceManagedS3TablesCatalog
+CatalogOptions structure
+.Catalog CatalogConfiguration
+.Enabled Boolean
+CatalogOptionsStatus structure
+.Options CatalogOptions
+.Status OptionStatus
+CategoryDiffResult structure
+.Diverged DiffCount
+.InSync DiffCount
+.Items DiffItems
+.SourceOnly DiffCount
+.Status DiffStatus
+.TargetOnly DiffCount
+.Truncated Boolean
 ChangeProgressDetails structure
 .ChangeId GUID
 .ConfigChangeStatus ConfigChangeStatus
@@ -256,6 +289,7 @@ ChangeProgressStatusDetails structure
 .AcceptedWarnings AcceptedWarningsList
 .ChangeId GUID
 .ChangeProgressStages ChangeProgressStageList
+.ClonedBlueGreenUpgradeDetails ClonedBlueGreenUpgradeDetails
 .CompletedProperties StringList
 .ConfigChangeStatus ConfigChangeStatus
 .InitiatedBy InitiatedBy
@@ -266,6 +300,16 @@ ChangeProgressStatusDetails structure
 .TotalNumberOfStages TotalNumberOfStages
 .ValidationFailures ValidationFailures
 ClientToken string
+ClonedBlueGreenOptions structure
+.RetentionOptions RetentionOptions
+ClonedBlueGreenScheduledAction structure
+.Action ClonedBlueGreenScheduledActionType
+.ScheduledTime UpdateTimestamp
+ClonedBlueGreenScheduledActionType enum
+ClonedBlueGreenUpgradeDetails structure
+.RetentionInHours IntegerClass
+.ScheduledAction ClonedBlueGreenScheduledAction
+.TrafficSplit TrafficPercents
 CloudWatchDirectQueryDataSource structure
 .RoleArn DirectQueryDataSourceRoleArn
 CloudWatchLogsLogGroupArn string
@@ -297,6 +341,16 @@ CognitoOptionsStatus structure
 ColdStorageOptions structure
 .Enabled Boolean
 CommitMessage string
+CompareDomainConfiguration operation in=CompareDomainConfigurationRequest out=CompareDomainConfigurationResponse err=DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/compareDomainConfiguration code=200
+CompareDomainConfigurationCategoryMap map k=MetadataCategory v=CategoryDiffResult
+CompareDomainConfigurationRequest structure
+.Categories MetadataCategoryList
+.SourceDomainArn DomainArn
+.TargetDomainArn DomainArn
+CompareDomainConfigurationResponse structure
+.Categories CompareDomainConfigurationCategoryMap
+.SourceDomainArn DomainArn
+.TargetDomainArn DomainArn
 CompatibleVersionsList list m=CompatibleVersionsMap
 CompatibleVersionsMap structure
 .SourceVersion VersionString
@@ -338,6 +392,7 @@ CreateDomainRequest structure
 .AdvancedSecurityOptions AdvancedSecurityOptionsInput
 .AutoTuneOptions AutoTuneOptionsInput
 .AutomatedSnapshotPauseOptions AutomatedSnapshotPauseRequestOptions
+.CatalogOptions CatalogOptions
 .ClusterConfig ClusterConfig
 .CognitoOptions CognitoOptions
 .DeploymentStrategyOptions DeploymentStrategyOptions
@@ -366,6 +421,27 @@ CreateIndexRequest structure
 .IndexSchema IndexSchema
 CreateIndexResponse structure
 .Status IndexStatus
+CreateIngestionJob operation in=CreateIngestionJobRequest out=CreateIngestionJobResponse err=AccessDeniedException,ConflictException,DependencyFailureException,DisabledOperationException,InternalException,LimitExceededException,ResourceNotFoundException,ServiceQuotaExceededException,ThrottlingException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionJob code=200
+CreateIngestionJobRequest structure
+.DomainName DomainName label
+.FailureIndexName IngestionIndexName
+.IndexName IngestionIndexName
+.IngestionJobName IngestionJobName
+.Source IngestionJobSource
+.TagList TagList
+CreateIngestionJobResponse structure
+.IngestionJobDetail IngestionJobDetail
+CreateIngestionStream operation in=CreateIngestionStreamRequest out=CreateIngestionStreamResponse err=AccessDeniedException,ConflictException,DependencyFailureException,DisabledOperationException,InternalException,LimitExceededException,ResourceNotFoundException,ServiceQuotaExceededException,ThrottlingException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionStream code=200
+CreateIngestionStreamRequest structure
+.DomainName DomainName label
+.FailureIndexName IngestionIndexName
+.IndexName IngestionIndexName
+.IngestionStreamName IngestionStreamName
+.RoleArn IngestionRoleArn
+.Source IngestionStreamSource
+.TagList TagList
+CreateIngestionStreamResponse structure
+.IngestionStreamDetail IngestionStreamDetail
 CreateOutboundConnection operation in=CreateOutboundConnectionRequest out=CreateOutboundConnectionResponse err=DisabledOperationException,InternalException,LimitExceededException,ResourceAlreadyExistsException method=POST uri=/2021-01-01/opensearch/cc/outboundConnection code=200
 CreateOutboundConnectionRequest structure
 .ConnectionAlias ConnectionAlias
@@ -403,6 +479,13 @@ CreateVpcEndpointResponse structure
 CreatedAt timestamp
 CrossClusterSearchConnectionProperties structure
 .SkipUnavailable SkipUnavailableStatus
+CutoverOptions structure
+.Status CutoverStatus
+.Target CutoverTarget
+CutoverRequestOptions structure
+.Target CutoverTarget
+CutoverStatus enum
+CutoverTarget enum
 DataSource structure
 .dataSourceArn ARN
 .dataSourceDescription DataSourceDescription
@@ -454,6 +537,15 @@ DeleteIndexRequest structure
 .IndexName IndexName label
 DeleteIndexResponse structure
 .Status IndexStatus
+DeleteIngestionStream operation in=DeleteIngestionStreamRequest out=DeleteIngestionStreamResponse err=AccessDeniedException,ConflictException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=DELETE uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionStream/{IngestionStreamId} code=200
+DeleteIngestionStreamRequest structure
+.DomainName DomainName label
+.IngestionStreamId IngestionStreamId label
+DeleteIngestionStreamResponse structure
+.DomainName DomainName
+.IngestionStreamId IngestionStreamId
+.IngestionStreamName IngestionStreamName
+.Status IngestionStreamStatus
 DeleteOutboundConnection operation in=DeleteOutboundConnectionRequest out=DeleteOutboundConnectionResponse err=DisabledOperationException,ResourceNotFoundException method=DELETE uri=/2021-01-01/opensearch/cc/outboundConnection/{ConnectionId} code=200
 DeleteOutboundConnectionRequest structure
 .ConnectionId ConnectionId label
@@ -479,6 +571,10 @@ DeploymentStrategyOptions structure
 DeploymentStrategyOptionsStatus structure
 .Options DeploymentStrategyOptions
 .Status OptionStatus
+DeploymentStrategyOverride enum
+DeploymentStrategyOverrideOptions structure
+.ClonedBlueGreenOptions ClonedBlueGreenOptions
+.DeploymentStrategy DeploymentStrategyOverride
 DeploymentType string
 DeregisterCapability operation in=DeregisterCapabilityRequest out=DeregisterCapabilityResponse err=AccessDeniedException,ConflictException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=DELETE uri=/2021-01-01/opensearch/application/{applicationId}/capability/deregister/{capabilityName} code=200
 DeregisterCapabilityRequest structure
@@ -538,6 +634,13 @@ DescribeDomainNodesRequest structure
 .DomainName DomainName label
 DescribeDomainNodesResponse structure
 .DomainNodesStatusList DomainNodesStatusList
+DescribeDomainReplication operation in=DescribeDomainReplicationRequest out=DescribeDomainReplicationResponse err=DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=GET uri=/2021-01-01/opensearch/domain/{DomainName}/replication code=200
+DescribeDomainReplicationRequest structure
+.DomainName DomainName label
+DescribeDomainReplicationResponse structure
+.DomainArn DomainArn
+.Peers ReplicationPeerList
+.Role ReplicationRole
 DescribeDomainRequest structure
 .DomainName DomainName label
 DescribeDomainResponse structure
@@ -632,6 +735,17 @@ DetachDataSourceResponse structure
 .arn ARN
 .dataSourceArn ARN
 .id Id
+DiffCount integer
+DiffFieldPath string
+DiffFieldPolicy enum
+DiffFieldValue string
+DiffItemName string
+DiffItemNameList list m=DiffItemName
+DiffItems structure
+.Diverged DivergentItemList
+.SourceOnly DiffItemNameList
+.TargetOnly DiffItemNameList
+DiffStatus enum
 DirectQueryDataSource structure
 .DataSourceArn String
 .DataSourceName DirectQueryDataSourceName
@@ -663,6 +777,16 @@ DissociatePackagesRequest structure
 .PackageList PackageIDList
 DissociatePackagesResponse structure
 .DomainPackageDetailsList DomainPackageDetailsList
+DivergentField structure
+.Path DiffFieldPath
+.Policy DiffFieldPolicy
+.SourceValue DiffFieldValue
+.TargetValue DiffFieldValue
+DivergentFieldList list m=DivergentField
+DivergentItem structure
+.Fields DivergentFieldList
+.Name DiffItemName
+DivergentItemList list m=DivergentItem
 DomainArn string
 DomainConfig structure
 .AIMLOptions AIMLOptionsStatus
@@ -671,6 +795,7 @@ DomainConfig structure
 .AdvancedSecurityOptions AdvancedSecurityOptionsStatus
 .AutoTuneOptions AutoTuneOptionsStatus
 .AutomatedSnapshotPauseOptions AutomatedSnapshotPauseOptionsStatus
+.CatalogOptions CatalogOptionsStatus
 .ChangeProgressDetails ChangeProgressDetails
 .ClusterConfig ClusterConfigStatus
 .CognitoOptions CognitoOptionsStatus
@@ -754,6 +879,7 @@ DomainStatus structure
 .AdvancedSecurityOptions AdvancedSecurityOptions
 .AutoTuneOptions AutoTuneOptionsOutput
 .AutomatedSnapshotPauseOptions AutomatedSnapshotPauseOptions
+.CatalogOptions CatalogOptions
 .ChangeProgressDetails ChangeProgressDetails
 .ClusterConfig ClusterConfig
 .CognitoOptions CognitoOptions
@@ -841,6 +967,14 @@ ExportOptions structure
 .includeReferencesDeep Boolean
 .objects SavedObjectIdentifierList
 .types StringList
+FailoverReplication operation in=FailoverReplicationRequest out=FailoverReplicationResponse err=DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/replication/failover code=200
+FailoverReplicationRequest structure
+.AllowDataLoss Boolean
+.DomainName DomainName label
+.PeerDomainArn DomainArn
+FailoverReplicationResponse structure
+.DomainArn DomainArn
+.Status ReplicationStatus
 Filter structure
 .Name NonEmptyString
 .Values ValueStringList
@@ -917,6 +1051,18 @@ GetIndexRequest structure
 .IndexName IndexName label
 GetIndexResponse structure
 .IndexSchema IndexSchema
+GetIngestionJob operation in=GetIngestionJobRequest out=GetIngestionJobResponse err=AccessDeniedException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=GET uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionJob/{IngestionJobId} code=200
+GetIngestionJobRequest structure
+.DomainName DomainName label
+.IngestionJobId IngestionJobId label
+GetIngestionJobResponse structure
+.IngestionJobDetail IngestionJobDetail
+GetIngestionStream operation in=GetIngestionStreamRequest out=GetIngestionStreamResponse err=AccessDeniedException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=GET uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionStream/{IngestionStreamId} code=200
+GetIngestionStreamRequest structure
+.DomainName DomainName label
+.IngestionStreamId IngestionStreamId label
+GetIngestionStreamResponse structure
+.IngestionStreamDetail IngestionStreamDetail
 GetMigration operation in=GetMigrationRequest out=GetMigrationResponse err=AccessDeniedException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=GET uri=/2021-01-01/opensearch/app-migrations/{migrationId} code=200
 GetMigrationRequest structure
 .migrationId String label
@@ -1014,6 +1160,101 @@ InboundConnections list m=InboundConnection
 IndexName string
 IndexSchema document
 IndexStatus enum
+IngestionBucketOwnerAccountId string
+IngestionIndexName string
+IngestionInitialScan enum
+IngestionIssue structure
+.Code IngestionIssueCode
+.Message String
+IngestionIssueCode enum
+IngestionIssues list m=IngestionIssue
+IngestionJobArn string
+IngestionJobDetail structure
+.ActiveAlerts IngestionIssues
+.Arn IngestionJobArn
+.CreatedAt Timestamp
+.DomainArn DomainArn
+.DomainName DomainName
+.FailureIndexName IngestionIndexName
+.FailureReasons IngestionIssues
+.IndexName IngestionIndexName
+.IngestionJobId IngestionJobId
+.IngestionJobName IngestionJobName
+.Source IngestionJobSource
+.State IngestionState
+.Statistics IngestionStatistics
+.Status IngestionJobStatus
+.UpdatedAt Timestamp
+IngestionJobId string
+IngestionJobName string
+IngestionJobS3Source structure
+.Bucket IngestionS3BucketNameOrArn
+.BucketOwnerAccountId IngestionBucketOwnerAccountId
+.KeyPrefix IngestionS3KeyPrefix
+IngestionJobSource structure
+.S3 IngestionJobS3Source
+IngestionJobStatus enum
+IngestionJobSummaries list m=IngestionJobSummary
+IngestionJobSummary structure
+.Arn IngestionJobArn
+.CreatedAt Timestamp
+.IndexName IngestionIndexName
+.IngestionJobId IngestionJobId
+.IngestionJobName IngestionJobName
+.Status IngestionJobStatus
+.UpdatedAt Timestamp
+IngestionMaxResults integer
+IngestionRoleArn string
+IngestionS3BucketNameOrArn string
+IngestionS3KeyPrefix string
+IngestionS3Statistics structure
+.ObjectsDiscovered Long
+.ObjectsFailed Long
+.ObjectsIngested Long
+IngestionSqsArn string
+IngestionState enum
+IngestionStatistics structure
+.S3 IngestionS3Statistics
+IngestionStreamArn string
+IngestionStreamBucketConfig structure
+.Bucket IngestionS3BucketNameOrArn
+.BucketOwnerAccountId IngestionBucketOwnerAccountId
+.InitialScan IngestionInitialScan
+IngestionStreamBucketConfigs list m=IngestionStreamBucketConfig
+IngestionStreamDetail structure
+.ActiveAlerts IngestionIssues
+.Arn IngestionStreamArn
+.CreatedAt Timestamp
+.DomainArn DomainArn
+.DomainName DomainName
+.FailureIndexName IngestionIndexName
+.FailureReasons IngestionIssues
+.IndexName IngestionIndexName
+.IngestionStreamId IngestionStreamId
+.IngestionStreamName IngestionStreamName
+.RoleArn IngestionRoleArn
+.Source IngestionStreamSource
+.State IngestionState
+.Statistics IngestionStatistics
+.Status IngestionStreamStatus
+.UpdatedAt Timestamp
+IngestionStreamId string
+IngestionStreamName string
+IngestionStreamS3Source structure
+.Buckets IngestionStreamBucketConfigs
+.SqsArn IngestionSqsArn
+IngestionStreamSource structure
+.S3 IngestionStreamS3Source
+IngestionStreamStatus enum
+IngestionStreamSummaries list m=IngestionStreamSummary
+IngestionStreamSummary structure
+.Arn IngestionStreamArn
+.CreatedAt Timestamp
+.IndexName IngestionIndexName
+.IngestionStreamId IngestionStreamId
+.IngestionStreamName IngestionStreamName
+.Status IngestionStreamStatus
+.UpdatedAt Timestamp
 InitiatedBy enum
 Insight structure
 .CreationTime UpdateTimestamp
@@ -1168,6 +1409,22 @@ ListDomainsForPackageRequest structure
 ListDomainsForPackageResponse structure
 .DomainPackageDetailsList DomainPackageDetailsList
 .NextToken String
+ListIngestionJobs operation in=ListIngestionJobsRequest out=ListIngestionJobsResponse err=AccessDeniedException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=GET uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionJobs code=200
+ListIngestionJobsRequest structure
+.DomainName DomainName label
+.MaxResults IngestionMaxResults query=maxResults
+.NextToken NextToken query=nextToken
+ListIngestionJobsResponse structure
+.IngestionJobSummaries IngestionJobSummaries
+.NextToken NextToken
+ListIngestionStreams operation in=ListIngestionStreamsRequest out=ListIngestionStreamsResponse err=AccessDeniedException,DisabledOperationException,InternalException,ResourceNotFoundException,ThrottlingException,ValidationException method=GET uri=/2021-01-01/opensearch/domain/{DomainName}/ingestionStreams code=200
+ListIngestionStreamsRequest structure
+.DomainName DomainName label
+.MaxResults IngestionMaxResults query=maxResults
+.NextToken NextToken query=nextToken
+ListIngestionStreamsResponse structure
+.IngestionStreamSummaries IngestionStreamSummaries
+.NextToken NextToken
 ListInsights operation in=ListInsightsRequest out=ListInsightsResponse err=BaseException,DisabledOperationException,InternalException,LimitExceededException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/insights code=200
 ListInsightsRequest structure
 .Entity InsightEntity
@@ -1266,6 +1523,8 @@ MasterUserOptions structure
 MaxResults integer
 MaximumInstanceCount integer
 Message string
+MetadataCategory string
+MetadataCategoryList list m=MetadataCategory
 MigrationError structure
 .code String
 .message String
@@ -1470,10 +1729,26 @@ RejectInboundConnectionRequest structure
 .ConnectionId ConnectionId label
 RejectInboundConnectionResponse structure
 .Connection InboundConnection
+RemoveReplicationPeer operation in=RemoveReplicationPeerRequest out=RemoveReplicationPeerResponse err=DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/replication/removePeer code=200
+RemoveReplicationPeerRequest structure
+.DomainName DomainName label
+.PeerDomainArn DomainArn
+RemoveReplicationPeerResponse structure
+.DomainArn DomainArn
+.Status ReplicationStatus
 RemoveTags operation in=RemoveTagsRequest out=~Unit err=BaseException,InternalException,ValidationException method=POST uri=/2021-01-01/tags-removal code=200
 RemoveTagsRequest structure
 .ARN ARN
 .TagKeys StringList
+ReplicationPeer structure
+.PeerDomainArn DomainArn
+.PeerRole ReplicationRole
+.Status ReplicationStatus
+.StatusMessage ReplicationStatusMessage
+ReplicationPeerList list m=ReplicationPeer
+ReplicationRole enum
+ReplicationStatus enum
+ReplicationStatusMessage string
 RequestId string
 RequirementLevel enum
 ReservationToken string
@@ -1508,6 +1783,10 @@ ResourceAlreadyExistsException structure error=client code=409
 .message ErrorMessage
 ResourceNotFoundException structure error=client code=409
 .message ErrorMessage
+RetentionAction enum
+RetentionOptions union
+.RetentionAction RetentionAction
+.RetentionInHours IntegerClass
 RevokeVpcEndpointAccess operation in=RevokeVpcEndpointAccessRequest out=RevokeVpcEndpointAccessResponse err=BaseException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/revokeVpcEndpointAccess code=200
 RevokeVpcEndpointAccessRequest structure
 .Account AWSAccount
@@ -1533,6 +1812,9 @@ S3BucketName string
 S3GlueDataCatalog structure
 .RoleArn RoleArn
 S3Key string
+S3TablesEncryptionConfiguration structure
+.Enabled Boolean
+.KmsKeyArn KmsKeyArn
 S3VectorsEngine structure
 .Enabled Boolean
 SAMLEntityId string
@@ -1583,6 +1865,8 @@ SecurityLakeDirectQueryDataSource structure
 .RoleArn DirectQueryDataSourceRoleArn
 ServerlessVectorAcceleration structure
 .Enabled Boolean
+ServiceManagedS3TablesCatalog structure
+.EncryptionConfiguration S3TablesEncryptionConfiguration
 ServiceOptions structure
 .SupportedRegions RegionsList
 ServiceQuotaExceededException structure error=client code=402
@@ -1654,6 +1938,13 @@ String string
 StringList list m=String
 SubjectKey string
 SubjectKeyIdCOption enum
+SwitchoverReplication operation in=SwitchoverReplicationRequest out=SwitchoverReplicationResponse err=DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/replication/switchover code=200
+SwitchoverReplicationRequest structure
+.DomainName DomainName label
+.PeerDomainArn DomainArn
+SwitchoverReplicationResponse structure
+.DomainArn DomainArn
+.Status ReplicationStatus
 TLSSecurityPolicy enum
 Tag structure
 .Key TagKey
@@ -1666,6 +1957,19 @@ ThrottlingException structure error=client code=429
 TimeUnit enum
 Timestamp timestamp
 TotalNumberOfStages integer
+TrafficPercent integer
+TrafficPercents structure
+.CloneReadTrafficPercent TrafficPercent
+.PrimaryReadTrafficPercent TrafficPercent
+TrafficSplitOptions structure
+.Current TrafficPercents
+.Status TrafficSplitStatus
+.Target TrafficPercents
+TrafficSplitRequestOptions structure
+.CloneReadTrafficPercent TrafficPercent
+.Strategy TrafficStrategy
+TrafficSplitStatus enum
+TrafficStrategy enum
 UIntValue integer
 UncompressedPluginSizeInBytes long
 UpdateApplication operation in=UpdateApplicationRequest out=UpdateApplicationResponse err=AccessDeniedException,BaseException,ConflictException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=PUT uri=/2021-01-01/opensearch/application/{id} code=200
@@ -1683,6 +1987,18 @@ UpdateApplicationResponse structure
 .id Id
 .lastUpdatedAt Timestamp
 .name ApplicationName
+UpdateClone operation in=UpdateCloneRequest out=UpdateCloneResponse err=BaseException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/domain/{DomainName}/clone code=200
+UpdateCloneRequest structure
+.CutoverOptions CutoverRequestOptions
+.DomainName DomainName label
+.RetentionOptions RetentionOptions
+.TrafficSplitOptions TrafficSplitRequestOptions
+UpdateCloneResponse structure
+.ChangeId GUID
+.CutoverOptions CutoverOptions
+.DomainName DomainName
+.RetentionOptions RetentionOptions
+.TrafficSplitOptions TrafficSplitOptions
 UpdateDataSource operation in=UpdateDataSourceRequest out=UpdateDataSourceResponse err=BaseException,DependencyFailureException,DisabledOperationException,InternalException,ResourceNotFoundException,ValidationException method=PUT uri=/2021-01-01/opensearch/domain/{DomainName}/dataSource/{Name} code=200
 UpdateDataSourceRequest structure
 .DataSourceType DataSourceType
@@ -1710,6 +2026,7 @@ UpdateDomainConfigRequest structure
 .AdvancedSecurityOptions AdvancedSecurityOptionsInput
 .AutoTuneOptions AutoTuneOptions
 .AutomatedSnapshotPauseOptions AutomatedSnapshotPauseRequestOptions
+.CatalogOptions CatalogOptions
 .ClusterConfig ClusterConfig
 .CognitoOptions CognitoOptions
 .DeploymentStrategyOptions DeploymentStrategyOptions
@@ -1778,12 +2095,14 @@ UpdateVpcEndpointResponse structure
 UpgradeDomain operation in=UpgradeDomainRequest out=UpgradeDomainResponse err=BaseException,DisabledOperationException,InternalException,ResourceAlreadyExistsException,ResourceNotFoundException,ValidationException method=POST uri=/2021-01-01/opensearch/upgradeDomain code=200
 UpgradeDomainRequest structure
 .AdvancedOptions AdvancedOptions
+.DeploymentStrategyOptions DeploymentStrategyOverrideOptions
 .DomainName DomainName
 .PerformCheckOnly Boolean
 .TargetVersion VersionString
 UpgradeDomainResponse structure
 .AdvancedOptions AdvancedOptions
 .ChangeProgressDetails ChangeProgressDetails
+.DeploymentStrategyOptions DeploymentStrategyOverrideOptions
 .DomainName DomainName
 .PerformCheckOnly Boolean
 .TargetVersion VersionString

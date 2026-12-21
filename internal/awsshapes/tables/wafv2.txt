@@ -15,6 +15,8 @@ AWSManagedRulesACFPRuleSet structure
 .RegistrationPagePath RegistrationPagePathString
 .RequestInspection RequestInspectionACFP
 .ResponseInspection ResponseInspection
+AWSManagedRulesAISecurityRuleSet structure
+.BedrockGuardrails BedrockGuardrails
 AWSManagedRulesATPRuleSet structure
 .EnableRegexInPath Boolean
 .LoginPath String
@@ -37,8 +39,31 @@ All structure
 AllQueryArguments structure
 AllowAction structure
 .CustomRequestHandling CustomRequestHandling
+AnalyticsConfig structure
+.Mode AnalyticsMode
+AnalyticsMode enum
 AndStatement structure
 .Statements Statements
+ApiPattern structure
+.Domains DomainList
+.Method HttpMethodString
+.PathPattern PathPatternString
+.Port PortNumber
+ApiPatternDomainList list m=DomainString
+ApiPatternFilter structure
+.Domains ApiPatternDomainList
+.Method HttpMethodString
+.PathPattern PathPatternString
+.Port PortNumber
+ApiPatternFilterList list m=ApiPatternFilter
+ApiPatternList list m=ApiPattern
+ApiSecurityEventDetail structure
+.ApiPatterns ApiPatternList
+.Category CategoryString
+.Confidence Confidence
+.EventActors EventActorReferenceList
+.Label LabelName
+.Timeline EventTimelineEntryList
 ApplicationAttribute structure
 .Name AttributeName
 .Values AttributeValues
@@ -49,6 +74,8 @@ AsnList list m=ASN
 AsnMatchStatement structure
 .AsnList AsnList
 .ForwardedIPConfig ForwardedIPConfig
+AsnOrganizationString string
+AsnString string
 AssociateWebACL operation in=AssociateWebACLRequest out=AssociateWebACLResponse err=WAFFeatureNotIncludedInPricingPlanException,WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFLimitsExceededException,WAFNonexistentItemException,WAFUnavailableEntityException
 AssociateWebACLRequest structure
 .ResourceArn ResourceArn
@@ -56,10 +83,20 @@ AssociateWebACLRequest structure
 AssociateWebACLResponse structure
 AssociatedResourceType enum
 AssociationConfig structure
+.ChallengeJavascriptSdkInjection ChallengeJavascriptSdkInjection
 .RequestBody RequestBody
 AttributeName string
 AttributeValue string
 AttributeValues list m=AttributeValue
+AuthFingerprintString string
+BedrockGuardrails structure
+.Disable DisableBedrockGuardrails
+.ProtectRequestAndResponse BedrockGuardrailsRequestAndResponse
+.ProtectRequestOnly BedrockGuardrailsRequestOnly
+BedrockGuardrailsRequestAndResponse structure
+.RoleArn IAMRoleArn
+BedrockGuardrailsRequestOnly structure
+.RoleArn IAMRoleArn
 BlockAction structure
 .CustomResponse CustomResponse
 BlockchainChain enum
@@ -87,10 +124,13 @@ CaptchaResponse structure
 .FailureReason FailureReason
 .ResponseCode ResponseCode
 .SolveTimestamp SolveTimestamp
+CategoryString string
 ChallengeAction structure
 .CustomRequestHandling CustomRequestHandling
 ChallengeConfig structure
 .ImmunityTimeProperty ImmunityTimeProperty
+ChallengeJavascriptSdkInjection map k=AssociatedResourceType v=ChallengeJavascriptSdkInjectionConfig
+ChallengeJavascriptSdkInjectionConfig structure
 ChallengeResponse structure
 .FailureReason FailureReason
 .ResponseCode ResponseCode
@@ -112,6 +152,22 @@ Condition structure
 .ActionCondition ActionCondition
 .LabelNameCondition LabelNameCondition
 Conditions list m=Condition
+Confidence enum
+ConnectedAccountArn string
+ConnectedAccountChain enum
+ConnectedAccountChainConfig structure
+.Chain ConnectedAccountChain
+.Prices ConnectedAccountPrices
+ConnectedAccountConfig structure
+.ConnectedAccountArn ConnectedAccountArn
+.PaymentNetworks ConnectedAccountPaymentNetworks
+ConnectedAccountConfigs list m=ConnectedAccountConfig
+ConnectedAccountPaymentNetworks list m=ConnectedAccountChainConfig
+ConnectedAccountPrice structure
+.Amount ConnectedAccountPriceAmount
+.Currency CryptoCurrency
+ConnectedAccountPriceAmount string
+ConnectedAccountPrices list m=ConnectedAccountPrice
 ConsumedCapacity long
 CookieMatchPattern structure
 .All All
@@ -124,9 +180,11 @@ Cookies structure
 .OversizeHandling OversizeHandling
 CountAction structure
 .CustomRequestHandling CustomRequestHandling
+CountedValue integer
 Country string
 CountryCode enum
 CountryCodes list m=CountryCode
+CountryString string
 CreateAPIKey operation in=CreateAPIKeyRequest out=CreateAPIKeyResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFLimitsExceededException
 CreateAPIKeyRequest structure
 .Scope Scope
@@ -167,6 +225,7 @@ CreateRuleGroupResponse structure
 .Summary RuleGroupSummary
 CreateWebACL operation in=CreateWebACLRequest out=CreateWebACLResponse err=WAFConfigurationWarningException,WAFDuplicateItemException,WAFExpiredManagedRuleGroupVersionException,WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFInvalidResourceException,WAFLimitsExceededException,WAFNonexistentItemException,WAFOptimisticLockException,WAFSubscriptionNotFoundException,WAFTagOperationException,WAFTagOperationInternalErrorException,WAFUnavailableEntityException
 CreateWebACLRequest structure
+.AnalyticsConfig AnalyticsConfig
 .ApplicationConfig ApplicationConfig
 .AssociationConfig AssociationConfig
 .CaptchaConfig CaptchaConfig
@@ -302,6 +361,7 @@ DescribeManagedRuleGroupResponse structure
 .Rules RuleSummaries
 .SnsTopicArn ResourceArn
 .VersionName VersionKeyString
+DisableBedrockGuardrails structure
 DisallowedFeature structure
 .Feature PricingPlanFeatureName
 .RequiredPricingPlan RequiredPricingPlanName
@@ -310,6 +370,8 @@ DisassociateWebACL operation in=DisassociateWebACLRequest out=DisassociateWebACL
 DisassociateWebACLRequest structure
 .ResourceArn ResourceArn
 DisassociateWebACLResponse structure
+DomainList list m=DomainString
+DomainString string
 DownloadUrl string
 EmailField structure
 .Identifier FieldIdentifier
@@ -320,6 +382,73 @@ EntityName string
 ErrorMessage string
 ErrorReason string
 EvaluationWindowSec long
+EventActorChange structure
+.Asn AsnString
+.AsnOrganization AsnOrganizationString
+.ChangeTime Timestamp
+.ClientIp IpAddressString
+.Country CountryString
+.TlsFingerprint TlsFingerprintString
+EventActorChangeList list m=EventActorChange
+EventActorDetail structure
+.Changes EventActorChangeList
+.Events RelatedEventList
+.Summary EventActorDetailSummary
+EventActorDetailSummary structure
+.Asn AsnString
+.AsnOrganization AsnOrganizationString
+.AuthFingerprint AuthFingerprintString
+.ClientIp IpAddressString
+.Country CountryString
+.CreatedAt Timestamp
+.EventActorId EntityId
+.TlsFingerprint TlsFingerprintString
+EventActorReference structure
+.EventActorId EntityId
+.EventActorValue EventActorValueString
+EventActorReferenceList list m=EventActorReference
+EventActorSortBy enum
+EventActorSummary structure
+.Asn AsnString
+.AsnOrganization AsnOrganizationString
+.AuthFingerprint AuthFingerprintString
+.ClientIp IpAddressString
+.Country CountryString
+.CreatedAt Timestamp
+.EventActorId EntityId
+.EventCount CountedValue
+.TlsFingerprint TlsFingerprintString
+EventActorSummaryList list m=EventActorSummary
+EventActorValueString string
+EventCategory enum
+EventDetailSummary structure
+.ApiSecurityEventDetail ApiSecurityEventDetail
+.EndTime Timestamp
+.EventCategory EventCategory
+.EventId EntityId
+.EventStatus EventStatus
+.LastUpdatedTime Timestamp
+.ResourceArn ResourceArn
+.StartTime Timestamp
+.WebAclArn ResourceArn
+EventDetailSummaryList list m=EventDetailSummary
+EventFilter structure
+.Name EventFilterKey
+.Values FilterValueList
+EventFilterKey enum
+EventFilterList list m=EventFilter
+EventIncludeField enum
+EventIncludeFieldList list m=EventIncludeField
+EventNextMarker string
+EventPaginationLimit integer
+EventSortBy enum
+EventStatus enum
+EventTimelineEntry structure
+.ApiPatterns ApiPatternList
+.ChangeTime Timestamp
+.Confidence Confidence
+.Label LabelName
+EventTimelineEntryList list m=EventTimelineEntry
 ExcludedRule structure
 .Name EntityName
 ExcludedRules list m=ExcludedRule
@@ -361,6 +490,8 @@ FilterSource structure
 .BotName FilterString
 .BotOrganization FilterString
 FilterString string
+FilterValue string
+FilterValueList list m=FilterValue
 Filters list m=Filter
 FirewallManagerRuleGroup structure
 .FirewallManagerStatement FirewallManagerStatement
@@ -393,6 +524,19 @@ GetDecryptedAPIKeyRequest structure
 GetDecryptedAPIKeyResponse structure
 .CreationTimestamp Timestamp
 .TokenDomains TokenDomains
+GetEvent operation in=GetEventRequest out=GetEventResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFNonexistentItemException
+GetEventActor operation in=GetEventActorRequest out=GetEventActorResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFNonexistentItemException
+GetEventActorRequest structure
+.EventActorId EntityId
+.Scope Scope
+GetEventActorResponse structure
+.EventActor EventActorDetail
+GetEventRequest structure
+.EventId EntityId
+.Scope Scope
+.WebAclArn ResourceArn
+GetEventResponse structure
+.Event EventDetailSummary
 GetIPSet operation in=GetIPSetRequest out=GetIPSetResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFNonexistentItemException
 GetIPSetRequest structure
 .Id EntityId
@@ -562,6 +706,8 @@ Headers structure
 .MatchPattern HeaderMatchPattern
 .MatchScope MapMatchScope
 .OversizeHandling OversizeHandling
+HttpMethodString string
+IAMRoleArn string
 IPAddress string
 IPAddressVersion enum
 IPAddresses list m=IPAddress
@@ -591,6 +737,7 @@ ImmunityTimeProperty structure
 .ImmunityTime TimeWindowSecond
 InspectionLevel enum
 IntervalType enum
+IpAddressString string
 JA3Fingerprint structure
 .FallbackBehavior FallbackBehavior
 JA4Fingerprint structure
@@ -649,6 +796,45 @@ ListAvailableManagedRuleGroupsRequest structure
 ListAvailableManagedRuleGroupsResponse structure
 .ManagedRuleGroups ManagedRuleGroupSummaries
 .NextMarker NextMarker
+ListEventActors operation in=ListEventActorsRequest out=ListEventActorsResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException
+ListEventActorsRequest structure
+.Limit PaginationLimit
+.NextMarker EventNextMarker
+.Scope Scope
+.SortBy EventActorSortBy
+.TimeWindow TimeWindow
+ListEventActorsResponse structure
+.EventActors EventActorSummaryList
+.NextMarker EventNextMarker
+ListEvents operation in=ListEventsRequest out=ListEventsResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException
+ListEventsByWebACL operation in=ListEventsByWebACLRequest out=ListEventsByWebACLResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFNonexistentItemException
+ListEventsByWebACLRequest structure
+.ApiPatternFilters ApiPatternFilterList
+.Filters EventFilterList
+.Include EventIncludeFieldList
+.Limit EventPaginationLimit
+.NextMarker EventNextMarker
+.Scope Scope
+.SortBy EventSortBy
+.SortOrder SortOrder
+.TimeWindow TimeWindow
+.WebAclArn ResourceArn
+ListEventsByWebACLResponse structure
+.Events EventDetailSummaryList
+.NextMarker EventNextMarker
+ListEventsRequest structure
+.ApiPatternFilters ApiPatternFilterList
+.Filters EventFilterList
+.Include EventIncludeFieldList
+.Limit EventPaginationLimit
+.NextMarker EventNextMarker
+.Scope Scope
+.SortBy EventSortBy
+.SortOrder SortOrder
+.TimeWindow TimeWindow
+ListEventsResponse structure
+.Events EventDetailSummaryList
+.NextMarker EventNextMarker
 ListIPSets operation in=ListIPSetsRequest out=ListIPSetsResponse err=WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException
 ListIPSetsRequest structure
 .Limit PaginationLimit
@@ -765,6 +951,7 @@ ManagedProductDescriptor structure
 ManagedProductDescriptors list m=ManagedProductDescriptor
 ManagedRuleGroupConfig structure
 .AWSManagedRulesACFPRuleSet AWSManagedRulesACFPRuleSet
+.AWSManagedRulesAISecurityRuleSet AWSManagedRulesAISecurityRuleSet
 .AWSManagedRulesATPRuleSet AWSManagedRulesATPRuleSet
 .AWSManagedRulesAntiDDoSRuleSet AWSManagedRulesAntiDDoSRuleSet
 .AWSManagedRulesBotControlRuleSet AWSManagedRulesBotControlRuleSet
@@ -825,6 +1012,7 @@ MobileSdkRelease structure
 .Timestamp Timestamp
 MonetizationAmountValue string
 MonetizationConfig structure
+.ConnectedAccountConfigs ConnectedAccountConfigs
 .CryptoConfig CryptoConfig
 .CurrencyMode CurrencyMode
 MonetizationFilter structure
@@ -855,6 +1043,7 @@ ParameterExceptionField enum
 ParameterExceptionParameter string
 PasswordField structure
 .Identifier FieldIdentifier
+PathPatternString string
 PathStatistics structure
 .Path PathString
 .Percentage PercentageValue
@@ -877,6 +1066,7 @@ PhoneNumberFields list m=PhoneNumberField
 Platform enum
 PolicyString string
 PopulationSize long
+PortNumber integer
 PositionalConstraint enum
 PreParseTextTransformation structure
 .Priority PreParseTextTransformationPriority
@@ -997,6 +1187,14 @@ RegexPatternSetSummary structure
 RegexPatternString string
 RegistrationPagePathString string
 RegularExpressionList list m=Regex
+RelatedEvent structure
+.ApiPatterns ApiPatternList
+.Category CategoryString
+.Confidence Confidence
+.EventId EntityId
+.Label LabelName
+.StartTime Timestamp
+RelatedEventList list m=RelatedEvent
 ReleaseNotes string
 ReleaseSummaries list m=ReleaseSummary
 ReleaseSummary structure
@@ -1240,6 +1438,7 @@ TimeWindow structure
 TimeWindowDay integer
 TimeWindowSecond long
 Timestamp timestamp
+TlsFingerprintString string
 TokenDomain string
 TokenDomains list m=TokenDomain
 URIString string
@@ -1295,6 +1494,7 @@ UpdateRuleGroupResponse structure
 .NextLockToken LockToken
 UpdateWebACL operation in=UpdateWebACLRequest out=UpdateWebACLResponse err=WAFConfigurationWarningException,WAFDuplicateItemException,WAFExpiredManagedRuleGroupVersionException,WAFFeatureNotIncludedInPricingPlanException,WAFInternalErrorException,WAFInvalidOperationException,WAFInvalidParameterException,WAFInvalidResourceException,WAFLimitsExceededException,WAFNonexistentItemException,WAFOptimisticLockException,WAFSubscriptionNotFoundException,WAFUnavailableEntityException
 UpdateWebACLRequest structure
+.AnalyticsConfig AnalyticsConfig
 .ApplicationConfig ApplicationConfig
 .AssociationConfig AssociationConfig
 .CaptchaConfig CaptchaConfig
@@ -1380,6 +1580,7 @@ WAFUnsupportedAggregateKeyTypeException structure error=client
 WalletAddress string
 WebACL structure
 .ARN ResourceArn
+.AnalyticsConfig AnalyticsConfig
 .ApplicationConfig ApplicationConfig
 .AssociationConfig AssociationConfig
 .Capacity ConsumedCapacity
