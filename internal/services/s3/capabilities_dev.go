@@ -24,6 +24,22 @@ func init() {
 		capabilities.Capability{Service: "s3", Operation: "DeleteBucketEncryption", Category: "Buckets",
 			Status: capabilities.StatusSupported},
 
+		// Bucket reads of an unconfigured bucket
+		capabilities.Capability{Service: "s3", Operation: "GetBucketAccelerateConfiguration", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers"},
+		capabilities.Capability{Service: "s3", Operation: "GetBucketRequestPayment", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always BucketOwner"},
+		capabilities.Capability{Service: "s3", Operation: "GetBucketLogging", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always an empty BucketLoggingStatus; no server access logging is configured"},
+		capabilities.Capability{Service: "s3", Operation: "GetBucketReplication", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always 404 ReplicationConfigurationNotFoundError; replication is not configurable"},
+		capabilities.Capability{Service: "s3", Operation: "GetObjectLockConfiguration", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable"},
+		capabilities.Capability{Service: "s3", Operation: "GetBucketOwnershipControls", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable"},
+		capabilities.Capability{Service: "s3", Operation: "GetPublicAccessBlock", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Always 404 NoSuchPublicAccessBlockConfiguration; the block is not configurable"},
+
 		// CORS
 		capabilities.Capability{Service: "s3", Operation: "GetBucketCors", Category: "CORS",
 			Status: capabilities.StatusPartial, Notes: "CORS rules; rule Id is not yet preserved"},
@@ -88,7 +104,7 @@ func init() {
 
 		// ACLs & policies
 		capabilities.Capability{Service: "s3", Operation: "GetBucketAcl", Category: "ACLs & policies",
-			Status: capabilities.StatusUnsupported, Notes: "stub; returns 501"},
+			Status: capabilities.StatusPartial, Notes: "Always the account as owner with one FULL_CONTROL grant to it; PutBucketAcl is not implemented, so no other grant can exist"},
 		capabilities.Capability{Service: "s3", Operation: "PutBucketAcl", Category: "ACLs & policies",
 			Status: capabilities.StatusUnsupported, Notes: "stub; returns 501"},
 		capabilities.Capability{Service: "s3", Operation: "GetObjectAcl", Category: "ACLs & policies",

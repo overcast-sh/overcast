@@ -1,12 +1,12 @@
 {
   "generated_by": "go run -tags dev ./cmd/capgen --write-docs",
-  "total_ops": 1641,
+  "total_ops": 1648,
   "services": [
     {
       "service": "s3",
       "display_name": "S3",
-      "total_ops": 53,
-      "implemented_ops": 45,
+      "total_ops": 60,
+      "implemented_ops": 53,
       "operations": [
         {
           "operation": "CreateBucket",
@@ -51,6 +51,48 @@
           "operation": "DeleteBucketEncryption",
           "category": "Buckets",
           "status": "✅ Supported"
+        },
+        {
+          "operation": "GetBucketAccelerateConfiguration",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers"
+        },
+        {
+          "operation": "GetBucketRequestPayment",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always BucketOwner"
+        },
+        {
+          "operation": "GetBucketLogging",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always an empty BucketLoggingStatus; no server access logging is configured"
+        },
+        {
+          "operation": "GetBucketReplication",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 ReplicationConfigurationNotFoundError; replication is not configurable"
+        },
+        {
+          "operation": "GetObjectLockConfiguration",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable"
+        },
+        {
+          "operation": "GetBucketOwnershipControls",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable"
+        },
+        {
+          "operation": "GetPublicAccessBlock",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 NoSuchPublicAccessBlockConfiguration; the block is not configurable"
         },
         {
           "operation": "GetBucketCors",
@@ -207,8 +249,8 @@
         {
           "operation": "GetBucketAcl",
           "category": "ACLs \u0026 policies",
-          "status": "❌ Unsupported",
-          "notes": "stub; returns 501"
+          "status": "⚠️ Partial",
+          "notes": "Always the account as owner with one FULL_CONTROL grant to it; PutBucketAcl is not implemented, so no other grant can exist"
         },
         {
           "operation": "PutBucketAcl",
