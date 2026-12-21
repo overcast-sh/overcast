@@ -376,3 +376,48 @@ func TestKMSKeyHandlerUpdate_removedEnabledRestoresDefault(t *testing.T) {
 		t.Fatalf("target = %q, want TrentService.EnableKey", target)
 	}
 }
+
+// EnableKeyRotation: true reaches the KMS EnableKeyRotation operation with the
+// template's RotationPeriodInDays, on create and on a false-to-true update.
+func TestKMSKeyHandler_enableKeyRotationDispatchesEnableKeyRotation(t *testing.T) {
+	// Given: a router that records each KMS call
+	var targets []string
+	var rotationBodies []map[string]any
+	router := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		target := r.Header.Get("X-Amz-Target")
+		targets = append(targets, target)
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Fatalf("decode %s request: %v", target, err)
+		}
+		if target == "TrentService.EnableKeyRotation" {
+			rotationBodies = append(rotationBodies, body)
+		}
+		if target == "TrentService.CreateKey" {
+			_, _ = w.Write([]byte(`{"KeyMetadata":{"KeyId":"key-id","Arn":"arn:aws:kms:us-east-1:000000000000:key/key-id"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{}`))
+	})
+	h := &kmsKeyHandler{}
+	props := map[string]any{"EnableKeyRotation": true, "RotationPeriodInDays": float64(90)}
+	rCtx := &resolveContext{Region: "us-east-1"}
+
+	// When: the key is created with rotation, then an update turns it on
+	if _, _, err := h.Create(context.Background(), router, nil, props, rCtx); err != nil {
+		t.Fatalf("Create returned error: %v", err)
+	}
+	if _, _, err := h.Update(context.Background(), router, nil, "key-id", props, map[string]any{"EnableKeyRotation": false}, rCtx); err != nil {
+		t.Fatalf("Update returned error: %v", err)
+	}
+
+	// Then: both calls enable rotation on the key with the 90-day period
+	if len(rotationBodies) != 2 {
+		t.Fatalf("EnableKeyRotation calls = %d (targets %v), want 2", len(rotationBodies), targets)
+	}
+	for i, body := range rotationBodies {
+		if body["KeyId"] != "key-id" || body["RotationPeriodInDays"] != float64(90) {
+			t.Fatalf("EnableKeyRotation body %d = %#v", i, body)
+		}
+	}
+}

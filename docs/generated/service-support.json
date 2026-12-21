@@ -4885,7 +4885,7 @@
           "operation": "Sign",
           "category": "Asymmetric crypto",
           "status": "✅ Supported",
-          "notes": "RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms and ECC_NIST_P256/P384/P521 keys with ECDSA_SHA_256/384/512 (DER signatures), RAW or DIGEST messages; other signing key specs are refused"
+          "notes": "RSA_2048 and ECC_NIST_P256/P384/P521 keys"
         },
         {
           "operation": "Verify",

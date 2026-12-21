@@ -231,7 +231,7 @@ func (h *Handler) signTyped(ctx context.Context, req *signRequest) (*signRespons
 		// openssl/crypto/ecdsa.VerifyASN1 accept.
 		sig, err = ecdsa.SignASN1(rand.Reader, sk.ec, digest)
 	case sk.pss:
-		sig, err = rsa.SignPSS(rand.Reader, sk.rsa, sk.hash, digest, &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: sk.hash})
+		sig, err = rsa.SignPSS(rand.Reader, sk.rsa, sk.hash, digest, pssOptions(sk.hash))
 	default:
 		sig, err = rsa.SignPKCS1v15(rand.Reader, sk.rsa, sk.hash, digest)
 	}
@@ -267,8 +267,7 @@ func (h *Handler) verifyTyped(ctx context.Context, req *verifyRequest) (*verifyR
 	case sk.ec != nil:
 		valid = ecdsa.VerifyASN1(&sk.ec.PublicKey, digest, req.Signature)
 	case sk.pss:
-		valid = rsa.VerifyPSS(&sk.rsa.PublicKey, sk.hash, digest, req.Signature,
-			&rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: sk.hash}) == nil
+		valid = rsa.VerifyPSS(&sk.rsa.PublicKey, sk.hash, digest, req.Signature, pssOptions(sk.hash)) == nil
 	default:
 		valid = rsa.VerifyPKCS1v15(&sk.rsa.PublicKey, sk.hash, digest, req.Signature) == nil
 	}
@@ -276,6 +275,11 @@ func (h *Handler) verifyTyped(ctx context.Context, req *verifyRequest) (*verifyR
 		return nil, errInvalidSignature()
 	}
 	return &verifyResponse{KeyId: sk.key.ARN, SignatureValid: true, SigningAlgorithm: req.SigningAlgorithm}, nil
+}
+
+// pssOptions is the salt length KMS uses: equal to the digest size.
+func pssOptions(h crypto.Hash) *rsa.PSSOptions {
+	return &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: h}
 }
 
 // errInvalidKeyUsage is InvalidKeyUsageException (400): the key's KeyUsage is

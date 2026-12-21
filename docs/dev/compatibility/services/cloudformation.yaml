@@ -237,7 +237,7 @@ findings:
     - Add support for S3 EventBridge notifications (#635), lifecycle transition minimum object size (#636), and website redirects/routing rules (#637); CloudFormation currently fails these shapes loudly.
     - AWS::Logs::LogGroup KmsKeyId, DataProtectionPolicy, LogGroupClass, and newer LogGroup properties need underlying CloudWatch Logs API/state support before CloudFormation can forward them.
     - AWS::DynamoDB::Table SSESpecification, PointInTimeRecoverySpecification, DeletionProtectionEnabled, TableClass, KinesisStreamSpecification, ContributorInsightsSpecification, ImportSourceSpecification, ResourcePolicy, and OnDemandThroughput are not forwarded; the underlying DynamoDB emulation has no support for any of them (see docs/services/dynamodb.md), so CloudFormation cannot honestly apply them either. AWS::DynamoDB::GlobalTable inherits the same gap for its shared top-level properties, plus SSE/PITR/ContributorInsights being per-Replica rather than top-level, and offers no cross-region replication (single-region emulator).
-    - AWS::KMS::Key Tags and EnableKeyRotation are not applied; see docs/dev/compatibility/services/kms.yaml.
+    - AWS::KMS::Key EnableKeyRotation true is applied, turning it off on update is not; see docs/dev/compatibility/services/kms.yaml.
     - Complete Secrets Manager generated-value updates (#678), replica regions (#679), target attachments (#680), and rotation schedules (#681).
   intentionally_partial:
     - "#74: unsupported-resource stubbing is documented, not an open gap — every stub and the

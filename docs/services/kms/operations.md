@@ -68,12 +68,12 @@ All 37 listed operations are implemented. Back to [KMS](../kms.md).
 
 ### Asymmetric crypto
 
-| Operation      | Status       | Notes                                                                                                                                                                                                              | AWS Docs                                                                          |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `Sign`         | ✅ Supported | RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms and ECC_NIST_P256/P384/P521 keys with ECDSA_SHA_256/384/512 (DER signatures), RAW or DIGEST messages; other signing key specs are refused | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)         |
-| `Verify`       | ✅ Supported | RSA_2048 and ECC_NIST_P256/P384/P521 keys; a signature that does not verify fails with KMSInvalidSignatureException                                                                                                | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html)       |
-| `GetPublicKey` | ✅ Supported | Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys                                                                                                                         | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetPublicKey.html) |
-| `VerifyMac`    | ✅ Supported | HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512                                                                                                                                                                           | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html)    |
+| Operation      | Status       | Notes                                                                                                               | AWS Docs                                                                          |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Sign`         | ✅ Supported | RSA_2048 and ECC_NIST_P256/P384/P521 keys                                                                           | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)         |
+| `Verify`       | ✅ Supported | RSA_2048 and ECC_NIST_P256/P384/P521 keys; a signature that does not verify fails with KMSInvalidSignatureException | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html)       |
+| `GetPublicKey` | ✅ Supported | Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys                          | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetPublicKey.html) |
+| `VerifyMac`    | ✅ Supported | HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512                                                                            | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html)    |
 
 ### Key rotation
 

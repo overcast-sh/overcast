@@ -243,3 +243,24 @@ func TestKeyRotation_rpcV2CBOR(t *testing.T) {
 		resp.Body.Close()
 	}
 }
+
+func TestGetPublicKey_ECCKeyAgreementAlgorithms(t *testing.T) {
+	// Given: an ECC key created for KEY_AGREEMENT
+	srv := helpers.NewTestServer(t)
+	keyID := createSigningKey(t, srv, "ECC_NIST_P256", "KEY_AGREEMENT")
+
+	// When: fetching its public key
+	resp := kmsCall(t, srv, "GetPublicKey", map[string]any{"KeyId": keyID})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	var out struct {
+		KeyAgreementAlgorithms []string `json:"KeyAgreementAlgorithms"`
+		SigningAlgorithms      []string `json:"SigningAlgorithms"`
+	}
+	decodeJSON(t, resp, &out)
+
+	// Then: ECDH is the only agreement algorithm and no signing algorithms appear
+	if len(out.KeyAgreementAlgorithms) != 1 || out.KeyAgreementAlgorithms[0] != "ECDH" || len(out.SigningAlgorithms) != 0 {
+		t.Errorf("algorithms = %v / %v, want [ECDH] and none", out.KeyAgreementAlgorithms, out.SigningAlgorithms)
+	}
+}
