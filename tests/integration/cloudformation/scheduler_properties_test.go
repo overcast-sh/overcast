@@ -100,12 +100,12 @@ func TestCFN_SchedulerSchedule_propertiesRoundTrip(t *testing.T) {
 	defer get.Body.Close()
 	helpers.AssertStatus(t, get, http.StatusOK)
 	var sc struct {
-		Description                string `json:"Description"`
-		ScheduleExpressionTimezone string `json:"ScheduleExpressionTimezone"`
-		StartDate                  string `json:"StartDate"`
-		EndDate                    string `json:"EndDate"`
-		KmsKeyArn                  string `json:"KmsKeyArn"`
-		CreationDate               string `json:"CreationDate"`
+		Description                string  `json:"Description"`
+		ScheduleExpressionTimezone string  `json:"ScheduleExpressionTimezone"`
+		StartDate                  float64 `json:"StartDate"`
+		EndDate                    float64 `json:"EndDate"`
+		KmsKeyArn                  string  `json:"KmsKeyArn"`
+		CreationDate               float64 `json:"CreationDate"`
 	}
 	helpers.DecodeJSON(t, get, &sc)
 
@@ -115,11 +115,12 @@ func TestCFN_SchedulerSchedule_propertiesRoundTrip(t *testing.T) {
 	if sc.ScheduleExpressionTimezone != "Europe/London" {
 		t.Errorf("ScheduleExpressionTimezone = %q, want it forwarded from the template", sc.ScheduleExpressionTimezone)
 	}
-	if !strings.HasPrefix(sc.StartDate, "2030-01-01") {
-		t.Errorf("StartDate = %q, want it forwarded from the template", sc.StartDate)
+	// Epoch seconds, as restJson1 writes a timestamp: 2030-01-01 and 2031-01-01 UTC.
+	if sc.StartDate != 1893456000 {
+		t.Errorf("StartDate = %v, want 2030-01-01 forwarded from the template", sc.StartDate)
 	}
-	if !strings.HasPrefix(sc.EndDate, "2031-01-01") {
-		t.Errorf("EndDate = %q, want it forwarded from the template", sc.EndDate)
+	if sc.EndDate != 1924992000 {
+		t.Errorf("EndDate = %v, want 2031-01-01 forwarded from the template", sc.EndDate)
 	}
 	if sc.KmsKeyArn != "arn:aws:kms:us-east-1:000000000000:key/original-key" {
 		t.Errorf("KmsKeyArn = %q, want it forwarded from the template", sc.KmsKeyArn)
@@ -175,10 +176,10 @@ func TestCFN_SchedulerSchedule_updateAppliesInPlace(t *testing.T) {
 	before := schedulerRESTCall(t, srv, http.MethodGet, "/schedules/props-schedule?groupName=props-group", "")
 	defer before.Body.Close()
 	var beforeResult struct {
-		CreationDate string `json:"CreationDate"`
+		CreationDate float64 `json:"CreationDate"`
 	}
 	helpers.DecodeJSON(t, before, &beforeResult)
-	if beforeResult.CreationDate == "" {
+	if beforeResult.CreationDate == 0 {
 		t.Fatal("expected CreationDate after create")
 	}
 
@@ -201,10 +202,10 @@ func TestCFN_SchedulerSchedule_updateAppliesInPlace(t *testing.T) {
 	defer after.Body.Close()
 	helpers.AssertStatus(t, after, http.StatusOK)
 	var afterResult struct {
-		Description                string `json:"Description"`
-		ScheduleExpressionTimezone string `json:"ScheduleExpressionTimezone"`
-		KmsKeyArn                  string `json:"KmsKeyArn"`
-		CreationDate               string `json:"CreationDate"`
+		Description                string  `json:"Description"`
+		ScheduleExpressionTimezone string  `json:"ScheduleExpressionTimezone"`
+		KmsKeyArn                  string  `json:"KmsKeyArn"`
+		CreationDate               float64 `json:"CreationDate"`
 	}
 	helpers.DecodeJSON(t, after, &afterResult)
 
@@ -218,7 +219,7 @@ func TestCFN_SchedulerSchedule_updateAppliesInPlace(t *testing.T) {
 		t.Errorf("KmsKeyArn = %q, want the updated value", afterResult.KmsKeyArn)
 	}
 	if afterResult.CreationDate != beforeResult.CreationDate {
-		t.Errorf("CreationDate changed from %q to %q — the update replaced the schedule instead of applying in place",
+		t.Errorf("CreationDate changed from %v to %v — the update replaced the schedule instead of applying in place",
 			beforeResult.CreationDate, afterResult.CreationDate)
 	}
 }

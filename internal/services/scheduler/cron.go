@@ -32,7 +32,7 @@ func nextFireTime(expr string, lastFire, now time.Time) (time.Time, error) {
 	case strings.HasPrefix(expr, "rate("):
 		return nextRateFire(expr, lastFire, now)
 	case strings.HasPrefix(expr, "at("):
-		return nextAtFire(expr)
+		return nextAtFire(expr, lastFire)
 	case strings.HasPrefix(expr, "cron("):
 		return nextCronFire(expr, lastFire, now)
 	default:
@@ -75,14 +75,18 @@ func nextRateFire(expr string, lastFire, now time.Time) (time.Time, error) {
 	return lastFire.Add(period), nil
 }
 
-// nextAtFire parses an at expression and returns the fire time (or zero if past).
-func nextAtFire(expr string) (time.Time, error) {
+// nextAtFire parses an at expression and returns its fire time, or zero once it
+// has fired: a one-time schedule runs once, however long ago its time was.
+func nextAtFire(expr string, lastFire time.Time) (time.Time, error) {
 	// at(yyyy-mm-ddThh:mm:ss)
 	inner := strings.TrimSuffix(strings.TrimPrefix(expr, "at("), ")")
 	inner = strings.TrimSpace(inner)
 	t, err := time.Parse("2006-01-02T15:04:05", inner)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("invalid at expression: %q: %w", expr, err)
+	}
+	if !lastFire.IsZero() {
+		return time.Time{}, nil
 	}
 	return t, nil
 }

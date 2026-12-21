@@ -22,8 +22,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -48,6 +50,10 @@ const (
 	nsLastFire   = "scheduler:last_fire"
 	defaultGroup = "default"
 
+	// actionDelete is the ActionAfterCompletion that removes an at() schedule
+	// once it has run; the other value, NONE, keeps it.
+	actionDelete = "DELETE"
+
 	// engineTick is how often the cron engine polls for due schedules.
 	// With a mock clock, time.Sleep is instantaneous so 1 s is fine.
 	engineTick = 1 * time.Second
@@ -70,11 +76,38 @@ const (
 
 // ScheduleGroup models an EventBridge Scheduler schedule group.
 type ScheduleGroup struct {
-	Name                 string    `json:"Name"`
-	Arn                  string    `json:"Arn"`
-	State                string    `json:"State"` // ACTIVE, DELETING
-	CreationDate         time.Time `json:"CreationDate"`
-	LastModificationDate time.Time `json:"LastModificationDate"`
+	Name                 string  `json:"Name"`
+	Arn                  string  `json:"Arn"`
+	State                string  `json:"State"` // ACTIVE, DELETING
+	CreationDate         awsTime `json:"CreationDate"`
+	LastModificationDate awsTime `json:"LastModificationDate"`
+}
+
+// awsTime is a timestamp as Scheduler's restJson1 protocol carries it: a JSON
+// number of seconds since the epoch. An AWS SDK refuses an RFC 3339 string
+// where it expects a timestamp, so the response members use this type rather
+// than time.Time. Decoding also takes an RFC 3339 string, which is what
+// records stored before this type existed hold, and what the CLI may send.
+type awsTime struct{ time.Time }
+
+func (t awsTime) MarshalJSON() ([]byte, error) {
+	return strconv.AppendFloat(nil, float64(t.UnixMilli())/1000, 'f', 3, 64), nil
+}
+
+func (t *awsTime) UnmarshalJSON(b []byte) error {
+	raw := strings.TrimSpace(string(b))
+	if raw == "null" {
+		return nil
+	}
+	if strings.HasPrefix(raw, `"`) {
+		return t.Time.UnmarshalJSON(b)
+	}
+	secs, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		return fmt.Errorf("timestamp %s is neither epoch seconds nor RFC 3339", raw)
+	}
+	t.Time = time.UnixMilli(int64(math.Round(secs * 1000))).UTC()
+	return nil
 }
 
 // Schedule models an EventBridge Scheduler schedule.
@@ -88,11 +121,12 @@ type Schedule struct {
 	Description                string             `json:"Description,omitempty"`
 	FlexibleTimeWindow         flexibleTimeWindow `json:"FlexibleTimeWindow"`
 	Target                     scheduleTarget     `json:"Target"`
-	StartDate                  *time.Time         `json:"StartDate,omitempty"`
-	EndDate                    *time.Time         `json:"EndDate,omitempty"`
+	StartDate                  *awsTime           `json:"StartDate,omitempty"`
+	EndDate                    *awsTime           `json:"EndDate,omitempty"`
 	KmsKeyArn                  string             `json:"KmsKeyArn,omitempty"`
-	CreationDate               time.Time          `json:"CreationDate"`
-	LastModificationDate       time.Time          `json:"LastModificationDate"`
+	ActionAfterCompletion      string             `json:"ActionAfterCompletion,omitempty"` // NONE, DELETE
+	CreationDate               awsTime            `json:"CreationDate"`
+	LastModificationDate       awsTime            `json:"LastModificationDate"`
 }
 
 // scheduleTarget models the Target field of a Schedule.
@@ -113,8 +147,10 @@ type dlqConfig struct {
 }
 
 type retryPolicy struct {
-	MaximumEventAgeInSeconds int `json:"MaximumEventAgeInSeconds,omitempty"`
-	MaximumRetryAttempts     int `json:"MaximumRetryAttempts,omitempty"`
+	// Pointers, because AWS distinguishes an explicit 0 (no retries) from an
+	// absent member, and omitempty on a plain int drops the 0.
+	MaximumEventAgeInSeconds *int `json:"MaximumEventAgeInSeconds,omitempty"`
+	MaximumRetryAttempts     *int `json:"MaximumRetryAttempts,omitempty"`
 }
 
 type sqsParameters struct {
@@ -411,8 +447,8 @@ func (s *Service) listGroups(ctx context.Context, region string) ([]*ScheduleGro
 			Name:                 defaultGroup,
 			Arn:                  s.groupARN(region, defaultGroup),
 			State:                "ACTIVE",
-			CreationDate:         now,
-			LastModificationDate: now,
+			CreationDate:         awsTime{now},
+			LastModificationDate: awsTime{now},
 		})
 	}
 	return out, nil
@@ -675,10 +711,10 @@ func (s *Service) tick() {
 		if sc.State != "ENABLED" {
 			continue
 		}
-		if sc.EndDate != nil && now.After(*sc.EndDate) {
+		if sc.EndDate != nil && now.After(sc.EndDate.Time) {
 			continue
 		}
-		if sc.StartDate != nil && now.Before(*sc.StartDate) {
+		if sc.StartDate != nil && now.Before(sc.StartDate.Time) {
 			continue
 		}
 
@@ -782,7 +818,29 @@ func (s *Service) deliverFiring(f firing) {
 	defer s.releaseFiring(f.key)
 	ctx := context.Background()
 	s.setLastFire(ctx, f.key, f.at)
-	s.fire(middleware.ContextWithRegion(ctx, f.region), f.schedule, f.at)
+	fireCtx := middleware.ContextWithRegion(ctx, f.region)
+	s.fire(fireCtx, f.schedule, f.at)
+	s.completeOneTime(fireCtx, f)
+}
+
+// completeOneTime applies ActionAfterCompletion once an at() schedule has been
+// delivered: DELETE removes the schedule, NONE keeps it. The record is read
+// again under its lock, so a schedule that was updated or deleted while its
+// firing was in flight is left as the caller made it.
+func (s *Service) completeOneTime(ctx context.Context, f firing) {
+	sc := f.schedule
+	if sc.ActionAfterCompletion != actionDelete || !strings.HasPrefix(strings.TrimSpace(sc.ScheduleExpression), "at(") {
+		return
+	}
+	defer s.scheduleLocks.Lock(f.key)()
+	cur, found, aerr := s.loadSchedule(ctx, f.region, sc.GroupName, sc.Name)
+	if aerr != nil || !found || cur.ScheduleExpression != sc.ScheduleExpression {
+		return
+	}
+	if err := s.deleteScheduleRecord(ctx, f.region, sc.GroupName, sc.Name); err != nil {
+		s.log.Error("scheduler: delete after completion failed",
+			zap.String("schedule", sc.Name), zap.String("group", sc.GroupName), zap.Error(err))
+	}
 }
 
 // getLastFire returns the last time a schedule was fired (zero if never).

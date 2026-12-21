@@ -565,8 +565,8 @@ func TestUpdateSchedule_keepsTheIdentityItWasCreatedWith(t *testing.T) {
 
 	get := schDo(t, srv, http.MethodGet, "/schedules/stable-identity?groupName=g3i", nil)
 	var before struct {
-		CreationDate         time.Time `json:"CreationDate"`
-		LastModificationDate time.Time `json:"LastModificationDate"`
+		CreationDate         float64 `json:"CreationDate"`
+		LastModificationDate float64 `json:"LastModificationDate"`
 	}
 	helpers.DecodeJSON(t, get, &before)
 	get.Body.Close()
@@ -591,20 +591,20 @@ func TestUpdateSchedule_keepsTheIdentityItWasCreatedWith(t *testing.T) {
 	get = schDo(t, srv, http.MethodGet, "/schedules/stable-identity?groupName=g3i", nil)
 	defer get.Body.Close()
 	var after struct {
-		Arn                  string    `json:"Arn"`
-		CreationDate         time.Time `json:"CreationDate"`
-		LastModificationDate time.Time `json:"LastModificationDate"`
+		Arn                  string  `json:"Arn"`
+		CreationDate         float64 `json:"CreationDate"`
+		LastModificationDate float64 `json:"LastModificationDate"`
 	}
 	helpers.DecodeJSON(t, get, &after)
 
 	if after.Arn != arn {
 		t.Errorf("Arn = %q, want the ARN it was created with, %q", after.Arn, arn)
 	}
-	if !after.CreationDate.Equal(before.CreationDate) {
-		t.Errorf("CreationDate = %s, want the original %s", after.CreationDate, before.CreationDate)
+	if after.CreationDate != before.CreationDate {
+		t.Errorf("CreationDate = %v, want the original %v", after.CreationDate, before.CreationDate)
 	}
-	if !after.LastModificationDate.After(before.LastModificationDate) {
-		t.Errorf("LastModificationDate = %s, want it moved past %s", after.LastModificationDate, before.LastModificationDate)
+	if after.LastModificationDate <= before.LastModificationDate {
+		t.Errorf("LastModificationDate = %v, want it moved past %v", after.LastModificationDate, before.LastModificationDate)
 	}
 }
 
