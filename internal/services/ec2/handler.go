@@ -162,6 +162,8 @@ func (h *Handler) buildOpsMap() {
 		"DisassociateRouteTable":         h.DisassociateRouteTable,
 		"CreateInternetGateway":          h.CreateInternetGateway,
 		"DescribeInternetGateways":       h.DescribeInternetGateways,
+		"DescribeNetworkAcls":            h.DescribeNetworkAcls,
+		"DescribeSecurityGroupRules":     h.DescribeSecurityGroupRules,
 		"DeleteInternetGateway":          h.DeleteInternetGateway,
 		"AttachInternetGateway":          h.AttachInternetGateway,
 		"DetachInternetGateway":          h.DetachInternetGateway,
@@ -467,6 +469,67 @@ func (h *Handler) putVPCWithMainRouteTable(ctx context.Context, vpc *VPC) *proto
 		h.forgetVPCNetwork(ctx, vpc)
 		return aerr
 	}
+	// AWS creates the main route table, the default network ACL and the
+	// default security group with every VPC. The Terraform provider reads all
+	// three after CreateVpc and fails the resource when one is missing (#2355).
+	if aerr := h.putDefaultNetworkAcl(ctx, vpc.VpcID); aerr != nil {
+		_ = h.deleteRouteTablesForVPC(ctx, vpc.VpcID)
+		_ = h.store.deleteVPC(ctx, vpc.VpcID)
+		h.forgetVPCNetwork(ctx, vpc)
+		return aerr
+	}
+	if aerr := h.putDefaultSecurityGroup(ctx, vpc.VpcID); aerr != nil {
+		_ = h.deleteDefaultsForVPC(ctx, vpc.VpcID)
+		_ = h.deleteRouteTablesForVPC(ctx, vpc.VpcID)
+		_ = h.store.deleteVPC(ctx, vpc.VpcID)
+		h.forgetVPCNetwork(ctx, vpc)
+		return aerr
+	}
+	return nil
+}
+
+// putDefaultSecurityGroup stores the VPC's default security group: allow all
+// outbound, named "default", as AWS creates it with the VPC. The group's
+// self-referencing inbound rule is not stored, because IpPermission has no
+// group pairs to hold it.
+func (h *Handler) putDefaultSecurityGroup(ctx context.Context, vpcID string) *protocol.AWSError {
+	return h.store.putSecurityGroup(ctx, &SecurityGroup{
+		GroupID:     fmt.Sprintf("sg-%s", shortID()),
+		GroupName:   "default",
+		Description: "default VPC security group",
+		VpcID:       vpcID,
+		IpPermissionsEgress: []IpPermission{{
+			IpProtocol: "-1",
+			IpRanges:   []IpRange{{CidrIp: "0.0.0.0/0"}},
+		}},
+	})
+}
+
+// deleteDefaultsForVPC removes the default network ACL and default security
+// group a VPC was created with.
+func (h *Handler) deleteDefaultsForVPC(ctx context.Context, vpcID string) *protocol.AWSError {
+	acls, aerr := h.store.listNetworkAcls(ctx)
+	if aerr != nil {
+		return aerr
+	}
+	for _, acl := range acls {
+		if acl.VpcID == vpcID {
+			if aerr := h.store.deleteNetworkAcl(ctx, acl.NetworkAclID); aerr != nil {
+				return aerr
+			}
+		}
+	}
+	sgs, aerr := h.store.listSecurityGroups(ctx)
+	if aerr != nil {
+		return aerr
+	}
+	for _, sg := range sgs {
+		if sg.VpcID == vpcID && sg.GroupName == "default" {
+			if aerr := h.store.deleteSecurityGroup(ctx, sg.GroupID); aerr != nil {
+				return aerr
+			}
+		}
+	}
 	return nil
 }
 
@@ -603,13 +666,7 @@ func (h *Handler) describeVpcs(ctx context.Context, q describeQuery) (*xmlDescri
 		if !requested.has(v.VpcID) || !filters.matches(v) {
 			continue
 		}
-		ns := v.NetworkStatus
-		if ns == "" {
-			ns = vpcNetworkStatusOK
-		}
-		// The network-status tag is Overcast's own diagnostic, not the caller's,
-		// so it is merged in rather than replacing what they set.
-		vpcTags, ok := tags.keepWith(v.VpcID, Tag{Key: vpcNetworkStatusTag, Value: ns})
+		vpcTags, ok := tags.keep(v.VpcID)
 		if !ok {
 			continue
 		}
@@ -664,6 +721,10 @@ func (h *Handler) DeleteVpc(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if aerr := h.deleteRouteTablesForVPC(r.Context(), vpcID); aerr != nil {
+		protocol.WriteEC2QueryXMLError(w, r, aerr)
+		return
+	}
+	if aerr := h.deleteDefaultsForVPC(r.Context(), vpcID); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
@@ -837,6 +898,10 @@ func (h *Handler) CreateSecurityGroup(w http.ResponseWriter, r *http.Request) {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
+	if aerr := h.rejectDuplicateGroupName(r.Context(), name, vpcID); aerr != nil {
+		protocol.WriteEC2QueryXMLError(w, r, aerr)
+		return
+	}
 	groupID := fmt.Sprintf("sg-%s", shortID())
 	sg := &SecurityGroup{
 		GroupID:     groupID,
@@ -865,6 +930,23 @@ func (h *Handler) CreateSecurityGroup(w http.ResponseWriter, r *http.Request) {
 		GroupID:   groupID,
 		TagSet:    typedTagsOf(tags),
 	})
+}
+
+// rejectDuplicateGroupName refuses a second security group of the same name in
+// a VPC with InvalidGroup.Duplicate, as AWS does. That includes "default", which
+// every VPC already holds.
+func (h *Handler) rejectDuplicateGroupName(ctx context.Context, name, vpcID string) *protocol.AWSError {
+	groups, aerr := h.store.listSecurityGroups(ctx)
+	if aerr != nil {
+		return aerr
+	}
+	for _, g := range groups {
+		if g.GroupName == name && g.VpcID == vpcID {
+			return ec2err("InvalidGroup.Duplicate",
+				fmt.Sprintf("The security group '%s' already exists for VPC '%s'", name, vpcID), http.StatusBadRequest)
+		}
+	}
+	return nil
 }
 
 // ── DeleteSecurityGroup ──────────────────────────────────────────────────────

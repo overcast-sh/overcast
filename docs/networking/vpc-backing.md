@@ -160,9 +160,8 @@ nothing in the AWS model prepares a stack for.
 
 ## Inspecting network state
 
-Every VPC carries a `NetworkStatus`, surfaced three ways: as an
-`overcast:network-status` tag on `DescribeVpcs`, in the startup reconcile logs,
-and on `/_overcast/debug/ec2/vpcs` alongside `DockerNetworkID` and
+Every VPC carries a `NetworkStatus`, surfaced two ways: in the
+startup reconcile logs and on `/_overcast/debug/ec2/vpcs` alongside `DockerNetworkID` and
 `DockerCidrBlock`.
 
 | Value | Meaning |

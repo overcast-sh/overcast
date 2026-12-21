@@ -152,9 +152,10 @@ func TestDescribeVpcs_returnsTheTagsTheResourceHas(t *testing.T) {
 	if got["Name"] != "overcast-local" {
 		t.Fatalf("tagSet = %#v, want it to carry Name=overcast-local", got)
 	}
-	// The diagnostic tag is Overcast's own and must survive alongside the real ones.
-	if _, ok := got["overcast:network-status"]; !ok {
-		t.Errorf("tagSet = %#v, want it to keep overcast:network-status", got)
+	// AWS never adds a tag of its own, and the provider reads any other
+	// key as the user's, so a synthetic one shows as drift on every plan.
+	if len(got) != 1 {
+		t.Errorf("tagSet = %#v, want only the tags the caller set", got)
 	}
 }
 

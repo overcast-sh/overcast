@@ -375,7 +375,7 @@ func seedIGW(t *testing.T, h *Handler, id string, attachedTo string) *InternetGa
 	t.Helper()
 	igw := &InternetGateway{InternetGatewayID: id}
 	if attachedTo != "" {
-		igw.Attachments = []IGWAttachment{{VpcID: attachedTo, State: "attached"}}
+		igw.Attachments = []IGWAttachment{{VpcID: attachedTo, State: "available"}}
 	}
 	if aerr := h.store.putInternetGateway(context.Background(), igw); aerr != nil {
 		t.Fatalf("putInternetGateway: %s", aerr.Message)

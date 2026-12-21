@@ -223,11 +223,6 @@ func parseTagSpecifications(r *http.Request, resourceType string) []Tag {
 
 // ── Rendering ────────────────────────────────────────────────────────────────
 
-// vpcNetworkStatusTag names the diagnostic tag DescribeVpcs adds to every VPC,
-// reporting the state of its backing Docker network. It is Overcast's own, not
-// the caller's, and is the one tag key a caller cannot usefully set.
-const vpcNetworkStatusTag = "overcast:network-status"
-
 // xmlTagsOf renders tags into the Query protocol's tagSet shape.
 func xmlTagsOf(tags []Tag) []xmlTag {
 	if len(tags) == 0 {
@@ -353,22 +348,6 @@ func (h *Handler) tagViewFor(ctx context.Context, requested filterSeq, renders b
 // request's tag filters.
 func (tv tagView) keep(resourceID string) ([]Tag, bool) {
 	tags := tv.index.tags(resourceID)
-	return tags, tv.filters.matches(tags)
-}
-
-// keepWith is keep for a resource that carries tags Overcast synthesises rather
-// than the caller setting them — the VPC network-status diagnostic. The extra
-// tags are rendered and filtered on alongside the stored ones; a stored tag of
-// the same key is overridden, since the synthetic value is the true one.
-func (tv tagView) keepWith(resourceID string, extra ...Tag) ([]Tag, bool) {
-	merged := maps.Clone(tv.index[resourceID])
-	if merged == nil {
-		merged = make(map[string]string, len(extra))
-	}
-	for _, t := range extra {
-		merged[t.Key] = t.Value
-	}
-	tags := sortedTags(merged)
 	return tags, tv.filters.matches(tags)
 }
 

@@ -1,12 +1,12 @@
 {
   "generated_by": "go run -tags dev ./cmd/capgen --write-docs",
-  "total_ops": 1642,
+  "total_ops": 1653,
   "services": [
     {
       "service": "s3",
       "display_name": "S3",
-      "total_ops": 53,
-      "implemented_ops": 45,
+      "total_ops": 62,
+      "implemented_ops": 55,
       "operations": [
         {
           "operation": "CreateBucket",
@@ -49,6 +49,59 @@
         },
         {
           "operation": "DeleteBucketEncryption",
+          "category": "Buckets",
+          "status": "✅ Supported"
+        },
+        {
+          "operation": "GetBucketAccelerateConfiguration",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers"
+        },
+        {
+          "operation": "GetBucketRequestPayment",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always BucketOwner"
+        },
+        {
+          "operation": "GetBucketLogging",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always an empty BucketLoggingStatus; no server access logging is configured"
+        },
+        {
+          "operation": "GetBucketReplication",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 ReplicationConfigurationNotFoundError; replication is not configurable"
+        },
+        {
+          "operation": "GetObjectLockConfiguration",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable"
+        },
+        {
+          "operation": "GetBucketOwnershipControls",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable"
+        },
+        {
+          "operation": "GetPublicAccessBlock",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Returns the four settings PutPublicAccessBlock stored, 404 NoSuchPublicAccessBlockConfiguration until then; the settings are not enforced on ACLs or policies"
+        },
+        {
+          "operation": "PutPublicAccessBlock",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Stores the four settings; they are not enforced on ACLs or policies"
+        },
+        {
+          "operation": "DeletePublicAccessBlock",
           "category": "Buckets",
           "status": "✅ Supported"
         },
@@ -207,8 +260,8 @@
         {
           "operation": "GetBucketAcl",
           "category": "ACLs \u0026 policies",
-          "status": "❌ Unsupported",
-          "notes": "stub; returns 501"
+          "status": "⚠️ Partial",
+          "notes": "Always the account as owner with one FULL_CONTROL grant to it; PutBucketAcl is not implemented, so no other grant can exist"
         },
         {
           "operation": "PutBucketAcl",
@@ -3009,8 +3062,8 @@
     {
       "service": "ec2",
       "display_name": "EC2 / VPC",
-      "total_ops": 79,
-      "implemented_ops": 79,
+      "total_ops": 81,
+      "implemented_ops": 81,
       "operations": [
         {
           "operation": "AcceptVpcPeeringConnection",
@@ -3299,10 +3352,22 @@
           "notes": "Selects by NatGatewayId.N, raising NatGatewayNotFound for an ID the region does not hold and NatGatewayMalformed for one that is not an ID; Filters: nat-gateway-id, state, subnet-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
         },
         {
+          "operation": "DescribeNetworkAcls",
+          "category": "General",
+          "status": "⚠️ Partial",
+          "notes": "Reports the default network ACL every VPC is created with (allow-all and deny-all entries, one association per subnet); selects by NetworkAclId.N, raising InvalidNetworkAclID.NotFound for an ID the region does not hold and InvalidNetworkAclId.Malformed for one that is not an ID; Filters: association.association-id, association.network-acl-id, association.subnet-id, default, network-acl-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
+        },
+        {
+          "operation": "DescribeSecurityGroupRules",
+          "category": "General",
+          "status": "⚠️ Partial",
+          "notes": "Lists one rule per CIDR of each stored permission, IPv4 only, with an id derived from the rule; selects by SecurityGroupRuleId.N, raising InvalidSecurityGroupRuleId.NotFound for an ID that is not a rule; Filters: group-id, security-group-rule-id, tag:\u003ckey\u003e, tag-key, tag-value"
+        },
+        {
           "operation": "DescribeNetworkInterfaces",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "Selects by NetworkInterfaceId.N, raising InvalidNetworkInterfaceID.NotFound for an ID the region does not hold and InvalidNetworkInterfaceId.Malformed for one that is not an ID; Filters: availability-zone, description, mac-address, network-interface-id, status, subnet-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
+          "notes": "Selects by NetworkInterfaceId.N, raising InvalidNetworkInterfaceID.NotFound for an ID the region does not hold and InvalidNetworkInterfaceId.Malformed for one that is not an ID; Filters: availability-zone, description, group-id, mac-address, network-interface-id, status, subnet-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
         },
         {
           "operation": "DescribeRegions",
@@ -3338,7 +3403,7 @@
           "operation": "DescribeVpcAttribute",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "Returns the stored enableDnsSupport or enableDnsHostnames value"
+          "notes": "Returns the stored enableDnsSupport, enableDnsHostnames or enableNetworkAddressUsageMetrics value"
         },
         {
           "operation": "DescribeLaunchTemplateVersions",
@@ -3422,7 +3487,7 @@
           "operation": "ModifyVpcAttribute",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "EnableDnsSupport, EnableDnsHostnames are persisted and returned by DescribeVpcAttribute"
+          "notes": "EnableDnsSupport, EnableDnsHostnames, EnableNetworkAddressUsageMetrics are persisted and returned by DescribeVpcAttribute"
         },
         {
           "operation": "ReleaseAddress",

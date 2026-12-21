@@ -287,6 +287,73 @@ func TestTypedDescribeVpcAttribute_readsTheStoredValue(t *testing.T) {
 	}
 }
 
+// The AWS provider polls enableNetworkAddressUsageMetrics after CreateVpc and
+// waits for a value; an answer carrying only the VpcId left aws_vpc creating
+// forever (#2355). AWS reports false for every VPC until it is modified.
+func TestTypedDescribeVpcAttribute_networkAddressUsageMetrics(t *testing.T) {
+	h := defaultVPCHandler(t)
+	ctx := context.Background()
+	vpc := &VPC{VpcID: "vpc-nau", CidrBlock: "10.0.0.0/16", State: "available", EnableDnsSupport: true}
+	if aerr := h.store.putVPC(ctx, vpc); aerr != nil {
+		t.Fatalf("putVPC: %v", aerr.Message)
+	}
+	read := func() (*bool, string) {
+		params := url.Values{}
+		params.Set("VpcId", "vpc-nau")
+		params.Set("Attribute", "enableNetworkAddressUsageMetrics")
+		w := invokeTyped(t, h, "DescribeVpcAttribute", params)
+		var resp struct {
+			Value *struct {
+				Value bool `xml:"value"`
+			} `xml:"enableNetworkAddressUsageMetrics"`
+			DNS *struct{} `xml:"enableDnsSupport"`
+		}
+		if err := xml.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+			t.Fatalf("unmarshal: %v: %s", err, w.Body.String())
+		}
+		if resp.DNS != nil {
+			t.Fatalf("answered an attribute that was not asked for: %s", w.Body.String())
+		}
+		if resp.Value == nil {
+			return nil, w.Body.String()
+		}
+		return &resp.Value.Value, w.Body.String()
+	}
+	got, body := read()
+	if got == nil {
+		t.Fatalf("no enableNetworkAddressUsageMetrics in %s", body)
+	}
+	if *got {
+		t.Fatalf("default = true, want false: %s", body)
+	}
+
+	mod := url.Values{}
+	mod.Set("VpcId", "vpc-nau")
+	mod.Set("EnableNetworkAddressUsageMetrics.Value", "true")
+	if w := invokeTyped(t, h, "ModifyVpcAttribute", mod); w.Code != http.StatusOK {
+		t.Fatalf("ModifyVpcAttribute = %d: %s", w.Code, w.Body.String())
+	}
+	got, body = read()
+	if got == nil || !*got {
+		t.Fatalf("after ModifyVpcAttribute value = %v, want true: %s", got, body)
+	}
+}
+
+func TestTypedDescribeVpcAttribute_unknownAttributeIsRefused(t *testing.T) {
+	h := defaultVPCHandler(t)
+	vpc := &VPC{VpcID: "vpc-bad", CidrBlock: "10.0.0.0/16", State: "available"}
+	if aerr := h.store.putVPC(context.Background(), vpc); aerr != nil {
+		t.Fatalf("putVPC: %v", aerr.Message)
+	}
+	params := url.Values{}
+	params.Set("VpcId", "vpc-bad")
+	params.Set("Attribute", "enableSomethingElse")
+	w := invokeTyped(t, h, "DescribeVpcAttribute", params)
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "InvalidParameterValue") {
+		t.Fatalf("got %d %s, want 400 InvalidParameterValue", w.Code, w.Body.String())
+	}
+}
+
 // ── The allow-list decides the path ─────────────────────────────────────────
 
 // The two dispatch paths answer the same bytes by construction, which is the
