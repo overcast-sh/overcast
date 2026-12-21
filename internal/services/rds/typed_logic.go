@@ -35,6 +35,9 @@ type createDBInstanceReq struct {
 	// `PubliclyAccessible=false` and so make the default unreachable.
 	PubliclyAccessible *bool                 `json:"PubliclyAccessible"`
 	Tags               []serviceutil.TagPair `json:"Tags"`
+	// MaxAllocatedStorage is the storage-autoscaling ceiling (#2395). A
+	// pointer: absent means autoscaling is off.
+	MaxAllocatedStorage *int `json:"MaxAllocatedStorage"`
 	// ManageMasterUserPassword and MasterUserSecretKmsKeyId are the
 	// AWS-managed-secret path — see managed_secret.go. ManageMasterUserPassword
 	// is a pointer for the same reason PubliclyAccessible is: "absent" and
@@ -133,6 +136,8 @@ type modifyDBInstanceReq struct {
 	// no way to do it.
 	PubliclyAccessible *bool  `json:"PubliclyAccessible"`
 	StorageType        string `json:"StorageType"`
+	// MaxAllocatedStorage changes the autoscaling ceiling when present (#2395).
+	MaxAllocatedStorage *int `json:"MaxAllocatedStorage"`
 	// MasterUserPassword rotates the master password. Unlike every other field
 	// here it is not applied to the record alone — see password.go.
 	MasterUserPassword string `json:"MasterUserPassword"`
@@ -577,6 +582,10 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 		EnabledCloudwatchLogsExports:    req.EnableCloudwatchLogsExports,
 		CopyTagsToSnapshot:              req.CopyTagsToSnapshot != nil && *req.CopyTagsToSnapshot,
 		VpcSecurityGroupIds:             req.VpcSecurityGroupIds,
+	}
+	if req.MaxAllocatedStorage != nil {
+		mas := *req.MaxAllocatedStorage
+		inst.MaxAllocatedStorage = &mas
 	}
 
 	if aerr := h.store.putDBInstance(ctx, inst); aerr != nil {
@@ -1076,6 +1085,10 @@ func (h *Handler) modifyDBInstanceTyped(ctx context.Context, req *modifyDBInstan
 		}
 		if req.AllocatedStorage != 0 {
 			inst.AllocatedStorage = req.AllocatedStorage
+		}
+		if req.MaxAllocatedStorage != nil {
+			mas := *req.MaxAllocatedStorage
+			inst.MaxAllocatedStorage = &mas
 		}
 		if req.EngineVersion != "" {
 			if req.EngineVersion != inst.EngineVersion {

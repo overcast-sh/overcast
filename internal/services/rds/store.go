@@ -159,6 +159,10 @@ type DBInstance struct {
 	// VpcSecurityGroupIds are the groups the caller attached. Overcast does
 	// not enforce them; they are echoed as VpcSecurityGroups, each "active".
 	VpcSecurityGroupIds []string `json:"VpcSecurityGroupIds,omitempty"`
+	// MaxAllocatedStorage is the storage-autoscaling ceiling the caller set.
+	// Nil means autoscaling was never enabled. Echoed only while it exceeds
+	// AllocatedStorage, as AWS does (#2395).
+	MaxAllocatedStorage *int `json:"MaxAllocatedStorage,omitempty"`
 }
 
 // BackupRetentionPeriodOrDefault reports the automated-backup retention

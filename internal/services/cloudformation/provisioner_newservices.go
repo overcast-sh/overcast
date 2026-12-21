@@ -373,6 +373,9 @@ func (h *rdsDBInstanceHandler) Create(ctx context.Context, router http.Handler, 
 	if v := fmtPropString(props, "AllocatedStorage"); v != "" {
 		params["AllocatedStorage"] = v
 	}
+	if v := fmtPropString(props, "MaxAllocatedStorage"); v != "" {
+		params["MaxAllocatedStorage"] = v
+	}
 	if v := fmtPropString(props, "Port"); v != "" {
 		params["Port"] = v
 	}
