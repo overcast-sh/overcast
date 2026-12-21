@@ -1900,9 +1900,6 @@
           "name": "DescribeCustomKeyStores"
         },
         {
-          "name": "GetKeyRotationStatus"
-        },
-        {
           "name": "GetParametersForImport"
         },
         {

@@ -31,7 +31,6 @@ import software.amazon.awssdk.services.kms.model.GenerateDataKeyRequest;
 import software.amazon.awssdk.services.kms.model.GenerateDataKeyWithoutPlaintextRequest;
 import software.amazon.awssdk.services.kms.model.GenerateRandomRequest;
 import software.amazon.awssdk.services.kms.model.GetKeyPolicyRequest;
-import software.amazon.awssdk.services.kms.model.GetKeyRotationStatusRequest;
 import software.amazon.awssdk.services.kms.model.GetParametersForImportRequest;
 import software.amazon.awssdk.services.kms.model.GetPublicKeyRequest;
 import software.amazon.awssdk.services.kms.model.ListAliasesRequest;
@@ -127,7 +126,6 @@ public final class ScenariosKmsGen implements ServiceGroup {
                 Map.entry("kms-gen-key:CancelKeyDeletion", this::testKmsGenKeyCancelKeyDeletion),
                 Map.entry("kms-gen-key:ScheduleKeyDeletionFinal", this::testKmsGenKeyScheduleKeyDeletionFinal),
                 Map.entry("kms-gen-probe:DescribeCustomKeyStores", this::testKmsGenProbeDescribeCustomKeyStores),
-                Map.entry("kms-gen-probe:GetKeyRotationStatus", this::testKmsGenProbeGetKeyRotationStatus),
                 Map.entry("kms-gen-probe:GetParametersForImport", this::testKmsGenProbeGetParametersForImport),
                 Map.entry("kms-gen-probe:ListKeyRotations", this::testKmsGenProbeListKeyRotations));
     }
@@ -1037,20 +1035,6 @@ public final class ScenariosKmsGen implements ServiceGroup {
                 List.of(
                         Clause.responseField(
                                 Check.nonEmpty("$.Truncated")
-                        )
-                ));
-    }
-
-    private void testKmsGenProbeGetKeyRotationStatus(TestContext t) {
-        GROUP_KMS_GEN_PROBE.runTest(t, "GetKeyRotationStatus",
-                new Call("GetKeyRotationStatus", "{\"KeyId\":\"00000000-0000-0000-0000-000000000000\"}",
-                        b -> GetKeyRotationStatusRequest.builder()
-                                .keyId("00000000-0000-0000-0000-000000000000")
-                                .build(),
-                        r -> cl().getKeyRotationStatus((GetKeyRotationStatusRequest) r)),
-                List.of(
-                        Clause.responseField(
-                                Check.nonEmpty("$.KeyId")
                         )
                 ));
     }

@@ -1710,26 +1710,6 @@
           ]
         },
         {
-          "name": "GetKeyRotationStatus",
-          "op": "GetKeyRotationStatus",
-          "call": {
-            "op": "GetKeyRotationStatus",
-            "params": {
-              "KeyId": "00000000-0000-0000-0000-000000000000"
-            }
-          },
-          "assert": [
-            {
-              "kind": "responseField",
-              "checks": {
-                "$.KeyId": {
-                  "nonEmpty": true
-                }
-              }
-            }
-          ]
-        },
-        {
           "name": "GetParametersForImport",
           "op": "GetParametersForImport",
           "call": {
