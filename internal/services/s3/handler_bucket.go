@@ -168,7 +168,13 @@ func (h *Handler) CreateBucket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	b := &Bucket{Name: bucket, Region: region}
+	tags, aerr := createBucketTags(r.Body)
+	if aerr != nil {
+		protocol.WriteXMLError(w, r, aerr)
+		return
+	}
+
+	b := &Bucket{Name: bucket, Region: region, Tags: tags}
 	if namespace == bucketNamespaceAccountRegional {
 		b.Namespace = bucketNamespaceAccountRegional
 	}
@@ -203,6 +209,44 @@ func (h *Handler) CreateBucket(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Location", "/"+bucket)
 	protocol.WriteEmpty(w, r, http.StatusOK)
+}
+
+// xmlCreateBucketConfiguration is the CreateBucket request body. Only Tags is
+// read; LocationConstraint is tracked in #1477.
+type xmlCreateBucketConfiguration struct {
+	XMLName xml.Name `xml:"CreateBucketConfiguration"`
+	Tags    struct {
+		Tags []xmlTag `xml:"Tag"`
+	} `xml:"Tags"`
+}
+
+// createBucketTags reads the tags a CreateBucket request carries in
+// CreateBucketConfiguration/Tags, applying the limits PutBucketTagging applies.
+// The Terraform AWS provider sends its default_tags this way and never calls
+// PutBucketTagging (#2403). An empty body, or one with no Tags, yields nil, so
+// GetBucketTagging still answers NoSuchTagSet for an untagged bucket. Tags are
+// validated before the bucket is stored, so a rejected set leaves no bucket.
+//
+// AWS documents no x-amz-tagging header on CreateBucket (it belongs to
+// PutObject), so none is read here.
+//
+// body is nil when the request was served in process with no body at all
+// (internal/sdkconfig.InProcess); that reads as no configuration.
+func createBucketTags(body io.Reader) (map[string]string, *protocol.AWSError) {
+	if body == nil {
+		return nil, nil
+	}
+	var cfg xmlCreateBucketConfiguration
+	if err := xml.NewDecoder(body).Decode(&cfg); err != nil {
+		if errors.Is(err, io.EOF) {
+			return nil, nil
+		}
+		return nil, &protocol.AWSError{Code: "MalformedXML", Message: "The XML you provided was not well-formed or did not validate against our published schema", HTTPStatus: http.StatusBadRequest}
+	}
+	if len(cfg.Tags.Tags) == 0 {
+		return nil, nil
+	}
+	return tagsFromXML(cfg.Tags.Tags, bucketTagTarget, maxBucketTags)
 }
 
 // validateNewBucketName applies CreateBucket's naming rules for a bucket
