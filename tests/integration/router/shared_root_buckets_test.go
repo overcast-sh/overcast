@@ -31,6 +31,7 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 
+	"github.com/overcast-sh/overcast/internal/services/athena"
 	"github.com/overcast-sh/overcast/internal/services/s3tables"
 	"github.com/overcast-sh/overcast/tests/helpers"
 )
@@ -39,7 +40,7 @@ import (
 // also a legal bucket name. A new one belongs here, so a bucket named after it
 // is proven to keep working.
 func sharedRoots() []string {
-	return append([]string{"/tags", "/applications", s3tables.IcebergRoot}, s3tables.Roots...)
+	return append(append([]string{"/tags", "/applications", s3tables.IcebergRoot}, s3tables.Roots...), athena.Roots...)
 }
 
 // sharedRootKey is the object every case stores: nested, so its path is not

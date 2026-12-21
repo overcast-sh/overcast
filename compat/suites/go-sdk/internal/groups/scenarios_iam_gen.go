@@ -137,6 +137,7 @@ func ScenariosIam(c *clients.Clients) ServiceGroup {
 			"iam-gen-probe:ListServiceSpecificCredentials":            g.testIamGenProbeListServiceSpecificCredentials,
 			"iam-gen-probe:ListSigningCertificates":                   g.testIamGenProbeListSigningCertificates,
 			"iam-gen-probe:ListVirtualMFADevices":                     g.testIamGenProbeListVirtualMFADevices,
+			"iam-gen-probe:ListWorkloadIdentityProviders":             g.testIamGenProbeListWorkloadIdentityProviders,
 		},
 		Setup: map[string]func(context.Context, *harness.TestContext) error{
 			"iam-gen-policy":          g.setupIamGenPolicy,
@@ -3272,7 +3273,7 @@ func (g *iamScenarios) testIamGenProbeGetOpenIDConnectProvider(ctx context.Conte
 		},
 		Assert: []scenario.Clause{
 			scenario.ResponseField(
-				scenario.NonEmpty("$.Url"),
+				scenario.NonEmpty("$.IdentityCenterInstanceArn"),
 			),
 		},
 	})
@@ -3360,7 +3361,7 @@ func (g *iamScenarios) testIamGenProbeGetSAMLProvider(ctx context.Context, t *ha
 		},
 		Assert: []scenario.Clause{
 			scenario.ResponseField(
-				scenario.NonEmpty("$.AssertionEncryptionMode"),
+				scenario.NonEmpty("$.IdentityCenterInstanceArn"),
 			),
 		},
 	})
@@ -3855,6 +3856,27 @@ func (g *iamScenarios) testIamGenProbeListVirtualMFADevices(ctx context.Context,
 			},
 			Send: func(ctx context.Context, in any) (any, error) {
 				return g.cl().ListVirtualMFADevices(ctx, in.(*iam.ListVirtualMFADevicesInput))
+			},
+		},
+		Assert: []scenario.Clause{
+			scenario.ResponseField(
+				scenario.NonEmpty("$.IsTruncated"),
+			),
+		},
+	})
+}
+
+func (g *iamScenarios) testIamGenProbeListWorkloadIdentityProviders(ctx context.Context, t *harness.TestContext) error {
+	return groupIamGenProbe.RunTest(ctx, t, "ListWorkloadIdentityProviders", scenario.Test{
+		Call: scenario.Call{
+			Op:     "ListWorkloadIdentityProviders",
+			Params: `{}`,
+			Build: func(b *scenario.Binder) any {
+				in := &iam.ListWorkloadIdentityProvidersInput{}
+				return in
+			},
+			Send: func(ctx context.Context, in any) (any, error) {
+				return g.cl().ListWorkloadIdentityProviders(ctx, in.(*iam.ListWorkloadIdentityProvidersInput))
 			},
 		},
 		Assert: []scenario.Clause{

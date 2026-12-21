@@ -10,6 +10,9 @@ import (
 	"github.com/overcast-sh/overcast-compat-cli/internal/harness"
 )
 
+// Every call is signed: the restJson1 roots (/engine-versions, /workgroups)
+// are also legal S3 bucket names, so the router serves an unsigned request
+// as S3 and only a request signed for athena reaches the service.
 // Athena returns the athena-control group: a workgroup with a result
 // location, a query run in it, a named query, a prepared statement and a
 // data catalog, then torn down.
@@ -48,14 +51,14 @@ func athenaCliWorkGroup(t *harness.TestContext) string { return t.RunID + "-athe
 func athenaCliCatalog(t *harness.TestContext) string   { return t.RunID + "-athena-control-catalog" }
 
 func (g *athenaCliGroup) teardown(_ context.Context, t *harness.TestContext) error {
-	awscli.Run(t.Endpoint, t.Region, "athena", "delete-data-catalog", "--name", athenaCliCatalog(t)) //nolint:errcheck
+	awscli.RunSigned(t.Endpoint, t.Region, "athena", "delete-data-catalog", "--name", athenaCliCatalog(t)) //nolint:errcheck
 	// --recursive-delete-option removes the named query and prepared statement with it.
-	awscli.Run(t.Endpoint, t.Region, "athena", "delete-work-group", "--work-group", athenaCliWorkGroup(t), "--recursive-delete-option") //nolint:errcheck
+	awscli.RunSigned(t.Endpoint, t.Region, "athena", "delete-work-group", "--work-group", athenaCliWorkGroup(t), "--recursive-delete-option") //nolint:errcheck
 	return nil
 }
 
 func (g *athenaCliGroup) getWorkGroup(t *harness.TestContext) (map[string]any, map[string]any, error) {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "get-work-group", "--work-group", athenaCliWorkGroup(t))
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "get-work-group", "--work-group", athenaCliWorkGroup(t))
 	if err != nil {
 		return nil, nil, err
 	}
@@ -65,7 +68,7 @@ func (g *athenaCliGroup) getWorkGroup(t *harness.TestContext) (map[string]any, m
 }
 
 func (g *athenaCliGroup) CreateWorkGroup(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "create-work-group", "--name", athenaCliWorkGroup(t),
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "create-work-group", "--name", athenaCliWorkGroup(t),
 		"--configuration", "ResultConfiguration={OutputLocation="+athenaCliResults+"}"); err != nil {
 		return err
 	}
@@ -81,7 +84,7 @@ func (g *athenaCliGroup) CreateWorkGroup(_ context.Context, t *harness.TestConte
 }
 
 func (g *athenaCliGroup) UpdateWorkGroup(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "update-work-group", "--work-group", athenaCliWorkGroup(t),
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "update-work-group", "--work-group", athenaCliWorkGroup(t),
 		"--description", "compat", "--configuration-updates", "EnforceWorkGroupConfiguration=true"); err != nil {
 		return err
 	}
@@ -96,7 +99,7 @@ func (g *athenaCliGroup) UpdateWorkGroup(_ context.Context, t *harness.TestConte
 }
 
 func (g *athenaCliGroup) ListWorkGroups(_ context.Context, t *harness.TestContext) error {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "list-work-groups")
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "list-work-groups")
 	if err != nil {
 		return err
 	}
@@ -115,14 +118,14 @@ func (g *athenaCliGroup) ListWorkGroups(_ context.Context, t *harness.TestContex
 }
 
 func (g *athenaCliGroup) StartQueryExecution(_ context.Context, t *harness.TestContext) error {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "start-query-execution",
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "start-query-execution",
 		"--query-string", "SELECT 1", "--work-group", athenaCliWorkGroup(t))
 	if err != nil {
 		return err
 	}
 	id, _ := out["QueryExecutionId"].(string)
 	t.Set("athena_query_id", id)
-	got, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "get-query-execution", "--query-execution-id", id)
+	got, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "get-query-execution", "--query-execution-id", id)
 	if err != nil {
 		return err
 	}
@@ -136,7 +139,7 @@ func (g *athenaCliGroup) StartQueryExecution(_ context.Context, t *harness.TestC
 }
 
 func (g *athenaCliGroup) ListQueryExecutions(_ context.Context, t *harness.TestContext) error {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "list-query-executions", "--work-group", athenaCliWorkGroup(t))
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "list-query-executions", "--work-group", athenaCliWorkGroup(t))
 	if err != nil {
 		return err
 	}
@@ -148,14 +151,14 @@ func (g *athenaCliGroup) ListQueryExecutions(_ context.Context, t *harness.TestC
 }
 
 func (g *athenaCliGroup) CreateNamedQuery(_ context.Context, t *harness.TestContext) error {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "create-named-query",
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "create-named-query",
 		"--name", "compat-query", "--database", "compat_db", "--query-string", "SELECT 1", "--work-group", athenaCliWorkGroup(t))
 	if err != nil {
 		return err
 	}
 	id, _ := out["NamedQueryId"].(string)
 	t.Set("athena_named_query_id", id)
-	got, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "get-named-query", "--named-query-id", id)
+	got, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "get-named-query", "--named-query-id", id)
 	if err != nil {
 		return err
 	}
@@ -168,7 +171,7 @@ func (g *athenaCliGroup) CreateNamedQuery(_ context.Context, t *harness.TestCont
 
 func (g *athenaCliGroup) BatchGetNamedQuery(_ context.Context, t *harness.TestContext) error {
 	id := t.GetString("athena_named_query_id")
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "batch-get-named-query",
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "batch-get-named-query",
 		"--named-query-ids", id, "compat-missing-id")
 	if err != nil {
 		return err
@@ -182,12 +185,12 @@ func (g *athenaCliGroup) BatchGetNamedQuery(_ context.Context, t *harness.TestCo
 }
 
 func (g *athenaCliGroup) CreatePreparedStatement(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "create-prepared-statement",
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "create-prepared-statement",
 		"--statement-name", athenaCliStatement, "--work-group", athenaCliWorkGroup(t),
 		"--query-statement", "SELECT * FROM t WHERE id = ?"); err != nil {
 		return err
 	}
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "get-prepared-statement",
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "get-prepared-statement",
 		"--statement-name", athenaCliStatement, "--work-group", athenaCliWorkGroup(t))
 	if err != nil {
 		return err
@@ -200,11 +203,11 @@ func (g *athenaCliGroup) CreatePreparedStatement(_ context.Context, t *harness.T
 }
 
 func (g *athenaCliGroup) CreateDataCatalog(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "create-data-catalog", "--name", athenaCliCatalog(t), "--type", "HIVE",
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "create-data-catalog", "--name", athenaCliCatalog(t), "--type", "HIVE",
 		"--parameters", "metadata-function=arn:aws:lambda:us-east-1:000000000000:function:compat-meta"); err != nil {
 		return err
 	}
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "get-data-catalog", "--name", athenaCliCatalog(t))
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "get-data-catalog", "--name", athenaCliCatalog(t))
 	if err != nil {
 		return err
 	}
@@ -216,7 +219,7 @@ func (g *athenaCliGroup) CreateDataCatalog(_ context.Context, t *harness.TestCon
 }
 
 func (g *athenaCliGroup) ListEngineVersions(_ context.Context, t *harness.TestContext) error {
-	out, err := awscli.RunOutput(t.Endpoint, t.Region, "athena", "list-engine-versions")
+	out, err := awscli.RunOutputSigned(t.Endpoint, t.Region, "athena", "list-engine-versions")
 	if err != nil {
 		return err
 	}
@@ -230,17 +233,17 @@ func (g *athenaCliGroup) ListEngineVersions(_ context.Context, t *harness.TestCo
 }
 
 func (g *athenaCliGroup) DeleteDataCatalog(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "delete-data-catalog", "--name", athenaCliCatalog(t)); err != nil {
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "delete-data-catalog", "--name", athenaCliCatalog(t)); err != nil {
 		return err
 	}
-	return assertAWSFailure(awscli.RunStatus, t, "GetDataCatalog after DeleteDataCatalog", "InvalidRequestException", http.StatusBadRequest,
+	return assertAWSFailure(awscli.RunStatusSigned, t, "GetDataCatalog after DeleteDataCatalog", "InvalidRequestException", http.StatusBadRequest,
 		"athena", "get-data-catalog", "--name", athenaCliCatalog(t))
 }
 
 func (g *athenaCliGroup) DeleteWorkGroup(_ context.Context, t *harness.TestContext) error {
-	if err := awscli.Run(t.Endpoint, t.Region, "athena", "delete-work-group", "--work-group", athenaCliWorkGroup(t), "--recursive-delete-option"); err != nil {
+	if err := awscli.RunSigned(t.Endpoint, t.Region, "athena", "delete-work-group", "--work-group", athenaCliWorkGroup(t), "--recursive-delete-option"); err != nil {
 		return err
 	}
-	return assertAWSFailure(awscli.RunStatus, t, "GetWorkGroup after DeleteWorkGroup", "InvalidRequestException", http.StatusBadRequest,
+	return assertAWSFailure(awscli.RunStatusSigned, t, "GetWorkGroup after DeleteWorkGroup", "InvalidRequestException", http.StatusBadRequest,
 		"athena", "get-work-group", "--work-group", athenaCliWorkGroup(t))
 }

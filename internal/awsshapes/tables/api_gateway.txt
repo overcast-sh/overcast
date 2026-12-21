@@ -41,6 +41,7 @@ Authorizer structure
 .id String
 .identitySource String
 .identityValidationExpression String
+.jwtConfiguration JwtConfiguration
 .name String
 .providerARNs ListOfARNs
 .type AuthorizerType
@@ -98,6 +99,7 @@ CreateAuthorizerRequest structure
 .authorizerUri String
 .identitySource String
 .identityValidationExpression String
+.jwtConfiguration JwtConfigurationInput
 .name String
 .providerARNs ListOfARNs
 .restApiId String label
@@ -683,6 +685,28 @@ IntegrationResponse structure
 .statusCode StatusCode
 IntegrationType enum
 IpAddressType enum
+JwtAdditionalClaim structure
+.claimName String
+.expectedValues ListOfString
+.format JwtClaimFormat
+.required Boolean
+JwtClaimFormat enum
+JwtConfiguration structure
+.defaultAlgorithms ListOfJwtSigningAlgorithm
+.issuers ListOfJwtIssuer
+JwtConfigurationInput structure
+.defaultAlgorithms ListOfJwtSigningAlgorithm
+.issuers ListOfJwtIssuerInput
+JwtIssuer structure
+.additionalClaims ListOfJwtAdditionalClaim
+.audiences ListOfString
+.issuer String
+.jwksUri String
+JwtIssuerInput structure
+.additionalClaims ListOfJwtAdditionalClaim
+.audiences ListOfString
+.issuer String
+JwtSigningAlgorithm enum
 LimitExceededException structure error=client code=429
 .message String
 .retryAfterSeconds String header=Retry-After
@@ -699,6 +723,10 @@ ListOfDomainName list m=DomainName
 ListOfDomainNameAccessAssociation list m=DomainNameAccessAssociation
 ListOfEndpointType list m=EndpointType
 ListOfGatewayResponse list m=GatewayResponse
+ListOfJwtAdditionalClaim list m=JwtAdditionalClaim
+ListOfJwtIssuer list m=JwtIssuer
+ListOfJwtIssuerInput list m=JwtIssuerInput
+ListOfJwtSigningAlgorithm list m=JwtSigningAlgorithm
 ListOfLong list m=Long
 ListOfModel list m=Model
 ListOfPatchOperation list m=PatchOperation

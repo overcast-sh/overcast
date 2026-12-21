@@ -32,13 +32,20 @@ namespace OvercastCompat.Scenario;
 /// </remarks>
 internal static class SdkTypeTable
 {
+    /// <summary>
+    /// Assemblies named <c>AWSSDK.*</c> that declare no service: Core, and the
+    /// Numerics extension AWSSDK.Core 4.1 brings with it.
+    /// </summary>
+    private static readonly HashSet<string> NonServicePackages =
+        new(StringComparer.Ordinal) { "AWSSDK.Core", "AWSSDK.Extensions.Numerics" };
+
     /// <summary>The directory the table is committed in, relative to the suite.</summary>
     public const string DirectoryName = "sdk-types";
 
     /// <summary>
     /// Renders one table file per AWSSDK service assembly found in
-    /// <paramref name="directory"/> — every <c>AWSSDK.*.dll</c> except Core,
-    /// which declares no service. Keyed by file name.
+    /// <paramref name="directory"/> — every <c>AWSSDK.*.dll</c> except Core
+    /// and the Numerics extension, which declare no service. Keyed by file name.
     /// </summary>
     public static SortedDictionary<string, string> Render(string directory)
     {
@@ -46,7 +53,7 @@ internal static class SdkTypeTable
         foreach (var path in Directory.GetFiles(directory, "AWSSDK.*.dll"))
         {
             var package = Path.GetFileNameWithoutExtension(path);
-            if (package == "AWSSDK.Core")
+            if (NonServicePackages.Contains(package))
             {
                 continue;
             }

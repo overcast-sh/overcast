@@ -52,6 +52,8 @@ func (h *Handler) bucketOperations() operationHandlers {
 		"DeleteBucketWebsite":                              h.DeleteBucketWebsite,
 		"DeleteObjects":                                    h.DeleteObjects,
 		"DeletePublicAccessBlock":                          h.DeletePublicAccessBlock,
+		"GetBucketDefaultStorageClass":                     h.GetBucketDefaultStorageClass,
+		"PutBucketDefaultStorageClass":                     h.PutBucketDefaultStorageClass,
 		"GetBucketAbac":                                    h.GetBucketAbac,
 		"GetBucketAccelerateConfiguration":                 h.GetBucketAccelerateConfiguration,
 		"GetBucketAnalyticsConfiguration":                  h.GetBucketAnalyticsConfiguration,

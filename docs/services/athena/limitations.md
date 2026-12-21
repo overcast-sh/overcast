@@ -99,6 +99,19 @@ A result over the limit fails its query with `ErrorCategory` 2 and
 `4g`. The result `GetQueryResults` reads lives with the rest of Overcast's
 state, in memory unless state is persisted.
 
+## REST requests need an `athena` signature
+
+Current AWS SDKs and the AWS CLI call Athena at paths such as `/workgroups`
+and `/engine-versions`. These paths are also valid S3 bucket names, so
+Overcast tells the two apart by the service name in the SigV4 signature. A
+request signed for `athena` reaches Athena. An unsigned request, such as
+`curl http://localhost:4566/workgroups`, or one signed for another service
+reaches S3 and answers `NoSuchBucket`.
+
+Operations Overcast does not implement answer `501`. Under these paths the
+error body uses the `awsJson` shape (`__type`) rather than the `x-amzn-errortype`
+header, which SDKs still parse.
+
 ## Credentials
 
 The engine calls Glue, S3 and S3 Tables' Iceberg REST catalog in Overcast

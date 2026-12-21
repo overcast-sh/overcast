@@ -26,6 +26,7 @@
     "PutResourcePolicy": "Replaces the organization's delegation resource policy wholesale; the document it overwrites is not recoverable.",
     "RegisterDelegatedAdministrator": "Grants an account delegated administrator rights over a service for the entire organization.",
     "RemoveAccountFromOrganization": "Removes a member account from the organization. The account must be able to operate standalone, and rejoining needs a fresh invitation.",
+    "ResendOneTimePasscode": "Sends an email and invalidates the passcode already issued, and AWS allows only three new passcodes per resource, so a probe would spend a limit that cannot be refilled.",
     "TerminateResponsibilityTransfer": "Terminates an in-flight responsibility transfer; the transfer cannot be resumed afterwards.",
     "UpdateResponsibilityTransfer": "Mutates an in-flight responsibility transfer — a billing-ownership change already under way."
   },

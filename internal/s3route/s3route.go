@@ -130,6 +130,7 @@ var subResources = map[route][]subResource{
 		{"metrics", "ListBucketMetricsConfigurations"},
 		{"object-lock", "GetObjectLockConfiguration"},
 		{"abac", "GetBucketAbac"},
+		{"default-storage-class", "GetBucketDefaultStorageClass"},
 		{"metadataConfiguration", "GetBucketMetadataConfiguration"},
 		{"metadataTable", "GetBucketMetadataTableConfiguration"},
 		{"session", "CreateSession"},
@@ -156,6 +157,7 @@ var subResources = map[route][]subResource{
 		{"metrics", "PutBucketMetricsConfiguration"},
 		{"object-lock", "PutObjectLockConfiguration"},
 		{"abac", "PutBucketAbac"},
+		{"default-storage-class", "PutBucketDefaultStorageClass"},
 		{"metadataInventoryTable", "UpdateBucketMetadataInventoryTableConfiguration"},
 		{"metadataJournalTable", "UpdateBucketMetadataJournalTableConfiguration"},
 		{"metadataAnnotationTable", "UpdateBucketMetadataAnnotationTableConfiguration"},
@@ -192,6 +194,7 @@ var subResources = map[route][]subResource{
 		{"annotation&annotationName", "GetObjectAnnotation"},
 		{"annotation", "ListObjectAnnotations"},
 		{"uploadId", "ListParts"},
+		{"part", "GetPart"},
 	},
 	{levelObject, http.MethodPut}: {
 		// partNumber leads: a part upload carries uploadId too, and no

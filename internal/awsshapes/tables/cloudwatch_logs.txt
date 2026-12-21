@@ -68,6 +68,9 @@ AnomalyDetectorStatus enum
 AnomalyDetectors list m=AnomalyDetector
 AnomalyId string
 AnomalyVisibilityTime long
+ApiKeyAuthentication structure
+.headerName HttpHeaderName
+.secretArn SecretArn
 ApplyOnTransformedLogs boolean
 Arn string
 AssociateKmsKey operation in=AssociateKmsKeyRequest out=~Unit err=InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
@@ -83,6 +86,8 @@ AssociateSourceToS3TableIntegrationResponse structure
 .identifier S3TableIntegrationSourceIdentifier
 Baseline boolean
 BatchId string
+BearerTokenAuthentication structure
+.secretArn SecretArn
 BearerTokenAuthenticationEnabled boolean
 Boolean boolean
 BytesScannedValue double
@@ -246,10 +251,13 @@ DateTimeConverter structure
 .targetTimezone TargetTimezone
 Days integer
 DefaultValue double
-DeleteAccountPolicy operation in=DeleteAccountPolicyRequest out=~Unit err=InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
+DeleteAccountPolicy operation in=DeleteAccountPolicyRequest out=DeleteAccountPolicyResponse err=InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
 DeleteAccountPolicyRequest structure
+.dryRun DryRun
 .policyName PolicyName
 .policyType PolicyType
+DeleteAccountPolicyResponse structure
+.dryRunResult DryRunResult
 DeleteDataProtectionPolicy operation in=DeleteDataProtectionPolicyRequest out=~Unit err=InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
 DeleteDataProtectionPolicyRequest structure
 .logGroupIdentifier LogGroupIdentifier
@@ -349,6 +357,7 @@ DeliveryDestination structure
 DeliveryDestinationConfiguration structure
 .destinationResourceArn Arn
 DeliveryDestinationName string
+DeliveryDestinationNames list m=DeliveryDestinationName
 DeliveryDestinationPolicy string
 DeliveryDestinationType enum
 DeliveryDestinationTypes list m=DeliveryDestinationType
@@ -380,6 +389,7 @@ DeliverySourceConfigurationSchemas list m=DeliverySourceConfigurationSchema
 DeliverySourceConfigurationSupportedValues list m=DeliverySourceConfigurationSchemaField
 DeliverySourceConfigurationValue string
 DeliverySourceName string
+DeliverySourceNames list m=DeliverySourceName
 DeliverySourceStatus enum
 DeliverySourceStatusReason enum
 DeliverySources list m=DeliverySource
@@ -407,6 +417,7 @@ DescribeConfigurationTemplatesResponse structure
 .nextToken NextToken
 DescribeDeliveries operation in=DescribeDeliveriesRequest out=DescribeDeliveriesResponse err=ServiceQuotaExceededException,ServiceUnavailableException,ThrottlingException,ValidationException
 DescribeDeliveriesRequest structure
+.deliverySourceNames DeliverySourceNames
 .limit DescribeLimit
 .nextToken NextToken
 DescribeDeliveriesResponse structure
@@ -415,6 +426,7 @@ DescribeDeliveriesResponse structure
 DescribeDeliveryDestinations operation in=DescribeDeliveryDestinationsRequest out=DescribeDeliveryDestinationsResponse err=ServiceQuotaExceededException,ServiceUnavailableException,ThrottlingException,ValidationException
 DescribeDeliveryDestinationsRequest structure
 .limit DescribeLimit
+.names DeliveryDestinationNames
 .nextToken NextToken
 DescribeDeliveryDestinationsResponse structure
 .deliveryDestinations DeliveryDestinations
@@ -423,6 +435,7 @@ DescribeDeliverySources operation in=DescribeDeliverySourcesRequest out=Describe
 DescribeDeliverySourcesRequest structure
 .limit DescribeLimit
 .nextToken NextToken
+.resourceArns FilterResourceArns
 DescribeDeliverySourcesResponse structure
 .deliverySources DeliverySources
 .nextToken NextToken
@@ -596,6 +609,15 @@ DisassociateSourceFromS3TableIntegrationRequest structure
 DisassociateSourceFromS3TableIntegrationResponse structure
 .identifier S3TableIntegrationSourceIdentifier
 Distribution enum
+DryRun boolean
+DryRunCount integer
+DryRunResult structure
+.decreasedRetentionLogGroupCount DryRunCount
+.failedAnalysisCount DryRunCount
+.increasedRetentionLogGroupCount DryRunCount
+.topLogGroupsImpacted LogGroupImpacts
+.totalMatchedLogGroups DryRunCount
+.unchangedRetentionLogGroupCount DryRunCount
 DynamicTokenPosition integer
 EmitSystemFields list m=SystemField
 EncryptionKey string
@@ -685,6 +707,7 @@ FilterLogEventsResponse structure
 .searchedLogStreams SearchedLogStreams
 FilterName string
 FilterPattern string
+FilterResourceArns list m=Arn
 FilteredLogEvent structure
 .eventId EventId
 .ingestionTime Timestamp
@@ -875,6 +898,19 @@ GroupingIdentifierKey string
 GroupingIdentifierValue string
 GroupingIdentifiers list m=GroupingIdentifier
 Histogram map k=Time v=Count
+HttpAuthentication union
+.apiKey ApiKeyAuthentication
+.bearerToken BearerTokenAuthentication
+.httpBasic HttpBasicAuthentication
+HttpBasicAuthentication structure
+.secretArn SecretArn
+.username HttpBasicUsername
+HttpBasicUsername string
+HttpEndpointUrl string
+HttpHeaderName string
+HttpHeaderValue string
+HttpHeaders map k=HttpHeaderName v=HttpHeaderValue
+HttpMaxPayloadSizeInBytes integer
 Import structure
 .creationTime Timestamp
 .errorMessage ErrorMessage
@@ -1108,6 +1144,7 @@ LogGroup structure
 .logGroupName LogGroupName
 .metricFilterCount FilterCount
 .retentionInDays Days
+.retentionPolicyName PolicyName
 .storedBytes StoredBytes
 LogGroupArn string
 LogGroupArnList list m=LogGroupArn
@@ -1119,6 +1156,12 @@ LogGroupField structure
 LogGroupFieldList list m=LogGroupField
 LogGroupIdentifier string
 LogGroupIdentifiers list m=LogGroupIdentifier
+LogGroupImpact structure
+.currentRetention RetentionValue
+.logGroupName LogGroupName
+.proposedRetention RetentionValue
+.storedBytes StoredBytes
+LogGroupImpacts list m=LogGroupImpact
 LogGroupName string
 LogGroupNamePattern string
 LogGroupNameRegexPattern string
@@ -1266,6 +1309,13 @@ OpenSearchWorkspaceId string
 OperationAbortedException structure error=client
 .message Message
 OrderBy enum
+OtlpDestinationConfiguration structure
+.authentication HttpAuthentication
+.endpoint HttpEndpointUrl
+.headers HttpHeaders
+.logsEndpoint HttpEndpointUrl
+.maxPayloadSizeInBytes HttpMaxPayloadSizeInBytes
+.tracesEndpoint HttpEndpointUrl
 OutputFormat enum
 OutputFormats list m=OutputFormat
 OutputLogEvent structure
@@ -1344,8 +1394,9 @@ Processor structure
 .typeConverter TypeConverter
 .upperCaseString UpperCaseString
 Processors list m=Processor
-PutAccountPolicy operation in=PutAccountPolicyRequest out=PutAccountPolicyResponse err=InvalidParameterException,LimitExceededException,OperationAbortedException,ServiceUnavailableException
+PutAccountPolicy operation in=PutAccountPolicyRequest out=PutAccountPolicyResponse err=AccessDeniedException,InvalidParameterException,LimitExceededException,OperationAbortedException,ServiceUnavailableException,ThrottlingException
 PutAccountPolicyRequest structure
+.dryRun DryRun
 .policyDocument AccountPolicyDocument
 .policyName PolicyName
 .policyType PolicyType
@@ -1353,6 +1404,7 @@ PutAccountPolicyRequest structure
 .selectionCriteria SelectionCriteria
 PutAccountPolicyResponse structure
 .accountPolicy AccountPolicy
+.dryRunResult DryRunResult
 PutBearerTokenAuthentication operation in=PutBearerTokenAuthenticationRequest out=~Unit err=AccessDeniedException,InvalidOperationException,InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
 PutBearerTokenAuthenticationRequest structure
 .bearerTokenAuthenticationEnabled BearerTokenAuthenticationEnabled
@@ -1471,7 +1523,7 @@ PutStorageTierPolicyRequest structure
 PutStorageTierPolicyResponse structure
 .lastUpdatedTime Timestamp
 .storageTier StorageTier
-PutSubscriptionFilter operation in=PutSubscriptionFilterRequest out=~Unit err=InvalidOperationException,InvalidParameterException,LimitExceededException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException
+PutSubscriptionFilter operation in=PutSubscriptionFilterRequest out=~Unit err=AccessDeniedException,InvalidOperationException,InvalidParameterException,LimitExceededException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException,ThrottlingException
 PutSubscriptionFilterRequest structure
 .applyOnTransformedLogs ApplyOnTransformedLogs
 .destinationArn DestinationArn
@@ -1481,6 +1533,7 @@ PutSubscriptionFilterRequest structure
 .filterName FilterName
 .filterPattern FilterPattern
 .logGroupName LogGroupName
+.otlpDestination OtlpDestinationConfiguration
 .roleArn RoleArn
 PutSyslogConfiguration operation in=PutSyslogConfigurationRequest out=~Unit err=AccessDeniedException,InvalidOperationException,InvalidParameterException,OperationAbortedException,ResourceNotFoundException,ServiceUnavailableException,ThrottlingException
 PutSyslogConfigurationRequest structure
@@ -1585,6 +1638,7 @@ ResultField structure
 .field Field
 .value Value
 ResultRows list m=ResultField
+RetentionValue string
 RoleArn string
 S3Configuration structure
 .destinationIdentifier S3Uri
@@ -1645,6 +1699,7 @@ SearchedLogStream structure
 .logStreamName LogStreamName
 .searchedCompletely LogStreamSearchedCompletely
 SearchedLogStreams list m=SearchedLogStream
+SecretArn string
 SelectionCriteria string
 SequenceToken string
 Service string
@@ -1715,6 +1770,7 @@ SubscriptionFilter structure
 .filterName FilterName
 .filterPattern FilterPattern
 .logGroupName LogGroupName
+.otlpDestination OtlpDestinationConfiguration
 .roleArn RoleArn
 SubscriptionFilters list m=SubscriptionFilter
 SubstituteString structure

@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-aws-config = "=1.5.10"
-aws-credential-types = "=1.3.0"
+aws-config = "1.8"
+aws-credential-types = "1"
 # G6 wave 3 (#1116): the authored appconfig-* shadows are the first thing this
 # suite runs against AppConfig, so the crate is added with them. 1.115.0 was
 # published the same day as aws-sdk-iam 1.123.0 and declares identical
@@ -42,11 +42,12 @@ aws-sdk-elasticloadbalancing = "=1.111.0"
 aws-sdk-eventbridge = "=1.54.0"
 # Newer than its neighbours on purpose: emit_rust.go writes a call for every
 # operation models/aws/shapes/iam.json carries, and an older crate is a build
-# failure of this suite rather than a generation-time refusal. 1.123.0 is the
-# version cargo resolves under the aws-smithy-runtime-api and aws-smithy-types
-# pins below, and it declares the delegation-request, human-readable-summary
-# and outbound-web-identity-federation operations the iam probe group calls.
-aws-sdk-iam = "=1.123.0"
+# failure of this suite rather than a generation-time refusal. 1.141.0 is the
+# first release that declares ListWorkloadIdentityProviders; it needs
+# aws-smithy-runtime-api ^1.22.1 and aws-smithy-types ^1.9.5, which in turn
+# need aws-config 1.8 (1.5.x does not compile against that smithy-runtime) and
+# so a floating aws-sdk-sts and aws-credential-types.
+aws-sdk-iam = "=1.141.0"
 # G6 wave 1 (#1116): the authored kinesis-streams scenario is the first thing
 # this suite runs against Kinesis, so the crate is added with it. Pinned in the
 # same release train as its neighbours — its requirements (aws-smithy-types
@@ -67,9 +68,9 @@ aws-sdk-servicediscovery = "=1.110.0"
 aws-sdk-sns = "=1.52.0"
 aws-sdk-sqs = "=1.51.0"
 aws-sdk-ssm = "=1.52.0"
-aws-sdk-sts = "=1.51.0"
-aws-smithy-runtime-api = "=1.16.0"
-aws-smithy-types = "=1.6.3"
+aws-sdk-sts = "1.51"
+aws-smithy-runtime-api = "=1.22.1"
+aws-smithy-types = "=1.9.5"
 base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

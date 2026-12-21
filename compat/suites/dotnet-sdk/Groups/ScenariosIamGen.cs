@@ -153,6 +153,7 @@ internal sealed class ScenariosIam : IServiceGroup
         ["iam-gen-probe:ListServiceSpecificCredentials"] = TestIamGenProbeListServiceSpecificCredentials,
         ["iam-gen-probe:ListSigningCertificates"] = TestIamGenProbeListSigningCertificates,
         ["iam-gen-probe:ListVirtualMFADevices"] = TestIamGenProbeListVirtualMFADevices,
+        ["iam-gen-probe:ListWorkloadIdentityProviders"] = TestIamGenProbeListWorkloadIdentityProviders,
     };
 
     public IReadOnlyDictionary<string, SetupFn> Setups() => new Dictionary<string, SetupFn>(StringComparer.Ordinal)
@@ -3414,7 +3415,7 @@ internal sealed class ScenariosIam : IServiceGroup
         Assert =
         [
             Clause.ResponseField(
-                Check.NonEmpty("$.Url")
+                Check.NonEmpty("$.IdentityCenterInstanceArn")
             )
         ],
     });
@@ -3506,7 +3507,7 @@ internal sealed class ScenariosIam : IServiceGroup
         Assert =
         [
             Clause.ResponseField(
-                Check.NonEmpty("$.AssertionEncryptionMode")
+                Check.NonEmpty("$.IdentityCenterInstanceArn")
             )
         ],
     });
@@ -4024,6 +4025,28 @@ internal sealed class ScenariosIam : IServiceGroup
             },
             SendAsync = async request =>
                 await Cl().ListVirtualMFADevicesAsync((ListVirtualMFADevicesRequest)request),
+        },
+        Assert =
+        [
+            Clause.ResponseField(
+                Check.NonEmpty("$.IsTruncated")
+            )
+        ],
+    });
+
+    private Task TestIamGenProbeListWorkloadIdentityProviders(TestContext t) => GroupIamGenProbe.RunTestAsync(t, "ListWorkloadIdentityProviders", new ScenarioTest
+    {
+        Call = new ScenarioCall
+        {
+            Op = "ListWorkloadIdentityProviders",
+            Params = "{}",
+            Build = b =>
+            {
+                var request = new ListWorkloadIdentityProvidersRequest();
+                return request;
+            },
+            SendAsync = async request =>
+                await Cl().ListWorkloadIdentityProvidersAsync((ListWorkloadIdentityProvidersRequest)request),
         },
         Assert =
         [
