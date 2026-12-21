@@ -33,7 +33,7 @@
 | IAM             | 74  | Users, roles, groups, policies, instance profiles; real policy simulation, **opt-in** request-time enforcement (`OVERCAST_ENFORCE_IAM`, default off)                                                                                                                                    |
 | ECS             | 48  | Clusters, task definitions, tasks (Docker), services with reconciler                                                                                                                                       |
 | ECR             | 25  | Repository CRUD + registry metadata (DescribeRegistry), image metadata (PutImage/DescribeImages/BatchGetImage/BatchDeleteImage/DescribeImageScanFindings), auth token, repository+lifecycle policies, tags |
-| KMS             | 34  | Keys, aliases, symmetric AES-256-GCM + RSA-2048 signing                                                                                                                                                    |
+| KMS             | 37  | Keys, aliases, symmetric AES-256-GCM + RSA-2048 signing                                                                                                                                                    |
 | Kinesis         | 23  | Streams, records, shards, tags, retention                                                                                                                                                                  |
 | EventBridge     | 31  | Event buses, rules, targets, PutEvents, tags                                                                                                                                                               |
 | Scheduler       | 12  | Schedule groups, schedules, tags, clock-driven Lambda/SQS target firing                                                                                                                                    |
@@ -81,7 +81,7 @@
 | IAM             | 74  |
 | ECS             | 48  |
 | ECR             | 25  |
-| KMS             | 34  |
+| KMS             | 37  |
 | Kinesis         | 23  |
 | EventBridge     | 31  |
 | Scheduler       | 12  |

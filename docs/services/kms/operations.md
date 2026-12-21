@@ -1,6 +1,6 @@
 ---
 title: "KMS operations"
-description: "Every KMS operation Overcast declares — 34 of 34 implemented — with status, behaviour notes and a link to the AWS API reference for each."
+description: "Every KMS operation Overcast declares — 37 of 37 implemented — with status, behaviour notes and a link to the AWS API reference for each."
 section: "Service Reference"
 tags:
   - docs
@@ -13,7 +13,7 @@ tags:
 
 # KMS operations
 
-All 34 listed operations are implemented. Back to [KMS](../kms.md).
+All 37 listed operations are implemented. Back to [KMS](../kms.md).
 
 ## Summary
 
@@ -23,6 +23,7 @@ All 34 listed operations are implemented. Back to [KMS](../kms.md).
 | Aliases           | 4            |            |
 | Symmetric crypto  | 6            | 1          |
 | Asymmetric crypto | 4            |            |
+| Key rotation      | 1            | 2          |
 | Tags              | 3            |            |
 | Key policies      | 3            |            |
 | Grants            | 5            |            |
@@ -33,16 +34,16 @@ All 34 listed operations are implemented. Back to [KMS](../kms.md).
 
 ### Key lifecycle
 
-| Operation              | Status       | Notes                                                                                                                                                                           | AWS Docs                                                                                  |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `CreateKey`            | ⚠️ Partial   | Symmetric and RSA key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated) | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html)            |
-| `DescribeKey`          | ✅ Supported | Lookup by UUID, ARN, or alias                                                                                                                                                   | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html)          |
-| `ListKeys`             | ✅ Supported | Excludes `PendingDeletion` keys; no pagination (Truncated=false)                                                                                                                | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_ListKeys.html)             |
-| `EnableKey`            | ✅ Supported |                                                                                                                                                                                 | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKey.html)            |
-| `DisableKey`           | ✅ Supported |                                                                                                                                                                                 | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DisableKey.html)           |
-| `UpdateKeyDescription` | ✅ Supported | Also dispatched by CloudFormation when AWS::KMS::Key Description changes                                                                                                        | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_UpdateKeyDescription.html) |
-| `ScheduleKeyDeletion`  | ✅ Supported | `PendingWindowInDays` 7-30, defaulting to 30 and returned in the response; response `KeyId` is the key ARN                                                                      | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html)  |
-| `CancelKeyDeletion`    | ✅ Supported | Restores key to `Disabled` state; response `KeyId` is the key ARN                                                                                                               | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html)    |
+| Operation              | Status       | Notes                                                                                                                                                                                                         | AWS Docs                                                                                  |
+| ---------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `CreateKey`            | ⚠️ Partial   | Symmetric, RSA_2048 and ECC_NIST_P256/P384/P521 key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated) | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateKey.html)            |
+| `DescribeKey`          | ✅ Supported | Lookup by UUID, ARN, or alias                                                                                                                                                                                 | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html)          |
+| `ListKeys`             | ✅ Supported | Excludes `PendingDeletion` keys; no pagination (Truncated=false)                                                                                                                                              | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_ListKeys.html)             |
+| `EnableKey`            | ✅ Supported |                                                                                                                                                                                                               | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKey.html)            |
+| `DisableKey`           | ✅ Supported |                                                                                                                                                                                                               | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DisableKey.html)           |
+| `UpdateKeyDescription` | ✅ Supported | Also dispatched by CloudFormation when AWS::KMS::Key Description changes                                                                                                                                      | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_UpdateKeyDescription.html) |
+| `ScheduleKeyDeletion`  | ✅ Supported | `PendingWindowInDays` 7-30, defaulting to 30 and returned in the response; response `KeyId` is the key ARN                                                                                                    | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_ScheduleKeyDeletion.html)  |
+| `CancelKeyDeletion`    | ✅ Supported | Restores key to `Disabled` state; response `KeyId` is the key ARN                                                                                                                                             | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_CancelKeyDeletion.html)    |
 
 ### Aliases
 
@@ -67,12 +68,20 @@ All 34 listed operations are implemented. Back to [KMS](../kms.md).
 
 ### Asymmetric crypto
 
-| Operation      | Status       | Notes                                                                                                                                 | AWS Docs                                                                          |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `Sign`         | ✅ Supported | RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms, RAW or DIGEST messages; other signing key specs are refused | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)         |
-| `Verify`       | ✅ Supported | RSA_2048 keys, every RSASSA algorithm; a signature that does not verify fails with KMSInvalidSignatureException                       | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html)       |
-| `GetPublicKey` | ✅ Supported | Returns DER-encoded public key for RSA keys                                                                                           | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetPublicKey.html) |
-| `VerifyMac`    | ✅ Supported | HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512                                                                                              | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html)    |
+| Operation      | Status       | Notes                                                                                                                                                                                                              | AWS Docs                                                                          |
+| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `Sign`         | ✅ Supported | RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms and ECC_NIST_P256/P384/P521 keys with ECDSA_SHA_256/384/512 (DER signatures), RAW or DIGEST messages; other signing key specs are refused | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)         |
+| `Verify`       | ✅ Supported | RSA_2048 and ECC_NIST_P256/P384/P521 keys; a signature that does not verify fails with KMSInvalidSignatureException                                                                                                | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_Verify.html)       |
+| `GetPublicKey` | ✅ Supported | Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys                                                                                                                         | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetPublicKey.html) |
+| `VerifyMac`    | ✅ Supported | HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512                                                                                                                                                                           | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html)    |
+
+### Key rotation
+
+| Operation              | Status       | Notes                                                                                                                                                                 | AWS Docs                                                                                  |
+| ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `EnableKeyRotation`    | ⚠️ Partial   | Symmetric keys only (asymmetric: UnsupportedOperationException); `RotationPeriodInDays` 90-2560, default 365; the setting is stored but key material is never rotated | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html)    |
+| `DisableKeyRotation`   | ✅ Supported | Symmetric keys only                                                                                                                                                   | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DisableKeyRotation.html)   |
+| `GetKeyRotationStatus` | ⚠️ Partial   | `KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history                          | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html) |
 
 ### Tags
 

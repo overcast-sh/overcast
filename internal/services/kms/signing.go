@@ -3,6 +3,7 @@ package kms
 import (
 	"context"
 	"crypto"
+	"crypto/ecdsa"
 	"crypto/rand"
 	"crypto/rsa"
 	_ "crypto/sha256" // registers crypto.SHA256 for Hash.New
@@ -94,10 +95,6 @@ var rsaSchemes = map[string]rsaScheme{
 	"RSASSA_PKCS1_V1_5_SHA_512": {crypto.SHA512, false},
 }
 
-func (s rsaScheme) pssOptions() *rsa.PSSOptions {
-	return &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: s.hash}
-}
-
 // signingInput is the part of a Sign or Verify request the two share.
 type signingInput struct {
 	op               string
@@ -133,44 +130,66 @@ func validateSigningRequest(in signingInput) *protocol.AWSError {
 	return nil
 }
 
-// resolveSigningKey returns the key and the RSA scheme a validated Sign or
-// Verify request names, after the key checks AWS makes: the key exists and is
+// signingKey is the key material and scheme a validated Sign or Verify request
+// resolves to: an RSA key with its RSASSA scheme, or an ECDSA key with the hash
+// its algorithm names.
+type signingKey struct {
+	key  *Key
+	hash crypto.Hash
+	rsa  *rsa.PrivateKey
+	ec   *ecdsa.PrivateKey
+	pss  bool
+}
+
+// ecdsaHashes is the hash each ECDSA_SHA_n algorithm signs with.
+var ecdsaHashes = map[string]crypto.Hash{
+	"ECDSA_SHA_256": crypto.SHA256,
+	"ECDSA_SHA_384": crypto.SHA384,
+	"ECDSA_SHA_512": crypto.SHA512,
+}
+
+// resolveSigningKey returns the key material a validated Sign or Verify
+// request names, after the key checks AWS makes: the key exists and is
 // enabled, its KeyUsage is SIGN_VERIFY, and its KeySpec supports the
 // algorithm.
-func (h *Handler) resolveSigningKey(ctx context.Context, in signingInput) (*Key, *rsa.PrivateKey, rsaScheme, *protocol.AWSError) {
+func (h *Handler) resolveSigningKey(ctx context.Context, in signingInput) (*signingKey, *protocol.AWSError) {
 	k, aerr := h.resolveEnabledKeyForTyped(ctx, in.keyID)
 	if aerr != nil {
-		return nil, nil, rsaScheme{}, aerr
+		return nil, aerr
 	}
 	if k.KeyUsage != "SIGN_VERIFY" {
-		return nil, nil, rsaScheme{}, errInvalidKeyUsage(fmt.Sprintf(
+		return nil, errInvalidKeyUsage(fmt.Sprintf(
 			"%s key usage is %s which is not valid for %s.", k.ARN, k.KeyUsage, in.op))
 	}
 	if !slices.Contains(keySpecSigningAlgorithms[k.KeySpec], in.signingAlgorithm) {
-		return nil, nil, rsaScheme{}, errInvalidKeyUsage(fmt.Sprintf(
+		return nil, errInvalidKeyUsage(fmt.Sprintf(
 			"Algorithm %s is incompatible with key spec %s.", in.signingAlgorithm, k.KeySpec))
 	}
-	scheme, isRSA := rsaSchemes[in.signingAlgorithm]
-	var priv *rsa.PrivateKey
-	if isRSA && k.RSAPrivKey != nil {
+	sk := &signingKey{key: k}
+	if scheme, isRSA := rsaSchemes[in.signingAlgorithm]; isRSA && k.RSAPrivKey != nil {
 		if p, err := parseRSAPrivateKey(k.RSAPrivKey); err == nil {
-			priv = p
+			sk.rsa, sk.hash, sk.pss = p, scheme.hash, scheme.pss
 		}
 	}
-	if priv == nil {
+	if hash, isEC := ecdsaHashes[in.signingAlgorithm]; isEC && k.ECPrivKey != nil {
+		if p, err := parseECPrivateKey(k.ECPrivKey); err == nil {
+			sk.ec, sk.hash = p, hash
+		}
+	}
+	if sk.rsa == nil && sk.ec == nil {
 		// A key spec AWS signs with but Overcast generates no key pair for
-		// (generateKeyMaterial makes an RSA pair for RSA_2048 only). Refused
-		// with a non-retryable 400 rather than a signature the algorithm
-		// label does not describe, or a 500 every SDK retries.
-		return nil, nil, rsaScheme{}, errValidation(fmt.Sprintf(
-			"%s with key spec %s is not supported by this emulator; only RSA_2048 signing keys are emulated.",
+		// (generateKeyMaterial makes RSA_2048 and the NIST ECC curves only).
+		// Refused with a non-retryable 400 rather than a signature the
+		// algorithm label does not describe, or a 500 every SDK retries.
+		return nil, errValidation(fmt.Sprintf(
+			"%s with key spec %s is not supported by this emulator; only RSA_2048 and ECC_NIST_P256/P384/P521 signing keys are emulated.",
 			in.op, k.KeySpec))
 	}
 	if in.messageType == messageTypeExternalMu {
-		return nil, nil, rsaScheme{}, errValidation(fmt.Sprintf(
+		return nil, errValidation(fmt.Sprintf(
 			"MessageType EXTERNAL_MU is only valid with ML_DSA_SHAKE_256, not %s.", in.signingAlgorithm))
 	}
-	return k, priv, scheme, nil
+	return sk, nil
 }
 
 // signingDigest is what the RSA primitive signs: the message hashed with the
@@ -196,25 +215,30 @@ func (h *Handler) signTyped(ctx context.Context, req *signRequest) (*signRespons
 	if aerr := validateSigningRequest(in); aerr != nil {
 		return nil, aerr
 	}
-	k, priv, scheme, aerr := h.resolveSigningKey(ctx, in)
+	sk, aerr := h.resolveSigningKey(ctx, in)
 	if aerr != nil {
 		return nil, aerr
 	}
-	digest, aerr := signingDigest(in, scheme.hash)
+	digest, aerr := signingDigest(in, sk.hash)
 	if aerr != nil {
 		return nil, aerr
 	}
 	var sig []byte
 	var err error
-	if scheme.pss {
-		sig, err = rsa.SignPSS(rand.Reader, priv, scheme.hash, digest, scheme.pssOptions())
-	} else {
-		sig, err = rsa.SignPKCS1v15(rand.Reader, priv, scheme.hash, digest)
+	switch {
+	case sk.ec != nil:
+		// ECDSA signatures are ASN.1 DER, the form KMS returns and
+		// openssl/crypto/ecdsa.VerifyASN1 accept.
+		sig, err = ecdsa.SignASN1(rand.Reader, sk.ec, digest)
+	case sk.pss:
+		sig, err = rsa.SignPSS(rand.Reader, sk.rsa, sk.hash, digest, &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: sk.hash})
+	default:
+		sig, err = rsa.SignPKCS1v15(rand.Reader, sk.rsa, sk.hash, digest)
 	}
 	if err != nil {
 		return nil, protocol.ErrInternalError
 	}
-	return &signResponse{KeyId: k.ARN, Signature: sig, SigningAlgorithm: req.SigningAlgorithm}, nil
+	return &signResponse{KeyId: sk.key.ARN, Signature: sig, SigningAlgorithm: req.SigningAlgorithm}, nil
 }
 
 func (h *Handler) verifyTyped(ctx context.Context, req *verifyRequest) (*verifyResponse, *protocol.AWSError) {
@@ -230,24 +254,28 @@ func (h *Handler) verifyTyped(ctx context.Context, req *verifyRequest) (*verifyR
 			"1 validation error detected: Value at 'signature' failed to satisfy constraint: "+
 				"Member must have length between 1 and %d", maxSignatureBytes))
 	}
-	k, priv, scheme, aerr := h.resolveSigningKey(ctx, in)
+	sk, aerr := h.resolveSigningKey(ctx, in)
 	if aerr != nil {
 		return nil, aerr
 	}
-	digest, aerr := signingDigest(in, scheme.hash)
+	digest, aerr := signingDigest(in, sk.hash)
 	if aerr != nil {
 		return nil, aerr
 	}
-	var err error
-	if scheme.pss {
-		err = rsa.VerifyPSS(&priv.PublicKey, scheme.hash, digest, req.Signature, scheme.pssOptions())
-	} else {
-		err = rsa.VerifyPKCS1v15(&priv.PublicKey, scheme.hash, digest, req.Signature)
+	var valid bool
+	switch {
+	case sk.ec != nil:
+		valid = ecdsa.VerifyASN1(&sk.ec.PublicKey, digest, req.Signature)
+	case sk.pss:
+		valid = rsa.VerifyPSS(&sk.rsa.PublicKey, sk.hash, digest, req.Signature,
+			&rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: sk.hash}) == nil
+	default:
+		valid = rsa.VerifyPKCS1v15(&sk.rsa.PublicKey, sk.hash, digest, req.Signature) == nil
 	}
-	if err != nil {
+	if !valid {
 		return nil, errInvalidSignature()
 	}
-	return &verifyResponse{KeyId: k.ARN, SignatureValid: true, SigningAlgorithm: req.SigningAlgorithm}, nil
+	return &verifyResponse{KeyId: sk.key.ARN, SignatureValid: true, SigningAlgorithm: req.SigningAlgorithm}, nil
 }
 
 // errInvalidKeyUsage is InvalidKeyUsageException (400): the key's KeyUsage is

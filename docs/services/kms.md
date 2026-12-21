@@ -62,8 +62,8 @@ checks its optional `SourceKeyId` the same way.
 | `ListKeys`            | Paginated                                             | Returns everything except `PendingDeletion` keys, `Truncated: false`               |
 | Multi-Region keys     | `MultiRegion=true` replicates                         | Rejected at `CreateKey` rather than silently ignored                               |
 | External key material | `Origin=EXTERNAL` / `AWS_CLOUDHSM`                    | Rejected at `CreateKey`; only `AWS_KMS` is emulated                                |
-| Automatic rotation    | `EnableKeyRotation` and friends                       | Not implemented — `501 Not Implemented`                                            |
-| Signing key specs     | RSA_2048/3072/4096, ECC, Ed25519, SM2 and ML-DSA sign | Only `RSA_2048` has a key pair; `Sign`/`Verify` on any other signing spec is a `ValidationException` |
+| Automatic rotation    | Key material is rotated on schedule                   | `EnableKeyRotation` stores the setting and `GetKeyRotationStatus` reports it; key material is never rotated |
+| Signing key specs     | RSA_2048/3072/4096, ECC, Ed25519, SM2 and ML-DSA sign | Only `RSA_2048` and `ECC_NIST_P256`/`P384`/`P521` have a key pair; `Sign`/`Verify` on any other signing spec is a `ValidationException` |
 
 ## Gotchas
 
@@ -75,7 +75,7 @@ checks its optional `SourceKeyId` the same way.
 
 ## Operations
 
-All 34 listed operations are implemented.
+All 37 listed operations are implemented.
 Per-operation status, notes and AWS API links: [KMS operations](kms/operations.md).
 
 <!-- END overcast:capabilities -->

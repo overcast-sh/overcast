@@ -61,6 +61,15 @@ func (h *Handler) typedOps() map[string]op.Operation {
 		"Verify": op.NewTyped[verifyRequest, verifyResponse](
 			"Verify", h.verifyTyped,
 		),
+		"EnableKeyRotation": op.NewTyped[enableKeyRotationRequest, struct{}](
+			"EnableKeyRotation", h.enableKeyRotationTyped,
+		),
+		"DisableKeyRotation": op.NewTyped[keyIDRequest, struct{}](
+			"DisableKeyRotation", h.disableKeyRotationTyped,
+		),
+		"GetKeyRotationStatus": op.NewTyped[keyIDRequest, getKeyRotationStatusResponse](
+			"GetKeyRotationStatus", h.getKeyRotationStatusTyped,
+		),
 		"TagResource": op.NewTyped[tagResourceRequest, struct{}](
 			"TagResource", h.tagResourceTyped,
 		),

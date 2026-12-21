@@ -6,7 +6,7 @@ import "github.com/overcast-sh/overcast/internal/capabilities"
 
 func init() {
 	capabilities.Default.Register(
-		capabilities.Capability{Service: "kms", Operation: "CreateKey", Category: "Key lifecycle", Status: capabilities.StatusPartial, Notes: "Symmetric and RSA key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated)"},
+		capabilities.Capability{Service: "kms", Operation: "CreateKey", Category: "Key lifecycle", Status: capabilities.StatusPartial, Notes: "Symmetric, RSA_2048 and ECC_NIST_P256/P384/P521 key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated)"},
 		capabilities.Capability{Service: "kms", Operation: "DescribeKey", Category: "Key lifecycle", Status: capabilities.StatusSupported, Notes: "Lookup by UUID, ARN, or alias"},
 		capabilities.Capability{Service: "kms", Operation: "ListKeys", Category: "Key lifecycle", Status: capabilities.StatusSupported, Notes: "Excludes `PendingDeletion` keys; no pagination (Truncated=false)"},
 		capabilities.Capability{Service: "kms", Operation: "EnableKey", Category: "Key lifecycle", Status: capabilities.StatusSupported},
@@ -28,9 +28,12 @@ func init() {
 		capabilities.Capability{Service: "kms", Operation: "ReEncrypt", Category: "Symmetric crypto", Status: capabilities.StatusSupported, Notes: "Decrypts and re-encrypts ciphertext with destination key; a `SourceKeyId` naming a different key is an `IncorrectKeyException`"},
 		capabilities.Capability{Service: "kms", Operation: "GenerateDataKeyPair", Category: "Symmetric crypto", Status: capabilities.StatusSupported, Notes: "RSA_2048, RSA_3072, RSA_4096 key pair specs"},
 
-		capabilities.Capability{Service: "kms", Operation: "Sign", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms, RAW or DIGEST messages; other signing key specs are refused"},
-		capabilities.Capability{Service: "kms", Operation: "Verify", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "RSA_2048 keys, every RSASSA algorithm; a signature that does not verify fails with KMSInvalidSignatureException"},
-		capabilities.Capability{Service: "kms", Operation: "GetPublicKey", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "Returns DER-encoded public key for RSA keys"},
+		capabilities.Capability{Service: "kms", Operation: "Sign", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms and ECC_NIST_P256/P384/P521 keys with ECDSA_SHA_256/384/512 (DER signatures), RAW or DIGEST messages; other signing key specs are refused"},
+		capabilities.Capability{Service: "kms", Operation: "Verify", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "RSA_2048 and ECC_NIST_P256/P384/P521 keys; a signature that does not verify fails with KMSInvalidSignatureException"},
+		capabilities.Capability{Service: "kms", Operation: "GetPublicKey", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys"},
+		capabilities.Capability{Service: "kms", Operation: "EnableKeyRotation", Category: "Key rotation", Status: capabilities.StatusPartial, Notes: "Symmetric keys only (asymmetric: UnsupportedOperationException); `RotationPeriodInDays` 90-2560, default 365; the setting is stored but key material is never rotated"},
+		capabilities.Capability{Service: "kms", Operation: "DisableKeyRotation", Category: "Key rotation", Status: capabilities.StatusSupported, Notes: "Symmetric keys only"},
+		capabilities.Capability{Service: "kms", Operation: "GetKeyRotationStatus", Category: "Key rotation", Status: capabilities.StatusPartial, Notes: "`KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"},
 		capabilities.Capability{Service: "kms", Operation: "VerifyMac", Category: "Asymmetric crypto", Status: capabilities.StatusSupported, Notes: "HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512"},
 
 		capabilities.Capability{Service: "kms", Operation: "TagResource", Category: "Tags", Status: capabilities.StatusSupported, Notes: "Add tags to a KMS key"},

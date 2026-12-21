@@ -39,6 +39,11 @@ type Key struct {
 	// Crypto material (never sent to clients)
 	AESKey     []byte `json:"AESKey,omitempty"`     // 32 bytes for SYMMETRIC_DEFAULT
 	RSAPrivKey []byte `json:"RSAPrivKey,omitempty"` // PEM-encoded private key for RSA
+	ECPrivKey  []byte `json:"ECPrivKey,omitempty"`  // PEM-encoded SEC 1 private key for ECC_NIST_P256/P384/P521
+	// Automatic key rotation (EnableKeyRotation). Only symmetric keys rotate.
+	RotationEnabled    bool       `json:"RotationEnabled,omitempty"`
+	RotationPeriodDays int        `json:"RotationPeriodDays,omitempty"`
+	RotationEnabledAt  *time.Time `json:"RotationEnabledAt,omitempty"`
 }
 
 func (k *Key) GetTags() map[string]string {
