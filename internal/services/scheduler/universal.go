@@ -55,6 +55,7 @@ func universalParams(input string) (map[string]any, error) {
 func validateUniversalTarget(service, action, input string) *protocol.AWSError {
 	call, rerr := sdkcall.Resolve(service, action)
 	if rerr != nil {
+		//exhaustive:ignore Internal and any future kind are a server fault
 		switch rerr.Kind {
 		case sdkcall.NotAnAction:
 			return validationError(fmt.Sprintf(
@@ -64,8 +65,6 @@ func validateUniversalTarget(service, action, input string) *protocol.AWSError {
 			return validationError(fmt.Sprintf(
 				"Overcast does not emulate the universal target aws-sdk:%s:%s: %s.",
 				service, action, rerr.Message))
-		case sdkcall.Internal:
-			return &protocol.AWSError{Code: "InternalFailure", Message: rerr.Message, HTTPStatus: 500}
 		default:
 			return &protocol.AWSError{Code: "InternalFailure", Message: rerr.Message, HTTPStatus: 500}
 		}

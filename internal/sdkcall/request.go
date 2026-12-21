@@ -21,7 +21,8 @@ import (
 	"github.com/overcast-sh/overcast/internal/awsshapes"
 )
 
-// Serialising an aws-sdk Task's parameters into the wire request its service
+// Serialising an aws-sdk call's parameters (a Step Functions Task's, or a
+// scheduler universal target's Input) into the wire request its service
 // expects. Every protocol walks the operation's input shape, so parameter
 // names are matched to members (PascalCase, as AWS spells SDK parameters) and
 // values are coerced to the member's type — nothing here knows any service.
@@ -30,7 +31,7 @@ import (
 // their own handling and let every other kind fall through to the scalar path
 // after them, so they are marked //exhaustive:ignore.
 
-// buildRequest renders the call as an HTTP request for the router.
+// BuildRequest renders the call as an HTTP request for the router.
 func (c *Call) BuildRequest(ctx context.Context, params map[string]any) (*http.Request, error) {
 	input := c.shape.Input
 	if input == nil || input.Kind == awsshapes.KindUnit {

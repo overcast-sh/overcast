@@ -3,12 +3,14 @@ package sdkcall
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"reflect"
 	"testing"
 	"time"
 
 	cborlib "github.com/fxamacker/cbor/v2"
+	"github.com/go-chi/chi/v5"
 
 	"github.com/overcast-sh/overcast/internal/awsapi"
 )
@@ -195,5 +197,29 @@ func TestFind_requiresCamelCaseAction(t *testing.T) {
 	}
 	if _, ok := Find("s3", "GetObject"); ok {
 		t.Error("s3:GetObject resolved; AWS rejects the PascalCase spelling")
+	}
+}
+
+func TestInvoke_startsItsOwnRouteContext(t *testing.T) {
+	// Given: a caller context that still carries the routing state of a
+	// request in flight, with a URL parameter a reused context would expose
+	caller := chi.NewRouteContext()
+	caller.URLParams.Add("stale", "value")
+	ctx := context.WithValue(context.Background(), chi.RouteCtxKey, caller)
+	var seen *chi.Context
+	router := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = chi.RouteContext(r.Context())
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("{}"))
+	})
+
+	// When: the call is invoked
+	if _, err := mustResolve(t, "dynamodb", "listTables").Invoke(ctx, router, "us-east-1", map[string]any{}); err != nil {
+		t.Fatalf("Invoke: %v", err)
+	}
+
+	// Then: the router sees a fresh route context, not the caller's
+	if seen == nil || seen == caller || len(seen.URLParams.Keys) != 0 {
+		t.Fatalf("route context = %+v, want a fresh one distinct from the caller's", seen)
 	}
 }

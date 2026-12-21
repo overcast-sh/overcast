@@ -123,8 +123,16 @@ func (s *Service) deliver(ctx context.Context, target scheduleTarget, payload []
 	}
 	var kind eventtarget.Kind
 	universal := false
-	if _, _, ok := parseUniversalTarget(target.Arn); ok {
+	var uService, uAction string
+	var uParams map[string]any
+	if service, action, ok := parseUniversalTarget(target.Arn); ok {
 		universal = true
+		uService, uAction = service, action
+		// Parsed once: an Input that is not a JSON object fails every attempt.
+		var err error
+		if uParams, err = universalParams(target.Input); err != nil {
+			return err
+		}
 	} else {
 		var err error
 		if kind, err = eventtarget.Classify(target.Arn); err != nil {
@@ -143,7 +151,7 @@ func (s *Service) deliver(ctx context.Context, target scheduleTarget, payload []
 			}
 		}
 		if universal {
-			lastErr = s.dispatchUniversal(ctx, target)
+			lastErr = s.deliverUniversal(ctx, uService, uAction, uParams)
 		} else {
 			lastErr = s.dispatch(ctx, dispatcher, target, kind, payload)
 		}
@@ -152,16 +160,6 @@ func (s *Service) deliver(ctx context.Context, target scheduleTarget, payload []
 		}
 	}
 	return lastErr
-}
-
-// dispatchUniversal runs one attempt of a universal target.
-func (s *Service) dispatchUniversal(ctx context.Context, target scheduleTarget) error {
-	service, action, _ := parseUniversalTarget(target.Arn)
-	params, err := universalParams(target.Input)
-	if err != nil {
-		return err
-	}
-	return s.deliverUniversal(ctx, service, action, params)
 }
 
 // dispatch routes one attempt to the right sink. An ECS target keeps its own
