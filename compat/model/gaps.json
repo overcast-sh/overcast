@@ -598,13 +598,6 @@
     },
     {
       "service": "iam",
-      "operation": "ListWorkloadIdentityProviders",
-      "group": "iam-gen-probe",
-      "reason": "go-emit-unsupported:ListWorkloadIdentityProvidersInput",
-      "detail": "github.com/aws/aws-sdk-go-v2/service/iam declares no ListWorkloadIdentityProvidersInput; the vendored SDK is older than the pinned model"
-    },
-    {
-      "service": "iam",
       "operation": "ListWorkloadIdentityTemplateTags",
       "group": "iam-gen-probe",
       "reason": "unbound-required-member:WorkloadIdentityTemplateArn",
