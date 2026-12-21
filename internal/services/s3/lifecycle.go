@@ -135,7 +135,9 @@ type LifecycleRule struct {
 // union: at most one of the fields below is set, with And carrying the
 // conjunction of several predicates.
 type LifecycleFilter struct {
-	Prefix                string        `json:"prefix,omitempty"`
+	// Prefix is a pointer so an empty Prefix the client sent is kept apart from
+	// none: AWS echoes <Prefix></Prefix> back, and Terraform waits for it.
+	Prefix                *string       `json:"prefix,omitempty"`
 	Tag                   *LifecycleTag `json:"tag,omitempty"`
 	ObjectSizeGreaterThan *int64        `json:"object_size_greater_than,omitempty"`
 	ObjectSizeLessThan    *int64        `json:"object_size_less_than,omitempty"`
@@ -231,8 +233,10 @@ func (r *LifecycleRule) keyPrefix() string {
 		return ""
 	case r.Filter.And != nil:
 		return r.Filter.And.Prefix
+	case r.Filter.Prefix != nil:
+		return *r.Filter.Prefix
 	default:
-		return r.Filter.Prefix
+		return ""
 	}
 }
 

@@ -625,7 +625,7 @@ func translateS3LifecycleRule(in *cfnS3LifecycleRule) (s3service.LifecycleRule, 
 			// supplied. CloudFormation exposes Prefix as a rule property, so
 			// express the same predicate in S3's current Filter form.
 			if rule.Filter == nil && rule.Prefix != nil {
-				rule.Filter = &s3service.LifecycleFilter{Prefix: *rule.Prefix}
+				rule.Filter = &s3service.LifecycleFilter{Prefix: rule.Prefix}
 				rule.Prefix = nil
 			}
 		}
@@ -659,7 +659,7 @@ func translateS3LifecycleRule(in *cfnS3LifecycleRule) (s3service.LifecycleRule, 
 			out.NewerNoncurrentVersions = &newer
 			// Same Filter requirement S3 puts on the expiration action above.
 			if rule.Filter == nil && rule.Prefix != nil {
-				rule.Filter = &s3service.LifecycleFilter{Prefix: *rule.Prefix}
+				rule.Filter = &s3service.LifecycleFilter{Prefix: rule.Prefix}
 				rule.Prefix = nil
 			}
 		}
@@ -714,7 +714,7 @@ func translateS3LifecycleFilter(in *cfnS3LifecycleRule) (*s3service.LifecycleFil
 		filter := &s3service.LifecycleFilter{ObjectSizeGreaterThan: greater, ObjectSizeLessThan: less}
 		switch {
 		case in.Prefix != nil:
-			filter.Prefix = *in.Prefix
+			filter.Prefix = in.Prefix
 		case len(in.TagFilters) == 1:
 			filter.Tag = &s3service.LifecycleTag{Key: in.TagFilters[0].Key, Value: in.TagFilters[0].Value}
 		}

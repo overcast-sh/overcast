@@ -1207,19 +1207,15 @@ func (h *Handler) authorizeSGIngressTyped(ctx context.Context, req *authorizeSGI
 	if len(req.IpPermissions) == 0 {
 		return nil, ec2err("MissingParameter", "IpPermissions are required", http.StatusBadRequest)
 	}
-	sg, aerr := h.store.getSecurityGroup(ctx, req.GroupID)
+	perms, aerr := h.authorizePermissions(ctx, req.GroupID, false, req.IpPermissions)
 	if aerr != nil {
-		return nil, aerr
-	}
-	sg.IpPermissions = append(sg.IpPermissions, req.IpPermissions...)
-	if aerr := h.store.putSecurityGroup(ctx, sg); aerr != nil {
 		return nil, aerr
 	}
 	return &authorizeSGIngressResp{
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(ctx),
 		Return:    true,
-		RuleSet:   h.authorizedRules(req.GroupID, false, req.IpPermissions),
+		RuleSet:   h.authorizedRules(req.GroupID, false, perms),
 	}, nil
 }
 
@@ -1230,19 +1226,15 @@ func (h *Handler) authorizeSGEgressTyped(ctx context.Context, req *authorizeSGEg
 	if len(req.IpPermissions) == 0 {
 		return nil, ec2err("MissingParameter", "IpPermissions are required", http.StatusBadRequest)
 	}
-	sg, aerr := h.store.getSecurityGroup(ctx, req.GroupID)
+	perms, aerr := h.authorizePermissions(ctx, req.GroupID, true, req.IpPermissions)
 	if aerr != nil {
-		return nil, aerr
-	}
-	sg.IpPermissionsEgress = append(sg.IpPermissionsEgress, req.IpPermissions...)
-	if aerr := h.store.putSecurityGroup(ctx, sg); aerr != nil {
 		return nil, aerr
 	}
 	return &authorizeSGEgressResp{
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(ctx),
 		Return:    true,
-		RuleSet:   h.authorizedRules(req.GroupID, true, req.IpPermissions),
+		RuleSet:   h.authorizedRules(req.GroupID, true, perms),
 	}, nil
 }
 

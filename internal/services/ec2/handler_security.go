@@ -63,7 +63,20 @@ type xmlIpPermission struct {
 	IpProtocol string       `xml:"ipProtocol"`
 	FromPort   int          `xml:"fromPort"`
 	ToPort     int          `xml:"toPort"`
+	Groups     *xmlGroupSet `xml:"groups,omitempty"`
 	IpRanges   []xmlIpRange `xml:"ipRanges>item,omitempty"`
+}
+
+// xmlGroupSet is a pointer in xmlIpPermission so a permission with no group
+// source writes no groups element at all.
+type xmlGroupSet struct {
+	Items []xmlUserIdGroupPair `xml:"item"`
+}
+
+type xmlUserIdGroupPair struct {
+	GroupId     string `xml:"groupId"`
+	UserId      string `xml:"userId,omitempty"`
+	Description string `xml:"description,omitempty"`
 }
 
 type xmlIpRange struct {
@@ -102,11 +115,26 @@ func parseIpPermissions(r *http.Request) []IpPermission {
 			ranges = append(ranges, IpRange{CidrIp: cidr, Description: desc})
 		}
 
+		var pairs []UserIdGroupPair
+		for j := 1; ; j++ {
+			prefix := "IpPermissions." + idx + ".Groups." + strconv.Itoa(j) + "."
+			groupID := r.FormValue(prefix + "GroupId")
+			if groupID == "" {
+				break
+			}
+			pairs = append(pairs, UserIdGroupPair{
+				GroupId:     groupID,
+				UserId:      r.FormValue(prefix + "UserId"),
+				Description: r.FormValue(prefix + "Description"),
+			})
+		}
+
 		perms = append(perms, IpPermission{
-			IpProtocol: proto,
-			FromPort:   fromPort,
-			ToPort:     toPort,
-			IpRanges:   ranges,
+			IpProtocol:       proto,
+			FromPort:         fromPort,
+			ToPort:           toPort,
+			IpRanges:         ranges,
+			UserIdGroupPairs: pairs,
 		})
 	}
 	return perms
@@ -135,13 +163,8 @@ func (h *Handler) AuthorizeSecurityGroupIngress(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	sg, aerr := h.store.getSecurityGroup(r.Context(), groupID)
+	perms, aerr := h.authorizePermissions(r.Context(), groupID, false, perms)
 	if aerr != nil {
-		protocol.WriteEC2QueryXMLError(w, r, aerr)
-		return
-	}
-	sg.IpPermissions = append(sg.IpPermissions, perms...)
-	if aerr := h.store.putSecurityGroup(r.Context(), sg); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
@@ -177,13 +200,8 @@ func (h *Handler) AuthorizeSecurityGroupEgress(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	sg, aerr := h.store.getSecurityGroup(r.Context(), groupID)
+	perms, aerr := h.authorizePermissions(r.Context(), groupID, true, perms)
 	if aerr != nil {
-		protocol.WriteEC2QueryXMLError(w, r, aerr)
-		return
-	}
-	sg.IpPermissionsEgress = append(sg.IpPermissionsEgress, perms...)
-	if aerr := h.store.putSecurityGroup(r.Context(), sg); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
@@ -270,7 +288,7 @@ func (h *Handler) RevokeSecurityGroupEgress(w http.ResponseWriter, r *http.Reque
 func removePermission(perms *[]IpPermission, target IpPermission) bool {
 	for i, p := range *perms {
 		if p.IpProtocol == target.IpProtocol && p.FromPort == target.FromPort && p.ToPort == target.ToPort {
-			if matchIpRanges(p.IpRanges, target.IpRanges) {
+			if matchIpRanges(p.IpRanges, target.IpRanges) && matchGroupPairs(p.UserIdGroupPairs, target.UserIdGroupPairs) {
 				*perms = append((*perms)[:i], (*perms)[i+1:]...)
 				return true
 			}
@@ -290,6 +308,23 @@ func matchIpRanges(a, b []IpRange) bool {
 	}
 	for _, r := range b {
 		if !aSet[r.CidrIp] {
+			return false
+		}
+	}
+	return true
+}
+
+// matchGroupPairs checks whether two group lists name the same groups.
+func matchGroupPairs(a, b []UserIdGroupPair) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	aSet := make(map[string]bool, len(a))
+	for _, g := range a {
+		aSet[g.GroupId] = true
+	}
+	for _, g := range b {
+		if !aSet[g.GroupId] {
 			return false
 		}
 	}
@@ -334,42 +369,14 @@ func (h *Handler) describeSecurityGroups(ctx context.Context, q describeQuery) (
 			continue
 		}
 
-		ingress := make([]xmlIpPermission, 0, len(sg.IpPermissions))
-		for _, p := range sg.IpPermissions {
-			ranges := make([]xmlIpRange, 0, len(p.IpRanges))
-			for _, r := range p.IpRanges {
-				ranges = append(ranges, xmlIpRange(r))
-			}
-			ingress = append(ingress, xmlIpPermission{
-				IpProtocol: p.IpProtocol,
-				FromPort:   p.FromPort,
-				ToPort:     p.ToPort,
-				IpRanges:   ranges,
-			})
-		}
-
-		egress := make([]xmlIpPermission, 0, len(sg.IpPermissionsEgress))
-		for _, p := range sg.IpPermissionsEgress {
-			ranges := make([]xmlIpRange, 0, len(p.IpRanges))
-			for _, r := range p.IpRanges {
-				ranges = append(ranges, xmlIpRange(r))
-			}
-			egress = append(egress, xmlIpPermission{
-				IpProtocol: p.IpProtocol,
-				FromPort:   p.FromPort,
-				ToPort:     p.ToPort,
-				IpRanges:   ranges,
-			})
-		}
-
 		items = append(items, xmlSecurityGroup{
 			OwnerID:             h.cfg.AccountID,
 			GroupID:             sg.GroupID,
 			GroupName:           sg.GroupName,
 			GroupDescription:    sg.Description,
 			VpcID:               sg.VpcID,
-			IpPermissions:       ingress,
-			IpPermissionsEgress: egress,
+			IpPermissions:       xmlPermissions(sg.IpPermissions),
+			IpPermissionsEgress: xmlPermissions(sg.IpPermissionsEgress),
 			TagSet:              xmlTagsOf(tags),
 		})
 	}
@@ -440,4 +447,30 @@ func (h *Handler) describeSubnets(ctx context.Context, q describeQuery) (*xmlDes
 		RequestID: protocol.RequestIDFromContext(ctx),
 		Subnets:   items,
 	}, nil
+}
+
+// xmlPermissions renders stored permissions as DescribeSecurityGroups lists them.
+func xmlPermissions(perms []IpPermission) []xmlIpPermission {
+	out := make([]xmlIpPermission, 0, len(perms))
+	for _, p := range perms {
+		ranges := make([]xmlIpRange, 0, len(p.IpRanges))
+		for _, r := range p.IpRanges {
+			ranges = append(ranges, xmlIpRange(r))
+		}
+		var groups *xmlGroupSet
+		if len(p.UserIdGroupPairs) > 0 {
+			groups = &xmlGroupSet{}
+			for _, g := range p.UserIdGroupPairs {
+				groups.Items = append(groups.Items, xmlUserIdGroupPair(g))
+			}
+		}
+		out = append(out, xmlIpPermission{
+			IpProtocol: p.IpProtocol,
+			FromPort:   p.FromPort,
+			ToPort:     p.ToPort,
+			Groups:     groups,
+			IpRanges:   ranges,
+		})
+	}
+	return out
 }

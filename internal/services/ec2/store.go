@@ -206,12 +206,22 @@ type IpRange struct {
 	Description string `json:"Description,omitempty"`
 }
 
+// UserIdGroupPair is a security group named as the source or destination of a
+// rule, in place of a CIDR range. The wire name is Groups; the SDKs call it
+// UserIdGroupPairs.
+type UserIdGroupPair struct {
+	GroupId     string `json:"GroupId"`
+	UserId      string `json:"UserId,omitempty"`
+	Description string `json:"Description,omitempty"`
+}
+
 // IpPermission represents a security group rule (inbound or outbound).
 type IpPermission struct {
-	IpProtocol string    `json:"IpProtocol"`
-	FromPort   int       `json:"FromPort"`
-	ToPort     int       `json:"ToPort"`
-	IpRanges   []IpRange `json:"IpRanges,omitempty"`
+	IpProtocol       string            `json:"IpProtocol"`
+	FromPort         int               `json:"FromPort"`
+	ToPort           int               `json:"ToPort"`
+	IpRanges         []IpRange         `json:"IpRanges,omitempty"`
+	UserIdGroupPairs []UserIdGroupPair `json:"Groups,omitempty"`
 }
 
 // SecurityGroup represents an EC2 Security Group resource.

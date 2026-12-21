@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 
@@ -411,7 +412,7 @@ func (h *ec2SecurityGroupHandler) Create(ctx context.Context, router http.Handle
 			if cidr, _ := ruleMap["CidrIp"].(string); cidr != "" {
 				p["IpPermissions.1.IpRanges.1.CidrIp"] = cidr
 			}
-			if _, err := internalQuery(ctx, router, rCtx.Region, p); err != nil {
+			if rec, err := internalQuery(ctx, router, rCtx.Region, p); err != nil && !ec2DuplicatePermission(rec) {
 				return "", nil, fmt.Errorf("AuthorizeSecurityGroupIngress rule %d: %w", i, err)
 			}
 		}
@@ -441,7 +442,7 @@ func (h *ec2SecurityGroupHandler) Create(ctx context.Context, router http.Handle
 			if cidr, _ := ruleMap["CidrIp"].(string); cidr != "" {
 				p["IpPermissions.1.IpRanges.1.CidrIp"] = cidr
 			}
-			if _, err := internalQuery(ctx, router, rCtx.Region, p); err != nil {
+			if rec, err := internalQuery(ctx, router, rCtx.Region, p); err != nil && !ec2DuplicatePermission(rec) {
 				return "", nil, fmt.Errorf("AuthorizeSecurityGroupEgress rule %d: %w", i, err)
 			}
 		}
@@ -453,6 +454,14 @@ func (h *ec2SecurityGroupHandler) Create(ctx context.Context, router http.Handle
 		"VpcId":   vpcID,
 	}
 	return groupID, attrs, nil
+}
+
+// ec2DuplicatePermission reports whether a failed Authorize call answered
+// InvalidPermission.Duplicate. CloudFormation treats a template rule the group
+// already holds as applied: a new group starts with an allow-all egress rule,
+// and CDK's allowAllOutbound writes the same rule inline.
+func ec2DuplicatePermission(rec *httptest.ResponseRecorder) bool {
+	return rec != nil && strings.Contains(rec.Body.String(), "InvalidPermission.Duplicate")
 }
 
 func (h *ec2SecurityGroupHandler) Delete(ctx context.Context, router http.Handler, cfg *config.Config, physicalID string, rCtx *resolveContext) error {

@@ -3104,13 +3104,14 @@
         {
           "operation": "AuthorizeSecurityGroupEgress",
           "category": "General",
-          "status": "✅ Supported"
+          "status": "✅ Supported",
+          "notes": "CIDR ranges or destination groups (Groups); an identical rule already in the group raises InvalidPermission.Duplicate"
         },
         {
           "operation": "AuthorizeSecurityGroupIngress",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "IpPermissions with protocol, ports, CIDR ranges"
+          "notes": "IpPermissions with protocol, ports, CIDR ranges or source groups (Groups); an identical rule already in the group raises InvalidPermission.Duplicate"
         },
         {
           "operation": "CreateInternetGateway",
@@ -3361,7 +3362,7 @@
           "operation": "DescribeSecurityGroupRules",
           "category": "General",
           "status": "⚠️ Partial",
-          "notes": "Lists one rule per CIDR of each stored permission, IPv4 only, with an id derived from the rule; selects by SecurityGroupRuleId.N, raising InvalidSecurityGroupRuleId.NotFound for an ID that is not a rule; Filters: group-id, security-group-rule-id, tag:\u003ckey\u003e, tag-key, tag-value"
+          "notes": "Lists one rule per CIDR or source group of each stored permission, IPv4 only, with an id derived from the rule; selects by SecurityGroupRuleId.N, raising InvalidSecurityGroupRuleId.NotFound for an ID that is not a rule; Filters: group-id, security-group-rule-id, tag:\u003ckey\u003e, tag-key, tag-value"
         },
         {
           "operation": "DescribeNetworkInterfaces",

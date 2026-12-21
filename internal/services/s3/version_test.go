@@ -340,7 +340,7 @@ func TestSweepLifecycle_newerNoncurrentVersionsRetainsThatMany(t *testing.T) {
 	)
 	retain := 2
 	rule := noncurrentRule("nc", 3, &retain)
-	rule.Filter = &LifecycleFilter{Prefix: ""}
+	rule.Filter = &LifecycleFilter{Prefix: strPtr("")}
 	seedLifecycle(t, h, ctx, "nc-retain", &LifecycleConfiguration{Rules: []LifecycleRule{rule}})
 
 	// When: the sweeper runs

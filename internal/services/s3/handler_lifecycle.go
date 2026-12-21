@@ -78,7 +78,9 @@ type lifecycleRuleXML struct {
 }
 
 type lifecycleFilterXML struct {
-	Prefix                string           `xml:"Prefix,omitempty"`
+	// Prefix is a pointer so <Prefix></Prefix> survives a Put and Get: the
+	// Terraform provider waits until the rule it read equals the rule it sent.
+	Prefix                *string          `xml:"Prefix,omitempty"`
 	Tag                   *lifecycleTagXML `xml:"Tag,omitempty"`
 	ObjectSizeGreaterThan *int64           `xml:"ObjectSizeGreaterThan,omitempty"`
 	ObjectSizeLessThan    *int64           `xml:"ObjectSizeLessThan,omitempty"`
@@ -411,7 +413,7 @@ func parseLifecycleNoncurrentExpiration(in *lifecycleNoncurrentExpirationXML, ha
 // most one predicate, with And holding the conjunction of several.
 func parseLifecycleFilter(in *lifecycleFilterXML) (*LifecycleFilter, *protocol.AWSError) {
 	set := 0
-	if in.Prefix != "" {
+	if in.Prefix != nil && *in.Prefix != "" {
 		set++
 	}
 	if in.Tag != nil {
