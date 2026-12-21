@@ -1178,7 +1178,7 @@ jobs:
           AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           set -euo pipefail
-          if ! git diff --name-only HEAD^1 HEAD | grep -qx 'VERSION'; then
+          if ! git diff --name-only HEAD^1 HEAD | grep -x 'VERSION' >/dev/null; then
             echo "VERSION untouched."
             exit 0
           fi
@@ -1192,7 +1192,7 @@ jobs:
           owners="$(git show HEAD^1:.github/CODEOWNERS \
             | awk '$1 == "VERSION" { for (i = 2; i <= NF; i++) if ($i ~ /^@[^\/]+$/) print tolower(substr($i, 2)) }')"
           author="$(printf '%s' "$AUTHOR" | tr '[:upper:]' '[:lower:]')"
-          if printf '%s\n' "$owners" | grep -qx "$author"; then
+          if printf '%s\n' "$owners" | grep -x "$author" >/dev/null; then
             echo "VERSION changed by @$AUTHOR (a VERSION code owner) - allowed."
             exit 0
           fi
@@ -1345,7 +1345,7 @@ jobs:
           # red build for a line that arrives a moment later.
           ready=false
           for _ in $(seq 1 20); do
-            if docker logs oc-smoke 2>&1 | grep -qx 'Ready\.'; then
+            if docker logs oc-smoke 2>&1 | grep -x 'Ready\.' >/dev/null; then
               ready=true
               break
             fi

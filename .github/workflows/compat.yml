@@ -461,6 +461,18 @@ jobs:
           cache: pip
           cache-dependency-path: compat/suites/python-sdk/requirements.txt
 
+      # The runner's preinstalled AWS CLI is whatever is newest. 2.43.1 moved
+      # Athena to restJson1, which Overcast does not serve yet, so install the
+      # last release before it. Remove this step when Athena serves restJson1
+      # (https://github.com/overcast-sh/overcast/issues/2365).
+      - name: Install AWS CLI 2.43.0 (cli)
+        if: env.RUN_SUITES == 'true' && matrix.suite == 'cli'
+        run: |
+          curl -sSfL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.0.zip" -o "$RUNNER_TEMP/awscli.zip"
+          unzip -q "$RUNNER_TEMP/awscli.zip" -d "$RUNNER_TEMP"
+          sudo "$RUNNER_TEMP/aws/install" --update
+          aws --version
+
       - name: Install Node.js deps (node-js-sdk)
         if: env.RUN_SUITES == 'true' && matrix.suite == 'node-js-sdk'
         run: npm ci
@@ -818,7 +830,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           growth=""
-          if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' | grep -qx 'quarantine-approved'; then
+          if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' | grep -x 'quarantine-approved' >/dev/null; then
             echo "quarantine-approved label present — a reviewer has agreed to the new quarantine(s)."
             growth="--flaky-growth-approved"
           fi
