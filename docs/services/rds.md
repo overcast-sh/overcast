@@ -77,7 +77,9 @@ Full engine matrix and cluster-setting behaviour:
 `OVERCAST_RDS_MODE=mock` reaches `available` in a moment and starts no
 container, while `DescribeDBInstances` still reports an address and port with
 nothing listening on them. Use it when you are testing the control plane; keep
-the default if your code connects.
+the default if your code connects. With no Docker daemon or in `mock` mode, a
+subnet group in a VPC with no Docker network is accepted; see
+[limitations](./rds/limitations.md#vpc-without-a-docker-network).
 
 > [!CAUTION]
 > Promoting a new writer moves both cluster endpoint names onto its container,

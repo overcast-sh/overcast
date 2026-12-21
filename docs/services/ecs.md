@@ -38,7 +38,7 @@ Any credentials work; with none configured, run `eval "$(overcast env)"` first
 
 | Area | Behaviour |
 | --- | --- |
-| Tasks | `RunTask` starts real containers when Docker is available. Without a container runtime, tasks are metadata only. |
+| Tasks | `RunTask` starts real containers when Docker is available. Without a container runtime, tasks are metadata only. See [VPC without a Docker network](./ecs/limitations.md#vpc-without-a-docker-network). |
 | Services | The service scheduler places tasks the same way `RunTask` does — no separate metadata-only path — keeps the desired count, and replaces failures on a backoff. |
 | Deployments | A task-definition change starts a new deployment with its own tasks, counts and `rolloutState`; the superseded deployment drains and is dropped. |
 | `awsvpc` networking | Every container in a task shares one network namespace, one ENI address and one flat set of ports — so `fastcgi_pass 127.0.0.1:9000` between sidecars works as on AWS. |

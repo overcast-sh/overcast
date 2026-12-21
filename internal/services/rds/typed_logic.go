@@ -487,13 +487,19 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 			return nil, aerr
 		}
 		vpcID = sg.VpcId
-		// The VPC needs a Docker network only when an engine container is
-		// about to join it. With none (mock mode, or no Docker daemon) the
-		// instance is metadata and an unbacked VPC is nothing to refuse.
-		if h.vpcResolver != nil && vpcID != "" && h.dockerReady.Load() {
+		if h.vpcResolver != nil && vpcID != "" {
 			switch status := h.vpcResolver.VPCNetworkStatus(ctx, vpcID); status {
 			case "", "ok", "shared", "remapped":
-			case "conflict", "unbacked":
+			case "unbacked":
+				// Unbacked means no Docker network, which matters only when
+				// an engine container is about to join it. With none (mock
+				// mode, or no Docker daemon) the instance is metadata. A
+				// conflict is a configuration fault and is refused either way.
+				if !h.dockerReady.Load() {
+					break
+				}
+				fallthrough
+			case "conflict":
 				return nil, &protocol.AWSError{
 					Code: "InvalidVPCNetworkStateFault", Message: "VPC '" + vpcID + "' is not launchable for DB instances (network status=" + status + ").",
 					HTTPStatus: http.StatusBadRequest,

@@ -94,6 +94,15 @@ Overcast's own API endpoint stays reachable from every task either way, so
 [Lambda, ECS and VPCs](../../networking/vpcs.md) for what a refused connection
 looks like.
 
+## VPC without a Docker network
+
+`CreateService` and `UpdateService` accept a network configuration in a VPC
+that has no Docker network. `RunTask` and the scheduler still refuse it while
+Docker runs, and the scheduler records a placement failure. With no Docker
+daemon tasks are metadata and it is accepted. A `conflict` VPC is refused
+either way. Status values are on
+[VPC backing](../../networking/vpc-backing.md#inspecting-network-state).
+
 ## Related
 
 - [ECS](../ecs.md) — quick start and what works

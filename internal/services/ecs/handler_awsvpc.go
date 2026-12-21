@@ -73,7 +73,7 @@ func (h *Handler) validateAwsvpcPlacement(
 	networkConfiguration *NetworkConfiguration,
 	opName string,
 ) *protocol.AWSError {
-	_, aerr := h.placeAwsvpc(ctx, networkConfiguration, opName, false)
+	_, aerr := h.placeAwsvpc(ctx, networkConfiguration, opName, placeForService)
 	return aerr
 }
 
@@ -90,16 +90,26 @@ func (h *Handler) resolveAwsvpcPlacement(
 	networkConfiguration *NetworkConfiguration,
 	opName string,
 ) (awsvpcPlacement, *protocol.AWSError) {
-	return h.placeAwsvpc(ctx, networkConfiguration, opName, true)
+	return h.placeAwsvpc(ctx, networkConfiguration, opName, placeForTask)
 }
 
-// placeAwsvpc is the shared body; starting says whether a container is about
-// to join the VPC's network.
+// placementTarget says what is being placed in the VPC.
+type placementTarget int
+
+const (
+	// placeForService is a service definition: nothing starts yet.
+	placeForService placementTarget = iota
+	// placeForTask is a task whose container is about to join the network.
+	placeForTask
+)
+
+// placeAwsvpc is the shared body of validateAwsvpcPlacement and
+// resolveAwsvpcPlacement.
 func (h *Handler) placeAwsvpc(
 	ctx context.Context,
 	networkConfiguration *NetworkConfiguration,
 	opName string,
-	starting bool,
+	target placementTarget,
 ) (awsvpcPlacement, *protocol.AWSError) {
 	if networkConfiguration == nil {
 		return awsvpcPlacement{}, nil
@@ -148,7 +158,8 @@ func (h *Handler) placeAwsvpc(
 		return placement, nil
 	default:
 		placement.subnetResolved = true
-		if status == "unbacked" && (!starting || !h.dockerReady.Load()) {
+		// An unbacked VPC only matters once a container needs its network.
+		if status == "unbacked" && (target == placeForService || !h.dockerReady.Load()) {
 			return placement, nil
 		}
 		return placement, &protocol.AWSError{
