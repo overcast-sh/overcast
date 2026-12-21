@@ -68,7 +68,7 @@ func objectExists(t *testing.T, h *Handler, ctx context.Context, bucket, key str
 }
 
 func enabledRule(id string, prefix string) LifecycleRule {
-	return LifecycleRule{ID: id, Status: lifecycleStatusEnabled, Filter: &LifecycleFilter{Prefix: prefix}}
+	return LifecycleRule{ID: id, Status: lifecycleStatusEnabled, Filter: &LifecycleFilter{Prefix: &prefix}}
 }
 
 // ---- Expiry arithmetic -----------------------------------------------------
@@ -167,12 +167,12 @@ func TestLifecycleRule_matches(t *testing.T) {
 		},
 		{
 			name: "matching prefix",
-			rule: LifecycleRule{Filter: &LifecycleFilter{Prefix: "data/"}},
+			rule: LifecycleRule{Filter: &LifecycleFilter{Prefix: strPtr("data/")}},
 			want: true,
 		},
 		{
 			name: "non-matching prefix",
-			rule: LifecycleRule{Filter: &LifecycleFilter{Prefix: "logs/"}},
+			rule: LifecycleRule{Filter: &LifecycleFilter{Prefix: strPtr("logs/")}},
 			want: false,
 		},
 		{
@@ -234,7 +234,7 @@ func TestLifecycleConfiguration_expirationForPicksTheEarliestRule(t *testing.T) 
 	cfg := &LifecycleConfiguration{Rules: []LifecycleRule{
 		{ID: "slow", Status: lifecycleStatusEnabled, Filter: &LifecycleFilter{},
 			Expiration: &LifecycleExpiration{Days: 30}},
-		{ID: "fast", Status: lifecycleStatusEnabled, Filter: &LifecycleFilter{Prefix: "logs/"},
+		{ID: "fast", Status: lifecycleStatusEnabled, Filter: &LifecycleFilter{Prefix: strPtr("logs/")},
 			Expiration: &LifecycleExpiration{Days: 1}},
 		{ID: "disabled", Status: lifecycleStatusDisabled, Filter: &LifecycleFilter{},
 			Expiration: &LifecycleExpiration{Days: 1}},

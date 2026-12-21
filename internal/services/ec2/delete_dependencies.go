@@ -42,15 +42,34 @@ import (
 //
 // This emulator does not model a security group attaching directly to a
 // network interface (NetworkInterface has no Groups field — only an instance
-// launch records a group reference, on Instance.SecurityGroups) or a rule
-// referencing another group (IpPermission carries only IpRanges, never a
-// UserIdGroupPairs equivalent). So the only attachment checked here is the
-// one the data plane actually threads through: an instance's SecurityGroups.
+// launch records a group reference, on Instance.SecurityGroups). So the
+// attachments checked here are an instance's SecurityGroups and another
+// group's rule naming this one as its source.
 func (h *Handler) securityGroupDependencyError(ctx context.Context, sg *SecurityGroup) *protocol.AWSError {
 	if sg.GroupName == "default" {
 		return ec2err("CannotDelete",
 			fmt.Sprintf("the specified group: %q name: \"default\" cannot be deleted by a user", sg.GroupID),
 			http.StatusBadRequest)
+	}
+	groups, aerr := h.store.listSecurityGroups(ctx)
+	if aerr != nil {
+		return aerr
+	}
+	for _, other := range groups {
+		if other.GroupID == sg.GroupID {
+			continue
+		}
+		for _, side := range [][]IpPermission{other.IpPermissions, other.IpPermissionsEgress} {
+			for _, p := range side {
+				for _, pair := range p.UserIdGroupPairs {
+					if pair.GroupId == sg.GroupID {
+						return ec2err("DependencyViolation",
+							fmt.Sprintf("resource %s has a dependent object", sg.GroupID),
+							http.StatusBadRequest)
+					}
+				}
+			}
+		}
 	}
 	instances, aerr := h.store.listInstances(ctx)
 	if aerr != nil {
