@@ -35,7 +35,7 @@ const maxDeliveryAttempts = 6
 
 // supportedTargetList is quoted verbatim in the rejection message, so a user is
 // told what they can use rather than only what they cannot.
-const supportedTargetList = "Lambda, SQS, SNS, Step Functions, Kinesis, Firehose, ECS and EventBridge event buses"
+const supportedTargetList = "Lambda, SQS, SNS, Step Functions, Kinesis, Firehose, ECS, EventBridge event buses and universal targets (arn:aws:scheduler:::aws-sdk:<service>:<action>) for the services Overcast emulates"
 
 // validateTarget checks a schedule's target at create/update time.
 //
@@ -47,6 +47,9 @@ const supportedTargetList = "Lambda, SQS, SNS, Step Functions, Kinesis, Firehose
 // unsupportedTargetCode) reported through the error shape Scheduler has:
 // CreateSchedule has no per-entry failure list, so the whole call is rejected.
 func validateTarget(target scheduleTarget) *protocol.AWSError {
+	if service, action, ok := parseUniversalTarget(target.Arn); ok {
+		return validateUniversalTarget(service, action, target.Input)
+	}
 	kind, err := eventtarget.Classify(target.Arn)
 	if err != nil {
 		var unsupported *eventtarget.UnsupportedKindError
@@ -81,7 +84,7 @@ func validationError(message string) *protocol.AWSError {
 func (s *Service) fire(ctx context.Context, sc *Schedule, now time.Time) {
 	target := sc.Target
 	payload := []byte(target.Input)
-	if target.Input == "" {
+	if _, _, universal := parseUniversalTarget(target.Arn); !universal && target.Input == "" {
 		// Default event payload.
 		payload = fmt.Appendf(nil, `{"source":"aws.scheduler","time":%q,"id":%q}`,
 			now.UTC().Format(time.RFC3339), uuid.NewString())
@@ -118,9 +121,23 @@ func (s *Service) deliver(ctx context.Context, target scheduleTarget, payload []
 	if dispatcher == nil {
 		return errors.New("target router is not configured")
 	}
-	kind, err := eventtarget.Classify(target.Arn)
-	if err != nil {
-		return err
+	var kind eventtarget.Kind
+	universal := false
+	var uService, uAction string
+	var uParams map[string]any
+	if service, action, ok := parseUniversalTarget(target.Arn); ok {
+		universal = true
+		uService, uAction = service, action
+		// Parsed once: an Input that is not a JSON object fails every attempt.
+		var err error
+		if uParams, err = universalParams(target.Input); err != nil {
+			return err
+		}
+	} else {
+		var err error
+		if kind, err = eventtarget.Classify(target.Arn); err != nil {
+			return err
+		}
 	}
 
 	attempts := deliveryAttempts(target)
@@ -133,7 +150,11 @@ func (s *Service) deliver(ctx context.Context, target scheduleTarget, payload []
 					age.Round(time.Second), int(maxAge.Seconds()), lastErr)
 			}
 		}
-		lastErr = s.dispatch(ctx, dispatcher, target, kind, payload)
+		if universal {
+			lastErr = s.deliverUniversal(ctx, uService, uAction, uParams)
+		} else {
+			lastErr = s.dispatch(ctx, dispatcher, target, kind, payload)
+		}
 		if lastErr == nil {
 			return nil
 		}
