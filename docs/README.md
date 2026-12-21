@@ -82,7 +82,7 @@ Shorter overview: the [service reference index](./services/README.md).
 
 | Service              | Doc                                                 | Ops | Coverage tier                 |
 | -------------------- | --------------------------------------------------- | --- | ----------------------------- |
-| S3                   | [s3.md](./services/s3.md)                           | 53  | Comprehensive / broad support |
+| S3                   | [s3.md](./services/s3.md)                           | 62  | Comprehensive / broad support |
 | SQS                  | [sqs.md](./services/sqs.md)                         | 21  | Comprehensive / broad support |
 | DynamoDB             | [dynamodb.md](./services/dynamodb.md)               | 28  | Comprehensive / broad support |
 | Lambda               | [lambda.md](./services/lambda.md)                   | 64  | Comprehensive / broad support |
@@ -90,7 +90,7 @@ Shorter overview: the [service reference index](./services/README.md).
 | AppSync              | [appsync.md](./services/appsync.md)                 | 81  | Comprehensive / broad support |
 | CloudFront           | [cloudfront.md](./services/cloudfront.md)           | 88  | Comprehensive / broad support |
 | Cognito              | [cognito.md](./services/cognito.md)                 | 70  | Comprehensive / broad support |
-| EC2 / VPC            | [ec2.md](./services/ec2.md)                         | 79  | Comprehensive / broad support |
+| EC2 / VPC            | [ec2.md](./services/ec2.md)                         | 81  | Comprehensive / broad support |
 | SNS                  | [sns.md](./services/sns.md)                         | 30  | Comprehensive / broad support |
 | Step Functions       | [stepfunctions.md](./services/stepfunctions.md)     | 37  | Comprehensive / broad support |
 | IAM                  | [iam.md](./services/iam.md)                         | 74  | Core CRUD + common workflows  |

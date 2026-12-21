@@ -694,7 +694,7 @@ func TestReconcileNetworks_repairsStaleIsolation(t *testing.T) {
 	vpcID := createVPC(t, h, "10.9.0.0/16")
 	stale := f.network("overcast-vpc-" + vpcID)
 	f.attach(stale.id, "ctr-db", "10.9.0.5", "mydb.rds.local")
-	igw := &InternetGateway{InternetGatewayID: "igw-stale", Attachments: []IGWAttachment{{VpcID: vpcID, State: "attached"}}}
+	igw := &InternetGateway{InternetGatewayID: "igw-stale", Attachments: []IGWAttachment{{VpcID: vpcID, State: "available"}}}
 	if aerr := h.store.putInternetGateway(context.Background(), igw); aerr != nil {
 		t.Fatal(aerr.Message)
 	}
@@ -725,7 +725,7 @@ func TestReconcileNetworks_reportsIsolationItCannotRepair(t *testing.T) {
 	h := vpcDockerHandler(t, f, "shared")
 	vpcID := createVPC(t, h, "10.9.0.0/16")
 	stale := f.network("overcast-vpc-" + vpcID)
-	igw := &InternetGateway{InternetGatewayID: "igw-stale", Attachments: []IGWAttachment{{VpcID: vpcID, State: "attached"}}}
+	igw := &InternetGateway{InternetGatewayID: "igw-stale", Attachments: []IGWAttachment{{VpcID: vpcID, State: "available"}}}
 	if aerr := h.store.putInternetGateway(context.Background(), igw); aerr != nil {
 		t.Fatal(aerr.Message)
 	}

@@ -18,12 +18,6 @@ import (
 
 // ---- Bucket GET stubs ------------------------------------------------------
 
-// GetBucketAcl handles GET /{bucket}?acl
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAcl.html
-func (h *Handler) GetBucketAcl(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
 // GetBucketCors handles GET /{bucket}?cors
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketCors.html
 // Implemented in handler_bucket.go.
@@ -44,42 +38,6 @@ func (h *Handler) GetBucketLifecycleConfiguration(w http.ResponseWriter, r *http
 // Implemented in handler_bucket.go.
 func (h *Handler) GetBucketWebsite(w http.ResponseWriter, r *http.Request) {
 	h.getBucketWebsite(w, r)
-}
-
-// GetBucketLogging handles GET /{bucket}?logging
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLogging.html
-func (h *Handler) GetBucketLogging(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetBucketReplication handles GET /{bucket}?replication
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketReplication.html
-func (h *Handler) GetBucketReplication(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetBucketAccelerateConfiguration handles GET /{bucket}?accelerate
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAccelerateConfiguration.html
-func (h *Handler) GetBucketAccelerateConfiguration(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetBucketRequestPayment handles GET /{bucket}?requestPayment
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketRequestPayment.html
-func (h *Handler) GetBucketRequestPayment(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetBucketOwnershipControls handles GET /{bucket}?ownershipControls
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketOwnershipControls.html
-func (h *Handler) GetBucketOwnershipControls(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetPublicAccessBlock handles GET /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html
-func (h *Handler) GetPublicAccessBlock(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
 }
 
 // ListObjects handles GET /{bucket} (legacy v1 listing, no list-type param).
@@ -135,12 +93,6 @@ func (h *Handler) GetBucketMetricsConfiguration(w http.ResponseWriter, r *http.R
 // ListBucketMetricsConfigurations handles GET /{bucket}?metrics
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBucketMetricsConfigurations.html
 func (h *Handler) ListBucketMetricsConfigurations(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// GetObjectLockConfiguration handles GET /{bucket}?object-lock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectLockConfiguration.html
-func (h *Handler) GetObjectLockConfiguration(w http.ResponseWriter, r *http.Request) {
 	protocol.NotImplementedXML(w, r)
 }
 
@@ -231,12 +183,6 @@ func (h *Handler) PutBucketRequestPayment(w http.ResponseWriter, r *http.Request
 // PutBucketOwnershipControls handles PUT /{bucket}?ownershipControls
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketOwnershipControls.html
 func (h *Handler) PutBucketOwnershipControls(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// PutPublicAccessBlock handles PUT /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutPublicAccessBlock.html
-func (h *Handler) PutPublicAccessBlock(w http.ResponseWriter, r *http.Request) {
 	protocol.NotImplementedXML(w, r)
 }
 
@@ -350,12 +296,6 @@ func (h *Handler) DeleteBucketMetricsConfiguration(w http.ResponseWriter, r *htt
 // DeleteBucketOwnershipControls handles DELETE /{bucket}?ownershipControls
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketOwnershipControls.html
 func (h *Handler) DeleteBucketOwnershipControls(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// DeletePublicAccessBlock handles DELETE /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.html
-func (h *Handler) DeletePublicAccessBlock(w http.ResponseWriter, r *http.Request) {
 	protocol.NotImplementedXML(w, r)
 }
 

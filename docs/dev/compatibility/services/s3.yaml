@@ -325,25 +325,23 @@ operations:
         - Bucket policies are stored and returned but never evaluated, so they authorise nothing.
         - Policy documents are checked for valid JSON only, not for valid policy structure.
   PublicAccessBlock:
-    status: unsupported
+    status: partial
     aws_docs:
       - https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutPublicAccessBlock.html
       - https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html
       - https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.html
     implementation:
-      - internal/services/s3/handler_stubs.go
+      - internal/services/s3/handler_public_access_block.go
     tests:
-      - tests/integration/s3/s3_test.go::TestS3_UnimplementedOperations_return501
+      - tests/integration/s3/s3_public_access_block_test.go::TestPublicAccessBlock_putGetDeleteRoundTrip
     scenarios:
-      - name: CDK bootstrap staging bucket public-access block
+      - name: Terraform aws_s3_bucket_public_access_block
+        status: supported
+      - name: Enforcement on ACLs and policies
         status: unsupported
         gap: >-
-          Put/Get/DeletePublicAccessBlock return 501. The CDK bootstrap template
-          sets all four settings to true on its staging bucket; CloudFormation
-          accepts that shape and stores nothing, so a bootstrap succeeds, but a
-          client calling the S3 API directly gets an honest 501 rather than a
-          configuration Overcast would not enforce. Enforcing it needs ACL and
-          policy evaluation, neither of which exists.
+          The four settings are stored and returned as set but gate nothing.
+          Enforcing them needs ACL and policy evaluation, neither of which exists.
   PutBucketVersioning:
     status: fixed
     aws_docs:
@@ -908,7 +906,7 @@ findings:
   remaining_gaps:
     - S3 error documents omit HostId, which real AWS sends on every error. Not specific to InvalidRange; belongs in a change against the whole REST-XML envelope rather than one operation (noted while fixing #1864).
     - Bucket policies are stored and returned but never evaluated, so a policy authorises and denies nothing.
-    - PublicAccessBlock, RequesterPays and OwnershipControls return 501, so the CDK bootstrap template's public-access block is accepted by CloudFormation and unavailable over the S3 API.
+    - RequesterPays and OwnershipControls return 501. PublicAccessBlock is stored and returned but not enforced on ACLs or policies.
     - ListObjects (v1) omits the per-object Owner element AWS always returns, and per-object ChecksumAlgorithm/ChecksumType are absent from both listings.
     - S3 InvalidArgument responses omit the ArgumentName and ArgumentValue elements real S3 returns, because protocol.AWSError has no fields for them.
     - CORS rule Id and encryption BlockedEncryptionTypes are not represented by the current stored/wire models.

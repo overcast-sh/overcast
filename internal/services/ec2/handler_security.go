@@ -12,17 +12,19 @@ import (
 // ── XML response types ───────────────────────────────────────────────────────
 
 type xmlAuthorizeSGIngressResponse struct {
-	XMLName   xml.Name `xml:"AuthorizeSecurityGroupIngressResponse"`
-	Xmlns     string   `xml:"xmlns,attr"`
-	RequestID string   `xml:"requestId"`
-	Return    bool     `xml:"return"`
+	XMLName   xml.Name               `xml:"AuthorizeSecurityGroupIngressResponse"`
+	Xmlns     string                 `xml:"xmlns,attr"`
+	RequestID string                 `xml:"requestId"`
+	Return    bool                   `xml:"return"`
+	RuleSet   []xmlSecurityGroupRule `xml:"securityGroupRuleSet>item,omitempty"`
 }
 
 type xmlAuthorizeSGEgressResponse struct {
-	XMLName   xml.Name `xml:"AuthorizeSecurityGroupEgressResponse"`
-	Xmlns     string   `xml:"xmlns,attr"`
-	RequestID string   `xml:"requestId"`
-	Return    bool     `xml:"return"`
+	XMLName   xml.Name               `xml:"AuthorizeSecurityGroupEgressResponse"`
+	Xmlns     string                 `xml:"xmlns,attr"`
+	RequestID string                 `xml:"requestId"`
+	Return    bool                   `xml:"return"`
+	RuleSet   []xmlSecurityGroupRule `xml:"securityGroupRuleSet>item,omitempty"`
 }
 
 type xmlRevokeSGIngressResponse struct {
@@ -148,6 +150,7 @@ func (h *Handler) AuthorizeSecurityGroupIngress(w http.ResponseWriter, r *http.R
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(r.Context()),
 		Return:    true,
+		RuleSet:   h.authorizedRules(groupID, false, perms),
 	})
 }
 
@@ -189,6 +192,7 @@ func (h *Handler) AuthorizeSecurityGroupEgress(w http.ResponseWriter, r *http.Re
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(r.Context()),
 		Return:    true,
+		RuleSet:   h.authorizedRules(groupID, true, perms),
 	})
 }
 
@@ -205,31 +209,14 @@ func (h *Handler) RevokeSecurityGroupIngress(w http.ResponseWriter, r *http.Requ
 		})
 		return
 	}
-	perms := parseIpPermissions(r)
-	if len(perms) == 0 {
-		protocol.WriteEC2QueryXMLError(w, r, &protocol.AWSError{
-			Code:       "MissingParameter",
-			Message:    "IpPermissions are required",
-			HTTPStatus: http.StatusBadRequest,
-		})
-		return
-	}
-
 	sg, aerr := h.store.getSecurityGroup(r.Context(), groupID)
 	if aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
-
-	for _, revoke := range perms {
-		if !removePermission(&sg.IpPermissions, revoke) {
-			protocol.WriteEC2QueryXMLError(w, r, &protocol.AWSError{
-				Code:       "InvalidPermission.NotFound",
-				Message:    "The specified rule does not exist in this security group",
-				HTTPStatus: http.StatusBadRequest,
-			})
-			return
-		}
+	if aerr := revokeRules(sg, false, parseIpPermissions(r), parseIndexedParam(r, "SecurityGroupRuleId")); aerr != nil {
+		protocol.WriteEC2QueryXMLError(w, r, aerr)
+		return
 	}
 
 	if aerr := h.store.putSecurityGroup(r.Context(), sg); aerr != nil {
@@ -257,31 +244,14 @@ func (h *Handler) RevokeSecurityGroupEgress(w http.ResponseWriter, r *http.Reque
 		})
 		return
 	}
-	perms := parseIpPermissions(r)
-	if len(perms) == 0 {
-		protocol.WriteEC2QueryXMLError(w, r, &protocol.AWSError{
-			Code:       "MissingParameter",
-			Message:    "IpPermissions are required",
-			HTTPStatus: http.StatusBadRequest,
-		})
-		return
-	}
-
 	sg, aerr := h.store.getSecurityGroup(r.Context(), groupID)
 	if aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
-
-	for _, revoke := range perms {
-		if !removePermission(&sg.IpPermissionsEgress, revoke) {
-			protocol.WriteEC2QueryXMLError(w, r, &protocol.AWSError{
-				Code:       "InvalidPermission.NotFound",
-				Message:    "The specified rule does not exist in this security group",
-				HTTPStatus: http.StatusBadRequest,
-			})
-			return
-		}
+	if aerr := revokeRules(sg, true, parseIpPermissions(r), parseIndexedParam(r, "SecurityGroupRuleId")); aerr != nil {
+		protocol.WriteEC2QueryXMLError(w, r, aerr)
+		return
 	}
 
 	if aerr := h.store.putSecurityGroup(r.Context(), sg); aerr != nil {
