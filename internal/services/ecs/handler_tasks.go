@@ -339,7 +339,7 @@ func (h *Handler) startTaskContainers(ctx context.Context, task *Task, td *TaskD
 	// repeat the same store read and the same warnings for every container in
 	// it. Both come before the namespace container below, which is where an
 	// awsvpc task's debug ports are published.
-	tags := h.taskDefinitionTags(ctx, td.TaskDefinitionArn)
+	tags := h.resourceTags(ctx, td.TaskDefinitionArn)
 	hotReload := h.hotReloadPaths(td, tags)
 	debug := h.debugTargets(td, taskID, tags, overrides, hotReload)
 

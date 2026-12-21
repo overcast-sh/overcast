@@ -3,6 +3,7 @@ package rds
 import (
 	"context"
 	"net/http"
+	"slices"
 	"time"
 
 	"go.uber.org/zap"
@@ -89,7 +90,13 @@ type additionalStorageVolumeReq struct {
 }
 
 type describeDBInstancesReq struct {
-	DBInstanceIdentifier string `json:"DBInstanceIdentifier"`
+	DBInstanceIdentifier string                 `json:"DBInstanceIdentifier"`
+	Filters              []describeDBFilterItem `json:"Filters"`
+}
+
+type describeDBFilterItem struct {
+	Name   string   `json:"Name"`
+	Values []string `json:"Values"`
 }
 
 type deleteDBInstanceReq struct {
@@ -535,6 +542,7 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 		AllocatedStorage:     allocatedStorage,
 		Endpoint:             endpoint,
 		DBInstanceArn:        arn,
+		DbiResourceId:        newDbiResourceID(),
 		InstanceCreateTime:   now,
 		MultiAZ:              multiAZ,
 		StorageType:          storageType,
@@ -626,6 +634,9 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 // --- DescribeDBInstances ---
 
 func (h *Handler) describeDBInstancesTyped(ctx context.Context, req *describeDBInstancesReq) (*xmlDescribeDBInstancesResponse, *protocol.AWSError) {
+	if aerr := validateInstanceFilters(req.Filters); aerr != nil {
+		return nil, aerr
+	}
 	filterID := normalizeDBIdentifier(req.DBInstanceIdentifier)
 
 	if filterID != "" {
@@ -649,6 +660,9 @@ func (h *Handler) describeDBInstancesTyped(ctx context.Context, req *describeDBI
 
 	items := make([]xmlDBInstance, 0, len(all))
 	for _, inst := range all {
+		if !instanceMatchesFilters(inst, req.Filters) {
+			continue
+		}
 		items = append(items, h.toXMLDBInstance(ctx, inst))
 	}
 
@@ -659,6 +673,43 @@ func (h *Handler) describeDBInstancesTyped(ctx context.Context, req *describeDBI
 		},
 		ResponseMetadata: protocol.ResponseMetadata{RequestID: protocol.RequestIDFromContext(ctx)},
 	}, nil
+}
+
+// instanceFilterNames are the DescribeDBInstances filters Overcast honours.
+var instanceFilterNames = []string{"db-instance-id", "dbi-resource-id", "db-cluster-id", "engine"}
+
+func validateInstanceFilters(filters []describeDBFilterItem) *protocol.AWSError {
+	for _, f := range filters {
+		if !slices.Contains(instanceFilterNames, f.Name) {
+			return errInvalidParameterValue("Unrecognized filter name: " + f.Name)
+		}
+	}
+	return nil
+}
+
+// instanceMatchesFilters applies AWS's rule: filters AND together and the
+// values within one filter OR together.
+func instanceMatchesFilters(inst *DBInstance, filters []describeDBFilterItem) bool {
+	for _, f := range filters {
+		var have string
+		switch f.Name {
+		case "db-instance-id":
+			if slices.Contains(f.Values, inst.DBInstanceArn) {
+				continue
+			}
+			have = inst.DBInstanceIdentifier
+		case "dbi-resource-id":
+			have = dbiResourceIDFor(inst)
+		case "db-cluster-id":
+			have = inst.DBClusterIdentifier
+		case "engine":
+			have = inst.Engine
+		}
+		if !slices.Contains(f.Values, have) {
+			return false
+		}
+	}
+	return true
 }
 
 // --- DeleteDBInstance ---
