@@ -353,7 +353,9 @@ func TestCreateDBInstance_additionalStorageVolumesRejected(t *testing.T) {
 	assertQueryXMLError(t, describeResp, "DBInstanceNotFound")
 }
 
-func TestCreateDBInstance_unbackedSubnetGroupRejected(t *testing.T) {
+// With no Docker daemon a VPC is stored unbacked, and no container is started
+// for the instance either, so the VPC's missing network is nothing to refuse.
+func TestCreateDBInstance_unbackedSubnetGroupAcceptedWithoutDocker(t *testing.T) {
 	srv := helpers.NewTestServer(t, helpers.WithEC2VPCStrategy("shared"))
 	vpcID := createVpcForRDS(t, srv, "10.55.0.0/16")
 	subnetID := createSubnetForRDS(t, srv, vpcID, "10.55.1.0/24")
@@ -375,19 +377,10 @@ func TestCreateDBInstance_unbackedSubnetGroupRejected(t *testing.T) {
 		"DBSubnetGroupName":    []string{"db-subnets"},
 	})
 	defer resp.Body.Close()
-	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 	b, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
-	var errResp struct {
-		XMLName xml.Name `xml:"ErrorResponse"`
-		Error   struct {
-			Code    string `xml:"Code"`
-			Message string `xml:"Message"`
-		} `xml:"Error"`
-	}
-	require.NoError(t, xml.Unmarshal(b, &errResp), "body: %s", b)
-	assert.Equal(t, "InvalidVPCNetworkStateFault", errResp.Error.Code)
-	assert.Contains(t, errResp.Error.Message, "unbacked")
+	require.Equal(t, http.StatusOK, resp.StatusCode, "body: %s", b)
+	assert.Contains(t, string(b), "<DBInstanceIdentifier>test-db</DBInstanceIdentifier>")
 }
 
 // ─── DescribeDBInstances ──────────────────────────────────────────────────────

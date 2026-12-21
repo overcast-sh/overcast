@@ -13,6 +13,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/overcast-sh/overcast/internal/protocol"
 	"github.com/overcast-sh/overcast/internal/serviceutil"
 )
 
@@ -87,5 +88,73 @@ func TestResolveAwsvpcPlacement_noNetworkConfiguration(t *testing.T) {
 	}
 	if got.networkID != "" || got.assignPublicIP {
 		t.Fatalf("placement = %#v, want the zero placement", got)
+	}
+}
+
+// statusVPCResolver reports one network status for every VPC, so the cases
+// below turn on that status and on whether a container runtime is attached.
+type statusVPCResolver struct{ status string }
+
+func (s statusVPCResolver) VpcIDForSubnet(context.Context, string) string   { return "vpc-abc" }
+func (s statusVPCResolver) VPCNetworkStatus(context.Context, string) string { return s.status }
+func (s statusVPCResolver) DockerNetworkForVpc(context.Context, string) string {
+	return ""
+}
+func (s statusVPCResolver) AllocatePrivateIPForSubnet(context.Context, string) string {
+	return "10.0.1.5"
+}
+
+// An unbacked VPC has no Docker network, so it only matters when a container
+// has to join one. Without a runtime a task is metadata, and a service that
+// is only being created launches nothing yet.
+func TestAwsvpcPlacement_unbackedVPC(t *testing.T) {
+	cases := map[string]struct {
+		dockerReady bool
+		check       func(h *Handler) *protocol.AWSError
+		wantErr     bool
+	}{
+		"a task without a container runtime is metadata only": {
+			check: func(h *Handler) *protocol.AWSError {
+				_, aerr := h.resolveAwsvpcPlacement(context.Background(), awsvpcConfig("ENABLED"), "awsvpc tasks")
+				return aerr
+			},
+		},
+		"a task with a container runtime has nowhere to start": {
+			dockerReady: true,
+			check: func(h *Handler) *protocol.AWSError {
+				_, aerr := h.resolveAwsvpcPlacement(context.Background(), awsvpcConfig("ENABLED"), "awsvpc tasks")
+				return aerr
+			},
+			wantErr: true,
+		},
+		"creating a service starts nothing, even with a runtime": {
+			dockerReady: true,
+			check: func(h *Handler) *protocol.AWSError {
+				return h.validateAwsvpcPlacement(context.Background(), awsvpcConfig("ENABLED"), "awsvpc services")
+			},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			h := &Handler{log: serviceutil.NewServiceLogger(zap.NewNop(), "ecs")}
+			h.vpcResolver = statusVPCResolver{status: "unbacked"}
+			h.dockerReady.Store(tc.dockerReady)
+
+			aerr := tc.check(h)
+			if tc.wantErr != (aerr != nil) {
+				t.Fatalf("error = %v, want error %v", aerr, tc.wantErr)
+			}
+		})
+	}
+}
+
+// A strict-mode CIDR collision is a configuration fault that no runtime
+// changes, so it still refuses the service.
+func TestAwsvpcPlacement_conflictingVPCStillRejected(t *testing.T) {
+	h := &Handler{log: serviceutil.NewServiceLogger(zap.NewNop(), "ecs")}
+	h.vpcResolver = statusVPCResolver{status: "conflict"}
+
+	if aerr := h.validateAwsvpcPlacement(context.Background(), awsvpcConfig("ENABLED"), "awsvpc services"); aerr == nil {
+		t.Fatal("a conflicting VPC was accepted")
 	}
 }

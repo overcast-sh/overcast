@@ -168,7 +168,7 @@ startup reconcile logs and on `/_overcast/debug/ec2/vpcs` alongside `DockerNetwo
 | --- | --- |
 | `ok` | This VPC owns its backing Docker network |
 | `shared` | It reuses a network owned by another VPC |
-| `unbacked` | No Docker network — Docker was unavailable, the last create failed, or a VPC in another region already holds the CIDR |
+| `unbacked` | No Docker network — Docker was unavailable, the last create failed, or a VPC in another region already holds the CIDR. RDS instances and ECS services are still created in it while no container starts |
 | `conflict` | `strict` mode: its CIDR collided with another VPC. Container-backed operations on it are refused with `InvalidVpc.NetworkStatus` |
 | `remapped` | `remapped` mode: backed by a shadow CIDR |
 

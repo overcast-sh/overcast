@@ -487,7 +487,10 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 			return nil, aerr
 		}
 		vpcID = sg.VpcId
-		if h.vpcResolver != nil && vpcID != "" {
+		// The VPC needs a Docker network only when an engine container is
+		// about to join it. With none (mock mode, or no Docker daemon) the
+		// instance is metadata and an unbacked VPC is nothing to refuse.
+		if h.vpcResolver != nil && vpcID != "" && h.dockerReady.Load() {
 			switch status := h.vpcResolver.VPCNetworkStatus(ctx, vpcID); status {
 			case "", "ok", "shared", "remapped":
 			case "conflict", "unbacked":
