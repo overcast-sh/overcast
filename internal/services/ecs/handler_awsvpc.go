@@ -64,15 +64,52 @@ func validateAwsvpcNetworkConfiguration(td *TaskDefinition, launchType string, n
 	return nil
 }
 
-// resolveAwsvpcPlacement validates that a VPC is launchable for ECS awsvpc tasks/services.
+// validateAwsvpcPlacement checks a service's network configuration when the
+// service is created or updated. That starts nothing, so a VPC with no Docker
+// network is accepted: the scheduler places the tasks later and records a
+// placement failure then, as AWS reports a service whose tasks cannot start.
+func (h *Handler) validateAwsvpcPlacement(
+	ctx context.Context,
+	networkConfiguration *NetworkConfiguration,
+	opName string,
+) *protocol.AWSError {
+	_, aerr := h.placeAwsvpc(ctx, networkConfiguration, opName, placeForService)
+	return aerr
+}
+
+// resolveAwsvpcPlacement places a task that is about to start in its VPC.
 // A VPC is launchable when its network status is ok, shared, or remapped.
-// VPCs with status conflict (strict mode collision) or unbacked (Docker unavailable)
-// are rejected with InvalidParameterException. placement.subnetResolved indicates
-// whether the subnet was successfully resolved to a VPC (vs. synthetic/non-EC2 subnet).
+// A VPC with status conflict (strict mode collision) is rejected with
+// InvalidParameterException, and so is an unbacked one while Docker is running,
+// because its container has no network to join. With no Docker the task is
+// metadata only and an unbacked VPC is accepted. placement.subnetResolved
+// indicates whether the subnet was successfully resolved to a VPC (vs.
+// synthetic/non-EC2 subnet).
 func (h *Handler) resolveAwsvpcPlacement(
 	ctx context.Context,
 	networkConfiguration *NetworkConfiguration,
 	opName string,
+) (awsvpcPlacement, *protocol.AWSError) {
+	return h.placeAwsvpc(ctx, networkConfiguration, opName, placeForTask)
+}
+
+// placementTarget says what is being placed in the VPC.
+type placementTarget int
+
+const (
+	// placeForService is a service definition: nothing starts yet.
+	placeForService placementTarget = iota
+	// placeForTask is a task whose container is about to join the network.
+	placeForTask
+)
+
+// placeAwsvpc is the shared body of validateAwsvpcPlacement and
+// resolveAwsvpcPlacement.
+func (h *Handler) placeAwsvpc(
+	ctx context.Context,
+	networkConfiguration *NetworkConfiguration,
+	opName string,
+	target placementTarget,
 ) (awsvpcPlacement, *protocol.AWSError) {
 	if networkConfiguration == nil {
 		return awsvpcPlacement{}, nil
@@ -121,6 +158,10 @@ func (h *Handler) resolveAwsvpcPlacement(
 		return placement, nil
 	default:
 		placement.subnetResolved = true
+		// An unbacked VPC only matters once a container needs its network.
+		if status == "unbacked" && (target == placeForService || !h.dockerReady.Load()) {
+			return placement, nil
+		}
 		return placement, &protocol.AWSError{
 			Code:       "InvalidParameterException",
 			Message:    fmt.Sprintf("VPC '%s' is not launchable for %s (network status=%s).", vpcID, opName, status),

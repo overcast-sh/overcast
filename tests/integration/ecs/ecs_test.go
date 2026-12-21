@@ -1941,14 +1941,89 @@ func TestRunTask_awsvpc_attachments(t *testing.T) {
 	}
 }
 
-func TestRunTask_awsvpc_unbackedVpcRejected(t *testing.T) {
+// With no container runtime a task is metadata only, so the VPC's missing
+// Docker network is nothing to refuse.
+func TestRunTask_awsvpc_unbackedVpcAcceptedWithoutDocker(t *testing.T) {
+	srv, subnetID := unbackedVPCServer(t)
+	registerAwsvpcTaskDef(t, srv)
+
+	resp := ecsCall(t, srv, "RunTask", map[string]any{
+		"cluster":        "net-cluster",
+		"taskDefinition": "net-task:1",
+		"launchType":     "FARGATE",
+		"networkConfiguration": map[string]any{
+			"awsvpcConfiguration": map[string]any{
+				"subnets": []string{subnetID},
+			},
+		},
+	})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	var result struct {
+		Tasks []struct {
+			Attachments []struct {
+				Type string `json:"type"`
+			} `json:"attachments"`
+		} `json:"tasks"`
+		Failures []any `json:"failures"`
+	}
+	helpers.DecodeJSON(t, resp, &result)
+	if len(result.Tasks) != 1 || len(result.Failures) != 0 {
+		t.Fatalf("expected one task and no failures, got %+v", result)
+	}
+	if len(result.Tasks[0].Attachments) != 1 || result.Tasks[0].Attachments[0].Type != "ElasticNetworkInterface" {
+		t.Fatalf("expected an ENI attachment, got %+v", result.Tasks[0].Attachments)
+	}
+}
+
+// A service in a VPC with no Docker network is valid control-plane state: it
+// is what `terraform apply` creates on a host without Docker.
+func TestCreateService_awsvpc_unbackedVpcAcceptedWithoutDocker(t *testing.T) {
+	srv, subnetID := unbackedVPCServer(t)
+	registerAwsvpcTaskDef(t, srv)
+
+	resp := ecsCall(t, srv, "CreateService", map[string]any{
+		"cluster":        "net-cluster",
+		"serviceName":    "net-svc",
+		"taskDefinition": "net-task:1",
+		"desiredCount":   0,
+		"launchType":     "FARGATE",
+		"networkConfiguration": map[string]any{
+			"awsvpcConfiguration": map[string]any{
+				"subnets":        []string{subnetID},
+				"assignPublicIp": "ENABLED",
+			},
+		},
+	})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+	var result struct {
+		Service struct {
+			ServiceName string `json:"serviceName"`
+			Status      string `json:"status"`
+		} `json:"service"`
+	}
+	helpers.DecodeJSON(t, resp, &result)
+	if result.Service.ServiceName != "net-svc" || result.Service.Status != "ACTIVE" {
+		t.Fatalf("unexpected service %+v", result.Service)
+	}
+}
+
+// unbackedVPCServer is a server with no Docker daemon, a VPC that therefore
+// has no Docker network, one subnet in it, and a cluster.
+func unbackedVPCServer(t *testing.T) (*helpers.TestServer, string) {
+	t.Helper()
 	srv := helpers.NewTestServer(t, helpers.WithMockClock(), helpers.WithEC2VPCStrategy("shared"))
 	vpcID := createVpcForECS(t, srv, "10.42.0.0/16")
 	subnetID := createSubnetForECS(t, srv, vpcID, "10.42.1.0/24")
-
 	cr := ecsCall(t, srv, "CreateCluster", map[string]any{"clusterName": "net-cluster"})
 	helpers.AssertStatus(t, cr, http.StatusOK)
 	cr.Body.Close()
+	return srv, subnetID
+}
+
+func registerAwsvpcTaskDef(t *testing.T, srv *helpers.TestServer) {
+	t.Helper()
 	reg := ecsCall(t, srv, "RegisterTaskDefinition", map[string]any{
 		"family":                  "net-task",
 		"networkMode":             "awsvpc",
@@ -1962,27 +2037,6 @@ func TestRunTask_awsvpc_unbackedVpcRejected(t *testing.T) {
 	})
 	helpers.AssertStatus(t, reg, http.StatusOK)
 	reg.Body.Close()
-
-	resp := ecsCall(t, srv, "RunTask", map[string]any{
-		"cluster":        "net-cluster",
-		"taskDefinition": "net-task:1",
-		"launchType":     "FARGATE",
-		"networkConfiguration": map[string]any{
-			"awsvpcConfiguration": map[string]any{
-				"subnets": []string{subnetID},
-			},
-		},
-	})
-	defer resp.Body.Close()
-	helpers.AssertStatus(t, resp, http.StatusBadRequest)
-	var result struct {
-		Code    string `json:"__type"`
-		Message string `json:"message"`
-	}
-	helpers.DecodeJSON(t, resp, &result)
-	if !strings.Contains(result.Message, "not launchable") || !strings.Contains(result.Message, "unbacked") {
-		t.Fatalf("expected unbacked VPC rejection, got %+v", result)
-	}
 }
 
 func TestRunTask_fargate_missing_networkConfiguration(t *testing.T) {

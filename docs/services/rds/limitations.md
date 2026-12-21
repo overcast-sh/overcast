@@ -152,6 +152,13 @@ Deleting the last member leaves a cluster with no writer. That is a legitimate
 state — CloudFormation deletes a cluster's instances before the cluster itself —
 and the endpoints keep their names and the cluster's own port.
 
+## VPC without a Docker network
+
+With no Docker daemon, or in `mock` mode, `CreateDBInstance` accepts a subnet
+group in a VPC that has no Docker network, because no container joins it. A
+`conflict` VPC is refused either way, and so is an `unbacked` one while Docker runs, with `InvalidVPCNetworkStateFault`. Status values are on
+[VPC backing](../../networking/vpc-backing.md#inspecting-network-state).
+
 ## Related
 
 - [RDS](../rds.md) — quick start and what works

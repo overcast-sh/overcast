@@ -982,7 +982,7 @@ func (h *Handler) createServiceTyped(ctx context.Context, req *createServiceRequ
 	if aerr := validateAwsvpcNetworkConfiguration(td, req.LaunchType, req.NetworkConfiguration); aerr != nil {
 		return nil, aerr
 	}
-	if _, placementErr := h.resolveAwsvpcPlacement(ctx, req.NetworkConfiguration, "awsvpc services"); placementErr != nil {
+	if placementErr := h.validateAwsvpcPlacement(ctx, req.NetworkConfiguration, "awsvpc services"); placementErr != nil {
 		return nil, placementErr
 	}
 	existing, _ := h.store.getService(ctx, clusterName, req.ServiceName)

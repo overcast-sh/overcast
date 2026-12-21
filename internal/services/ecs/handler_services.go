@@ -190,7 +190,7 @@ func (h *Handler) applyServiceUpdate(ctx context.Context, serviceName string, sv
 				newNetCfg = svc.NetworkConfiguration
 			}
 			// Re-validate with any updated NetworkConfiguration during deployment creation.
-			if _, placementErr := h.resolveAwsvpcPlacement(ctx, newNetCfg, "awsvpc services"); placementErr != nil {
+			if placementErr := h.validateAwsvpcPlacement(ctx, newNetCfg, "awsvpc services"); placementErr != nil {
 				return placementErr
 			}
 			newPlatformVersion := req.PlatformVersion
