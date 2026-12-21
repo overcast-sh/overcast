@@ -4980,7 +4980,7 @@
           "operation": "GetKeyRotationStatus",
           "category": "Key rotation",
           "status": "⚠️ Partial",
-          "notes": "`KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"
+          "notes": "`KeyRotationEnabled` is false by default and for asymmetric keys; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"
         },
         {
           "operation": "VerifyMac",
