@@ -1,28 +1,30 @@
-package stepfunctions
+package sdkcall
 
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"reflect"
 	"testing"
 	"time"
 
 	cborlib "github.com/fxamacker/cbor/v2"
+	"github.com/go-chi/chi/v5"
 
 	"github.com/overcast-sh/overcast/internal/awsapi"
 )
 
-func mustResolve(t *testing.T, service, action string) *sdkCall {
+func mustResolve(t *testing.T, service, action string) *Call {
 	t.Helper()
-	call, serr := resolveSDKCall(service, action)
+	call, serr := Resolve(service, action)
 	if serr != nil {
-		t.Fatalf("resolveSDKCall(%s, %s): %s: %s", service, action, serr.name, serr.cause)
+		t.Fatalf("Resolve(%s, %s): %v", service, action, serr)
 	}
 	return call
 }
 
-func TestResolveSDKCall_protocolPreference(t *testing.T) {
+func TestResolve_protocolPreference(t *testing.T) {
 	cases := []struct {
 		service, action string
 		want            awsapi.Protocol
@@ -51,7 +53,7 @@ func TestBuildRequest_rpcv2CBOR(t *testing.T) {
 	call := mustResolve(t, "cloudwatch", "listMetrics")
 
 	// When: its request is built
-	req, err := call.buildRequest(context.Background(), map[string]any{"Namespace": "App", "RecentlyActive": "PT3H"})
+	req, err := call.BuildRequest(context.Background(), map[string]any{"Namespace": "App", "RecentlyActive": "PT3H"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +101,7 @@ func TestBuildRequest_queryFlattening(t *testing.T) {
 			call := mustResolve(t, tc.service, tc.action)
 
 			// When: its request is built
-			req, err := call.buildRequest(context.Background(), tc.params)
+			req, err := call.BuildRequest(context.Background(), tc.params)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -119,7 +121,7 @@ func TestBuildRequest_restBindings(t *testing.T) {
 	call := mustResolve(t, "s3", "putObject")
 
 	// When: its request is built
-	req, err := call.buildRequest(context.Background(), map[string]any{
+	req, err := call.BuildRequest(context.Background(), map[string]any{
 		"Bucket": "b", "Key": "a dir/x+y.txt", "Body": map[string]any{"a": 1.0},
 		"ContentType": "application/json", "Metadata": map[string]any{"colour": "blue"},
 	})
@@ -144,7 +146,7 @@ func TestBuildRequest_missingLabelIsAnError(t *testing.T) {
 	call := mustResolve(t, "lambda", "getFunction")
 
 	// When: its request is built
-	_, err := call.buildRequest(context.Background(), map[string]any{})
+	_, err := call.BuildRequest(context.Background(), map[string]any{})
 
 	// Then: the missing parameter is named
 	if err == nil || err.Error() != "Parameters.FunctionName is required" {
@@ -160,8 +162,8 @@ func TestSDKErrorNames(t *testing.T) {
 		"Route 53": "Route53", "Secrets Manager": "SecretsManager", "ElastiCache": "ElastiCache",
 	}
 	for sdkID, want := range prefixes {
-		if got := sdkErrorPrefix(sdkID); got != want {
-			t.Errorf("sdkErrorPrefix(%q) = %q, want %q", sdkID, got, want)
+		if got := errorPrefix(sdkID); got != want {
+			t.Errorf("errorPrefix(%q) = %q, want %q", sdkID, got, want)
 		}
 	}
 	exceptions := map[string]string{
@@ -170,8 +172,8 @@ func TestSDKErrorNames(t *testing.T) {
 		"EC2ThrottledException": "Ec2ThrottledException", "QueueDoesNotExist": "QueueDoesNotExistException",
 	}
 	for shape, want := range exceptions {
-		if got := sdkExceptionName(shape); got != want {
-			t.Errorf("sdkExceptionName(%q) = %q, want %q", shape, got, want)
+		if got := exceptionName(shape); got != want {
+			t.Errorf("exceptionName(%q) = %q, want %q", shape, got, want)
 		}
 	}
 }
@@ -189,11 +191,35 @@ func TestJavaInstant(t *testing.T) {
 	}
 }
 
-func TestFindSDKOperation_requiresCamelCaseAction(t *testing.T) {
-	if _, ok := findSDKOperation("s3", "getObject"); !ok {
+func TestFind_requiresCamelCaseAction(t *testing.T) {
+	if _, ok := Find("s3", "getObject"); !ok {
 		t.Error("s3:getObject not found")
 	}
-	if _, ok := findSDKOperation("s3", "GetObject"); ok {
+	if _, ok := Find("s3", "GetObject"); ok {
 		t.Error("s3:GetObject resolved; AWS rejects the PascalCase spelling")
+	}
+}
+
+func TestInvoke_startsItsOwnRouteContext(t *testing.T) {
+	// Given: a caller context that still carries the routing state of a
+	// request in flight, with a URL parameter a reused context would expose
+	caller := chi.NewRouteContext()
+	caller.URLParams.Add("stale", "value")
+	ctx := context.WithValue(context.Background(), chi.RouteCtxKey, caller)
+	var seen *chi.Context
+	router := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = chi.RouteContext(r.Context())
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("{}"))
+	})
+
+	// When: the call is invoked
+	if _, err := mustResolve(t, "dynamodb", "listTables").Invoke(ctx, router, "us-east-1", map[string]any{}); err != nil {
+		t.Fatalf("Invoke: %v", err)
+	}
+
+	// Then: the router sees a fresh route context, not the caller's
+	if seen == nil || seen == caller || len(seen.URLParams.Keys) != 0 {
+		t.Fatalf("route context = %+v, want a fresh one distinct from the caller's", seen)
 	}
 }
