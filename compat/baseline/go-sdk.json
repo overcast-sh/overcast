@@ -4079,13 +4079,6 @@
       "suite": "go-sdk",
       "service": "kms",
       "group": "kms-gen-probe",
-      "test": "GetKeyRotationStatus",
-      "status": "unimplemented"
-    },
-    {
-      "suite": "go-sdk",
-      "service": "kms",
-      "group": "kms-gen-probe",
       "test": "GetParametersForImport",
       "status": "unimplemented"
     },

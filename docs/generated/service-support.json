@@ -1,6 +1,6 @@
 {
   "generated_by": "go run -tags dev ./cmd/capgen --write-docs",
-  "total_ops": 1650,
+  "total_ops": 1653,
   "services": [
     {
       "service": "s3",
@@ -4832,14 +4832,14 @@
     {
       "service": "kms",
       "display_name": "KMS",
-      "total_ops": 34,
-      "implemented_ops": 34,
+      "total_ops": 37,
+      "implemented_ops": 37,
       "operations": [
         {
           "operation": "CreateKey",
           "category": "Key lifecycle",
           "status": "⚠️ Partial",
-          "notes": "Symmetric and RSA key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated)"
+          "notes": "Symmetric, RSA_2048 and ECC_NIST_P256/P384/P521 key specs; validates caller-safe custom policies unless bypassed; accepts `Tags`; rejects `Origin` other than `AWS_KMS` and `MultiRegion=true` (not emulated)"
         },
         {
           "operation": "DescribeKey",
@@ -4950,19 +4950,37 @@
           "operation": "Sign",
           "category": "Asymmetric crypto",
           "status": "✅ Supported",
-          "notes": "RSA_2048 keys with all six RSASSA_PSS_* / RSASSA_PKCS1_V1_5_* algorithms, RAW or DIGEST messages; other signing key specs are refused"
+          "notes": "RSA_2048 and ECC_NIST_P256/P384/P521 keys"
         },
         {
           "operation": "Verify",
           "category": "Asymmetric crypto",
           "status": "✅ Supported",
-          "notes": "RSA_2048 keys, every RSASSA algorithm; a signature that does not verify fails with KMSInvalidSignatureException"
+          "notes": "RSA_2048 and ECC_NIST_P256/P384/P521 keys; a signature that does not verify fails with KMSInvalidSignatureException"
         },
         {
           "operation": "GetPublicKey",
           "category": "Asymmetric crypto",
           "status": "✅ Supported",
-          "notes": "Returns DER-encoded public key for RSA keys"
+          "notes": "Returns the DER-encoded SubjectPublicKeyInfo for RSA_2048 and ECC_NIST_P256/P384/P521 keys"
+        },
+        {
+          "operation": "EnableKeyRotation",
+          "category": "Key rotation",
+          "status": "⚠️ Partial",
+          "notes": "Symmetric keys only (asymmetric: UnsupportedOperationException); `RotationPeriodInDays` 90-2560, default 365; the setting is stored but key material is never rotated"
+        },
+        {
+          "operation": "DisableKeyRotation",
+          "category": "Key rotation",
+          "status": "✅ Supported",
+          "notes": "Symmetric keys only"
+        },
+        {
+          "operation": "GetKeyRotationStatus",
+          "category": "Key rotation",
+          "status": "⚠️ Partial",
+          "notes": "`KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"
         },
         {
           "operation": "VerifyMac",

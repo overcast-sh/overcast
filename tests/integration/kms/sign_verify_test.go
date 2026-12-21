@@ -345,9 +345,9 @@ func TestSign_disabledKey(t *testing.T) {
 }
 
 func TestSign_unemulatedSigningKeySpecFailsLoudly(t *testing.T) {
-	// Given: an ECC signing key, whose key pair Overcast does not generate
+	// Given: a secp256k1 signing key, whose key pair Overcast does not generate
 	srv := helpers.NewTestServer(t)
-	keyID := createSigningKey(t, srv, "ECC_NIST_P256", "SIGN_VERIFY")
+	keyID := createSigningKey(t, srv, "ECC_SECG_P256K1", "SIGN_VERIFY")
 
 	// When: it is asked to sign with the algorithm AWS supports for it
 	resp := kmsCall(t, srv, "Sign", map[string]any{

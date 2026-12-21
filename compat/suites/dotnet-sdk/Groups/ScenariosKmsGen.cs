@@ -80,7 +80,6 @@ internal sealed class ScenariosKms : IServiceGroup
         ["kms-gen-key:CancelKeyDeletion"] = TestKmsGenKeyCancelKeyDeletion,
         ["kms-gen-key:ScheduleKeyDeletionFinal"] = TestKmsGenKeyScheduleKeyDeletionFinal,
         ["kms-gen-probe:DescribeCustomKeyStores"] = TestKmsGenProbeDescribeCustomKeyStores,
-        ["kms-gen-probe:GetKeyRotationStatus"] = TestKmsGenProbeGetKeyRotationStatus,
         ["kms-gen-probe:GetParametersForImport"] = TestKmsGenProbeGetParametersForImport,
         ["kms-gen-probe:ListKeyRotations"] = TestKmsGenProbeListKeyRotations,
     };
@@ -1581,29 +1580,6 @@ internal sealed class ScenariosKms : IServiceGroup
         [
             Clause.ResponseField(
                 Check.NonEmpty("$.Truncated")
-            )
-        ],
-    });
-
-    private Task TestKmsGenProbeGetKeyRotationStatus(TestContext t) => GroupKmsGenProbe.RunTestAsync(t, "GetKeyRotationStatus", new ScenarioTest
-    {
-        Call = new ScenarioCall
-        {
-            Op = "GetKeyRotationStatus",
-            Params = "{\"KeyId\":\"00000000-0000-0000-0000-000000000000\"}",
-            Build = b =>
-            {
-                var request = new GetKeyRotationStatusRequest();
-                request.KeyId = "00000000-0000-0000-0000-000000000000";
-                return request;
-            },
-            SendAsync = async request =>
-                await Cl().GetKeyRotationStatusAsync((GetKeyRotationStatusRequest)request),
-        },
-        Assert =
-        [
-            Clause.ResponseField(
-                Check.NonEmpty("$.KeyId")
             )
         ],
     });

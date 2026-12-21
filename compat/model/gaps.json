@@ -712,8 +712,8 @@
       "service": "kms",
       "operation": "DisableKeyRotation",
       "group": "kms-gen-probe",
-      "reason": "never-probe",
-      "detail": "Turns off automatic annual rotation for a live KMS key, which is a control an account's compliance posture is usually built on."
+      "reason": "probe-of-implemented-op",
+      "detail": "DisableKeyRotation is implemented (Supported), so it may not be probed, and no recipe resource gives it a role"
     },
     {
       "service": "kms",
@@ -726,8 +726,8 @@
       "service": "kms",
       "operation": "EnableKeyRotation",
       "group": "kms-gen-probe",
-      "reason": "never-probe",
-      "detail": "Turns on automatic annual rotation for a live KMS key. AWS bills for each key version the rotation creates, and rotation cannot be undone for versions already generated."
+      "reason": "probe-of-implemented-op",
+      "detail": "EnableKeyRotation is implemented (Partial), so it may not be probed, and no recipe resource gives it a role"
     },
     {
       "service": "kms",
@@ -749,6 +749,13 @@
       "group": "kms-gen-probe",
       "reason": "probe-binds-live-resource:KeyId",
       "detail": "GetKeyLastUsage.KeyId would bind to key.id, a value exported from a resource the run owns; a probe calls an operation the emulator does not implement, so against real AWS it would act on that resource for real. Add a curated literal for KeyId to values.json, or leave the operation refused"
+    },
+    {
+      "service": "kms",
+      "operation": "GetKeyRotationStatus",
+      "group": "kms-gen-probe",
+      "reason": "probe-of-implemented-op",
+      "detail": "GetKeyRotationStatus is implemented (Partial), so it may not be probed, and no recipe resource gives it a role"
     },
     {
       "service": "kms",

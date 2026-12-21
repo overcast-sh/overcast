@@ -4079,13 +4079,6 @@
       "suite": "cli",
       "service": "kms",
       "group": "kms-gen-probe",
-      "test": "GetKeyRotationStatus",
-      "status": "unimplemented"
-    },
-    {
-      "suite": "cli",
-      "service": "kms",
-      "group": "kms-gen-probe",
       "test": "GetParametersForImport",
       "status": "unimplemented"
     },

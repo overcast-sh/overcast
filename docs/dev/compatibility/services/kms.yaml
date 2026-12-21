@@ -368,13 +368,13 @@ findings:
     - Only RSA_2048 keys get a key pair; CreateKey accepts RSA_3072/4096, ECC, Ed25519, SM2 and ML-DSA specs with AES material, so Sign/Verify/GetPublicKey on them are refused (#2160 follow-up).
     - Principal existence is not checked against remote AWS accounts; syntactically valid cross-account principals are accepted.
     - AWS::KMS::Key Tags are not applied by CloudFormation (create or update); KMS TagResource exists but the provisioner never dispatches it.
-    - AWS::KMS::Key EnableKeyRotation is not applied by CloudFormation; KMS has no rotation-state operations yet.
+    - AWS::KMS::Key EnableKeyRotation and RotationPeriodInDays are applied through EnableKeyRotation; disabling rotation on update is not dispatched.
   intentionally_partial:
     - EncryptionContext is not bound into the ciphertext envelope — a Decrypt/ReEncrypt with a different context than Encrypt used still succeeds (docs/services/kms.md "Differences from AWS").
     - Key policies are validated and stored but never evaluated on Encrypt/Decrypt/grant calls (docs/services/kms.md "Differences from AWS").
     - Grants are stored and listed but never evaluated to constrain what a grantee may do (docs/services/kms.md "Differences from AWS").
 handoff:
-  start_with: [CreateGrant/grant evaluation, principal existence validation, CloudFormation Tags/EnableKeyRotation]
+  start_with: [CreateGrant/grant evaluation, principal existence validation, CloudFormation Tags]
   do_not_redo:
     [
       CreateKey and PutKeyPolicy lockout-safety validation (#669), CloudFormation KeyPolicy forwarding,
