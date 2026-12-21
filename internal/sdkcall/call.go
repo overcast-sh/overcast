@@ -304,17 +304,26 @@ func splitWordBoundaries(s string) []string {
 	return append(words, string(runes[start:]))
 }
 
-// Member finds the input member a PascalCase parameter names.
+// Member finds the input member a PascalCase parameter names. The API's
+// spelling (DBInstanceIdentifier) matches exactly; the SDKs' spelling, which
+// writes an acronym as a word (DbInstanceIdentifier), matches when no member
+// has that exact name, so a caller written for either works. Matching ignores
+// case rather than re-deriving each SDK's acronym rules.
 func Member(structure *awsshapes.Shape, param string) *awsshapes.Member {
 	if structure == nil {
 		return nil
 	}
+	var loose *awsshapes.Member
 	for _, m := range structure.Members {
-		if Capitalize(m.Name) == param {
+		name := Capitalize(m.Name)
+		if name == param {
 			return m
 		}
+		if loose == nil && strings.EqualFold(name, param) {
+			loose = m
+		}
 	}
-	return nil
+	return loose
 }
 
 // Capitalize upper-cases the first rune of s.

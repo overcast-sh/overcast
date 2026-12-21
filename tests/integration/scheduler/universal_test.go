@@ -107,6 +107,39 @@ func TestSchedule_universalTargetStopsAndStartsRDSInstance(t *testing.T) {
 	assert.Equal(t, "available", rdsInstanceStatus(t, srv, "nightly-db"))
 }
 
+func TestSchedule_universalTargetAcceptsSDKFieldNames(t *testing.T) {
+	// EventBridge Scheduler's universal target takes the SDK's field names
+	// (DbInstanceIdentifier), not the API's (DBInstanceIdentifier); both work.
+	for _, spelling := range []string{"DbInstanceIdentifier", "DBInstanceIdentifier"} {
+		t.Run(spelling, func(t *testing.T) {
+			// Given: an available DB instance and a schedule that stops it
+			srv := helpers.NewTestServer(t, helpers.WithMockClock())
+			resp := rdsQueryForScheduler(t, srv, "CreateDBInstance", url.Values{
+				"DBInstanceIdentifier": {"sdk-db"}, "Engine": {"mysql"},
+				"MasterUsername": {"admin"}, "MasterUserPassword": {"Password1!"},
+			})
+			resp.Body.Close()
+			helpers.AssertStatus(t, resp, http.StatusOK)
+			srv.AdvanceClock(time.Second)
+			require.Equal(t, "available", rdsInstanceStatus(t, srv, "sdk-db"))
+
+			createScheduleWithTarget(t, srv, "sdk-stop", map[string]any{
+				"Arn":     "arn:aws:scheduler:::aws-sdk:rds:stopDBInstance",
+				"RoleArn": "arn:aws:iam::000000000000:role/scheduler",
+				"Input":   `{"` + spelling + `":"sdk-db"}`,
+			})
+
+			// When: the schedule fires
+			fireOnce(t, srv)
+
+			// Then: the instance is stopped
+			waitFor(t, "the instance to leave available", func() bool {
+				return rdsInstanceStatus(t, srv, "sdk-db") != "available"
+			})
+		})
+	}
+}
+
 func TestSchedule_universalTargetScalesECSServiceToZero(t *testing.T) {
 	// Given: an ECS service running two tasks and a schedule that scales it to zero
 	srv := helpers.NewTestServer(t, helpers.WithMockClock())
