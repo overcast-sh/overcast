@@ -2,6 +2,7 @@ package kms_test
 
 import (
 	"net/http"
+	"reflect"
 	"testing"
 
 	cborlib "github.com/fxamacker/cbor/v2"
@@ -102,4 +103,73 @@ func TestRPCv2CBOR_DescribeKey_accountIDAndCustomerMasterKeySpec(t *testing.T) {
 		t.Fatalf("decode CBOR DescribeKey response: %v", err)
 	}
 	assertAccountAndDeprecatedKeySpec(t, "DescribeKey (CBOR)", out.KeyMetadata, "SYMMETRIC_DEFAULT")
+}
+
+// Per the AWS API Reference (API_KeyMetadata.html), KeyMetadata lists the
+// algorithms a key supports: SigningAlgorithms for SIGN_VERIFY keys,
+// EncryptionAlgorithms for ENCRYPT_DECRYPT keys and KeyAgreementAlgorithms for
+// KEY_AGREEMENT keys, and the other two are absent (#2396). GetPublicKey
+// reports the same lists for the same key.
+func TestKeyMetadata_algorithmsFollowKeySpecAndUsage(t *testing.T) {
+	rsaSigning := []any{
+		"RSASSA_PSS_SHA_256", "RSASSA_PSS_SHA_384", "RSASSA_PSS_SHA_512",
+		"RSASSA_PKCS1_V1_5_SHA_256", "RSASSA_PKCS1_V1_5_SHA_384", "RSASSA_PKCS1_V1_5_SHA_512",
+	}
+	cases := []struct {
+		name, keySpec, keyUsage string
+		field                   string
+		want                    []any
+	}{
+		{"p256 signing", "ECC_NIST_P256", "SIGN_VERIFY", "SigningAlgorithms", []any{"ECDSA_SHA_256"}},
+		{"p384 signing", "ECC_NIST_P384", "SIGN_VERIFY", "SigningAlgorithms", []any{"ECDSA_SHA_384"}},
+		{"p521 signing", "ECC_NIST_P521", "SIGN_VERIFY", "SigningAlgorithms", []any{"ECDSA_SHA_512"}},
+		{"secp256k1 signing", "ECC_SECG_P256K1", "SIGN_VERIFY", "SigningAlgorithms", []any{"ECDSA_SHA_256"}},
+		{"rsa signing", "RSA_2048", "SIGN_VERIFY", "SigningAlgorithms", rsaSigning},
+		{"rsa encryption", "RSA_2048", "ENCRYPT_DECRYPT", "EncryptionAlgorithms", []any{"RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"}},
+		{"symmetric encryption", "SYMMETRIC_DEFAULT", "ENCRYPT_DECRYPT", "EncryptionAlgorithms", []any{"SYMMETRIC_DEFAULT"}},
+		{"p256 key agreement", "ECC_NIST_P256", "KEY_AGREEMENT", "KeyAgreementAlgorithms", []any{"ECDH"}},
+	}
+	all := []string{"SigningAlgorithms", "EncryptionAlgorithms", "KeyAgreementAlgorithms"}
+	check := func(t *testing.T, op string, meta map[string]any, field string, want []any) {
+		t.Helper()
+		for _, f := range all {
+			got, present := meta[f]
+			switch {
+			case f == field && !reflect.DeepEqual(got, want):
+				t.Errorf("%s: %s = %v, want %v", op, f, got, want)
+			case f != field && present:
+				t.Errorf("%s: %s = %v, want it absent for a %s key", op, f, got, field)
+			}
+		}
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Given: a key of this spec and usage
+			srv := helpers.NewTestServer(t)
+			created := keyMetadataOf(t, kmsCall(t, srv, "CreateKey", map[string]any{
+				"KeySpec": tc.keySpec, "KeyUsage": tc.keyUsage,
+			}))
+			keyID, _ := created["KeyId"].(string)
+
+			// When: it is described
+			described := keyMetadataOf(t, kmsCall(t, srv, "DescribeKey", map[string]any{"KeyId": keyID}))
+
+			// Then: CreateKey and DescribeKey list only the algorithms for its usage
+			check(t, "CreateKey", created, tc.field, tc.want)
+			check(t, "DescribeKey", described, tc.field, tc.want)
+
+			// And: GetPublicKey agrees, for the keys that have a public half
+			// (no key material is generated for ECC_SECG_P256K1 yet, so it has no
+			// public key to fetch).
+			if tc.keySpec == "SYMMETRIC_DEFAULT" || tc.keySpec == "ECC_SECG_P256K1" {
+				return
+			}
+			resp := kmsCall(t, srv, "GetPublicKey", map[string]any{"KeyId": keyID})
+			defer resp.Body.Close()
+			helpers.AssertStatus(t, resp, http.StatusOK)
+			var pub map[string]any
+			decodeJSON(t, resp, &pub)
+			check(t, "GetPublicKey", pub, tc.field, tc.want)
+		})
+	}
 }

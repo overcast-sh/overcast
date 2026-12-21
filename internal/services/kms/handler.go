@@ -126,6 +126,11 @@ type keyMetadataWire struct {
 	Origin                string    `json:"Origin" cbor:"Origin"`
 	MultiRegion           bool      `json:"MultiRegion" cbor:"MultiRegion"`
 	XksKeyConfiguration   *struct{} `json:"XksKeyConfiguration,omitempty" cbor:"XksKeyConfiguration,omitempty"`
+
+	// The algorithm lists are present only for the usage they belong to (#2396).
+	SigningAlgorithms      []string `json:"SigningAlgorithms,omitempty" cbor:"SigningAlgorithms,omitempty"`
+	EncryptionAlgorithms   []string `json:"EncryptionAlgorithms,omitempty" cbor:"EncryptionAlgorithms,omitempty"`
+	KeyAgreementAlgorithms []string `json:"KeyAgreementAlgorithms,omitempty" cbor:"KeyAgreementAlgorithms,omitempty"`
 }
 
 func (h *Handler) toMeta(k *Key) keyMetadataWire {
@@ -144,6 +149,7 @@ func (h *Handler) toMeta(k *Key) keyMetadataWire {
 		Origin:                "AWS_KMS",
 		MultiRegion:           false,
 	}
+	m.SigningAlgorithms, m.EncryptionAlgorithms, m.KeyAgreementAlgorithms = keyAlgorithms(k.KeySpec, k.KeyUsage)
 	if k.DeletionDate != nil {
 		m.DeletionDate = float64(k.DeletionDate.UnixMilli()) / 1000.0
 	}
