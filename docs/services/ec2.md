@@ -107,7 +107,7 @@ equivalents — while a filter that matches nothing still answers `200`. See
 
 ## Operations
 
-All 79 listed operations are implemented.
+All 81 listed operations are implemented.
 Per-operation status, notes and AWS API links: [EC2 / VPC operations](ec2/operations.md).
 
 <!-- END overcast:capabilities -->

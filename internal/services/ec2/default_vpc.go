@@ -179,12 +179,10 @@ func (h *Handler) seedDefaultVPC(ctx context.Context) (*VPC, *protocol.AWSError)
 	// The default security group. Unenforced, as every security group is here,
 	// but its absence is visible: a stack that references the default group by
 	// lookup would find nothing.
-	if aerr := h.store.putSecurityGroup(ctx, &SecurityGroup{
-		GroupID:     fmt.Sprintf("sg-%s", shortID()),
-		GroupName:   "default",
-		Description: "default VPC security group",
-		VpcID:       vpc.VpcID,
-	}); aerr != nil {
+	if aerr := h.putDefaultSecurityGroup(ctx, vpc.VpcID); aerr != nil {
+		return nil, aerr
+	}
+	if aerr := h.putDefaultNetworkAcl(ctx, vpc.VpcID); aerr != nil {
 		return nil, aerr
 	}
 

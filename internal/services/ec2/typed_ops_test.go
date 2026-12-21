@@ -25,7 +25,7 @@ var ec2Ops = []string{
 	"CreateRoute", "DeleteRoute",
 	"AssociateRouteTable", "DisassociateRouteTable",
 	"CreateInternetGateway", "DescribeInternetGateways", "DeleteInternetGateway",
-	"AttachInternetGateway", "DetachInternetGateway",
+	"DescribeNetworkAcls", "AttachInternetGateway", "DetachInternetGateway",
 	"CreateVpcPeeringConnection", "AcceptVpcPeeringConnection",
 	"DescribeVpcPeeringConnections", "DeleteVpcPeeringConnection",
 	"CreateTags", "DeleteTags", "DescribeTags",

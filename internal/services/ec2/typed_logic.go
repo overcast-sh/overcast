@@ -238,6 +238,11 @@ type createIGWReq struct {
 	TagSpecifications []ec2TagSpecification `json:"TagSpecification"`
 }
 
+type describeNetworkAclsReq struct {
+	NetworkAclIDs []string    `json:"NetworkAclId"`
+	Filters       []ec2Filter `json:"Filter"`
+}
+
 type describeIGWsReq struct {
 	InternetGatewayIDs []string    `json:"InternetGatewayId"`
 	Filters            []ec2Filter `json:"Filter"`
@@ -343,6 +348,8 @@ type modifyVpcAttributeReq struct {
 	VpcID              string                 `json:"VpcId"`
 	EnableDnsSupport   *ec2AttributeBoolValue `json:"EnableDnsSupport"`
 	EnableDnsHostnames *ec2AttributeBoolValue `json:"EnableDnsHostnames"`
+
+	EnableNetworkAddressUsageMetrics *ec2AttributeBoolValue `json:"EnableNetworkAddressUsageMetrics"`
 }
 
 type describeVpcAttributeReq struct {
@@ -1047,6 +1054,9 @@ func (h *Handler) deleteVpcTyped(ctx context.Context, req *deleteVpcReq) (*delet
 		return nil, aerr
 	}
 	if aerr := h.deleteRouteTablesForVPC(ctx, req.VpcID); aerr != nil {
+		return nil, aerr
+	}
+	if aerr := h.deleteDefaultsForVPC(ctx, req.VpcID); aerr != nil {
 		return nil, aerr
 	}
 	h.forgetVPCNetwork(ctx, vpc)
@@ -1826,6 +1836,10 @@ func (h *Handler) createIGWTyped(ctx context.Context, req *createIGWReq) (*creat
 	}, nil
 }
 
+func (h *Handler) describeNetworkAclsTyped(ctx context.Context, req *describeNetworkAclsReq) (*xmlDescribeNetworkAclsResponse, *protocol.AWSError) {
+	return h.describeNetworkAcls(ctx, typedQuery(req.NetworkAclIDs, req.Filters))
+}
+
 func (h *Handler) describeIGWsTyped(ctx context.Context, req *describeIGWsReq) (*xmlDescribeInternetGatewaysResponse, *protocol.AWSError) {
 	return h.describeInternetGateways(ctx, typedQuery(req.InternetGatewayIDs, req.Filters))
 }
@@ -2288,6 +2302,10 @@ func (h *Handler) modifyVpcAttributeTyped(ctx context.Context, req *modifyVpcAtt
 	}
 	if req.EnableDnsHostnames != nil {
 		vpc.EnableDnsHostnames = req.EnableDnsHostnames.Value
+		changed = true
+	}
+	if req.EnableNetworkAddressUsageMetrics != nil {
+		vpc.EnableNetworkAddressUsageMetrics = req.EnableNetworkAddressUsageMetrics.Value
 		changed = true
 	}
 	if changed {

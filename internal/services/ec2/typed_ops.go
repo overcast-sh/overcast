@@ -41,6 +41,7 @@ func (h *Handler) typedOps() map[string]op.Operation {
 		"DisassociateRouteTable":        op.NewTyped[disassociateRouteTableReq, disassociateRouteTableResp]("DisassociateRouteTable", h.disassociateRouteTableTyped),
 		"CreateInternetGateway":         op.NewTyped[createIGWReq, createIGWResp]("CreateInternetGateway", h.createIGWTyped),
 		"DescribeInternetGateways":      op.NewTyped("DescribeInternetGateways", h.describeIGWsTyped),
+		"DescribeNetworkAcls":           op.NewTyped("DescribeNetworkAcls", h.describeNetworkAclsTyped),
 		"DeleteInternetGateway":         op.NewTyped[deleteIGWReq, deleteIGWResp]("DeleteInternetGateway", h.deleteIGWTyped),
 		"AttachInternetGateway":         op.NewTyped[attachIGWReq, attachIGWResp]("AttachInternetGateway", h.attachIGWTyped),
 		"DetachInternetGateway":         op.NewTyped[detachIGWReq, detachIGWResp]("DetachInternetGateway", h.detachIGWTyped),

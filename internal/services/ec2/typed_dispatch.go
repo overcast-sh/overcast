@@ -74,6 +74,7 @@ var ec2TypedOps = map[string]bool{
 	"DescribeInstanceTypes":         true,
 	"DescribeInstances":             true,
 	"DescribeInternetGateways":      true,
+	"DescribeNetworkAcls":           true,
 	"DescribeKeyPairs":              true,
 	"DescribeNatGateways":           true,
 	"DescribeNetworkInterfaces":     true,

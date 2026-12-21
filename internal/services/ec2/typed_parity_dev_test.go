@@ -141,6 +141,14 @@ func parityCases() map[string][]parityCase {
 			{name: "unknown-id", params: indexedParams("InternetGatewayId", "igw-00000000")},
 			{name: "malformed-id", params: indexedParams("InternetGatewayId", "not-an-id")},
 		},
+		"DescribeNetworkAcls": {
+			{name: "all", params: url.Values{}},
+			{name: "by-id", params: indexedParams("NetworkAclId", aclParity)},
+			{name: "by-default", params: filterParams("default", "true")},
+			{name: "unknown-filter", params: unknown},
+			{name: "unknown-id", params: indexedParams("NetworkAclId", "acl-00000000")},
+			{name: "malformed-id", params: indexedParams("NetworkAclId", "not-an-id")},
+		},
 		"DescribeVpcPeeringConnections": {
 			{name: "all", params: url.Values{}},
 			{name: "by-id", params: indexedParams("VpcPeeringConnectionId", pcxParity)},
@@ -291,6 +299,8 @@ const (
 
 	igwParity = "igw-000000a0"
 
+	aclParity = "acl-000000a0"
+
 	eniParity = "eni-000000a0"
 
 	pcxParity = "pcx-000000a0"
@@ -375,6 +385,7 @@ func seedParityFixture(t *testing.T, h *Handler) {
 		InternetGatewayID: igwParity,
 		Attachments:       []IGWAttachment{{VpcID: vpcParityA, State: "attached"}},
 	}))
+	fail("putNetworkAcl", h.store.putNetworkAcl(ctx, &NetworkAcl{NetworkAclID: aclParity, VpcID: vpcParityA, IsDefault: true}))
 	fail("putIGW other", h.store.putInternetGateway(ctx, &InternetGateway{InternetGatewayID: "igw-parity-detached"}))
 
 	fail("putPeering", h.store.putVpcPeeringConnection(ctx, &VpcPeeringConnection{

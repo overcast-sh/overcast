@@ -52,6 +52,7 @@ const (
 	nsPlacements             = "ec2:placements"
 	nsLaunchTemplates        = "ec2:launch-templates"
 	nsLaunchTemplateVersions = "ec2:launch-template-versions"
+	nsNetworkAcls            = "ec2:network-acls"
 )
 
 // VPC represents an EC2 VPC resource.
@@ -112,6 +113,10 @@ type VPC struct {
 	// also given a public DNS hostname. Real AWS defaults this to false for
 	// VPCs created via CreateVpc, and true for the account's default VPC.
 	EnableDnsHostnames bool `json:"EnableDnsHostnames"`
+
+	// EnableNetworkAddressUsageMetrics turns on Network Address Usage
+	// metrics for the VPC. Real AWS defaults it to false.
+	EnableNetworkAddressUsageMetrics bool `json:"EnableNetworkAddressUsageMetrics,omitempty"`
 
 	// EgressNetworkID, EgressNetworkName and EgressCidrBlock describe the
 	// VPC's egress network under OVERCAST_VPC_EGRESS=routed: the routable
@@ -1383,4 +1388,50 @@ func (s *ec2Store) deleteLaunchTemplate(ctx context.Context, templateID string) 
 		return protocol.Wrap(protocol.ErrInternalError, err)
 	}
 	return s.deleteTags(ctx, templateID)
+}
+
+// ── Network ACLs ─────────────────────────────────────────────────────────────
+
+// NetworkAcl is a VPC's network ACL. Only the default one, created with the
+// VPC, exists: its entries are AWS's two rules per direction (allow all at 100,
+// deny all at 32767) and it is associated with every subnet of the VPC, which
+// describeNetworkAcls reports from the subnets rather than storing.
+type NetworkAcl struct {
+	NetworkAclID string `json:"NetworkAclId"`
+	VpcID        string `json:"VpcId"`
+	IsDefault    bool   `json:"IsDefault"`
+}
+
+func (s *ec2Store) putNetworkAcl(ctx context.Context, acl *NetworkAcl) *protocol.AWSError {
+	raw, err := json.Marshal(acl)
+	if err != nil {
+		return protocol.Wrap(protocol.ErrInternalError, err)
+	}
+	if err := s.store.Set(ctx, nsNetworkAcls, serviceutil.RegionKey(s.region(ctx), acl.NetworkAclID), string(raw)); err != nil {
+		return protocol.Wrap(protocol.ErrInternalError, err)
+	}
+	return nil
+}
+
+func (s *ec2Store) listNetworkAcls(ctx context.Context) ([]*NetworkAcl, *protocol.AWSError) {
+	pairs, err := s.store.Scan(ctx, nsNetworkAcls, serviceutil.RegionKey(s.region(ctx), ""))
+	if err != nil {
+		return nil, protocol.Wrap(protocol.ErrInternalError, err)
+	}
+	acls := make([]*NetworkAcl, 0, len(pairs))
+	for _, p := range pairs {
+		var acl NetworkAcl
+		if err := json.Unmarshal([]byte(p.Value), &acl); err != nil {
+			continue
+		}
+		acls = append(acls, &acl)
+	}
+	return acls, nil
+}
+
+func (s *ec2Store) deleteNetworkAcl(ctx context.Context, id string) *protocol.AWSError {
+	if err := s.store.Delete(ctx, nsNetworkAcls, serviceutil.RegionKey(s.region(ctx), id)); err != nil {
+		return protocol.Wrap(protocol.ErrInternalError, err)
+	}
+	return nil
 }

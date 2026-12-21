@@ -22,7 +22,7 @@
 | AppSync     | 81  | Full CRUD, GraphQL execution (NONE/HTTP/Lambda/DynamoDB), CloudFormation/CDK provisioning, merged APIs, Events API, channel namespaces |
 | CloudFront  | 88  | Distribution CRUD, invalidations, OAC/OAI, cache policies, CloudFront Functions, key groups, field-level encrypt |
 | Cognito     | 70  | User Pools + Clients, Users, Auth flows, TOTP MFA, Groups, RS256 JWT + JWKS endpoint                             |
-| EC2 / VPC   | 79  | Instances, VPCs, subnets, security groups, key pairs, route tables, IGWs, VPC peering                            |
+| EC2 / VPC   | 81  | Instances, VPCs, subnets, security groups, key pairs, route tables, IGWs, VPC peering                            |
 | SNS         | 30  | Topics, subscriptions (SQS/email), Publish/PublishBatch, FilterPolicy message filtering                          |
 | Step Functions | 37 | Whole API plus a real ASL interpreter for JSONPath and JSONata: all eight state types, concurrent Parallel/Map, distributed Map with map runs, variables, Retry/Catch, callbacks and activities, redrive, TestState, optimized and aws-sdk integrations |
 
@@ -75,7 +75,7 @@
 | AppSync         | 81  |
 | CloudFront      | 88  |
 | Cognito         | 70  |
-| EC2 / VPC       | 79  |
+| EC2 / VPC       | 81  |
 | SNS             | 30  |
 | Step Functions  | 37  |
 | IAM             | 74  |
