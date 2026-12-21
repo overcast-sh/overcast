@@ -24,6 +24,7 @@ type createClusterRequest struct {
 
 type describeClustersRequest struct {
 	Clusters []string `json:"clusters" cbor:"clusters"`
+	Include  []string `json:"include" cbor:"include"`
 }
 
 type deleteClusterRequest struct {
@@ -234,6 +235,7 @@ type deleteServiceRequest struct {
 type describeServicesRequest struct {
 	Cluster  string   `json:"cluster" cbor:"cluster"`
 	Services []string `json:"services" cbor:"services"`
+	Include  []string `json:"include" cbor:"include"`
 }
 
 type listServicesRequest struct {
@@ -391,6 +393,12 @@ type registerTaskDefinitionResponse struct {
 
 type describeTaskDefinitionResponse struct {
 	TaskDefinition TaskDefinition `json:"taskDefinition" cbor:"taskDefinition"`
+	Tags           []Tag          `json:"tags,omitempty" cbor:"tags,omitempty"`
+}
+
+type describeTaskDefinitionRequest struct {
+	TaskDefinition string   `json:"taskDefinition" cbor:"taskDefinition"`
+	Include        []string `json:"include" cbor:"include"`
 }
 
 type listTaskDefinitionsResponse struct {
@@ -603,7 +611,11 @@ func (h *Handler) describeClustersTyped(ctx context.Context, req *describeCluste
 		if aerr := h.refreshClusterCounts(ctx, c); aerr != nil {
 			return nil, aerr
 		}
-		found = append(found, *c)
+		if includesTags(req.Include) {
+			found = append(found, h.withClusterTags(ctx, *c))
+		} else {
+			found = append(found, *c)
+		}
 	}
 	return &describeClustersResponse{Clusters: found, Failures: failures}, nil
 }
@@ -724,7 +736,7 @@ func (h *Handler) registerTaskDefinitionTyped(ctx context.Context, req *register
 	return &registerTaskDefinitionResponse{TaskDefinition: *td}, nil
 }
 
-func (h *Handler) describeTaskDefinitionTyped(ctx context.Context, req *taskDefinitionRefRequest) (*describeTaskDefinitionResponse, *protocol.AWSError) {
+func (h *Handler) describeTaskDefinitionTyped(ctx context.Context, req *describeTaskDefinitionRequest) (*describeTaskDefinitionResponse, *protocol.AWSError) {
 	if req.TaskDefinition == "" {
 		return nil, &protocol.AWSError{
 			Code: "ClientException", Message: "taskDefinition is required.", HTTPStatus: http.StatusBadRequest,
@@ -741,7 +753,11 @@ func (h *Handler) describeTaskDefinitionTyped(ctx context.Context, req *taskDefi
 	if aerr != nil {
 		return nil, aerr
 	}
-	return &describeTaskDefinitionResponse{TaskDefinition: *td}, nil
+	resp := &describeTaskDefinitionResponse{TaskDefinition: *td}
+	if includesTags(req.Include) {
+		resp.Tags = tagList(h.resourceTags(ctx, td.TaskDefinitionArn))
+	}
+	return resp, nil
 }
 
 func (h *Handler) listTaskDefinitionsTyped(ctx context.Context, req *listTaskDefinitionsRequest) (*listTaskDefinitionsResponse, *protocol.AWSError) {
@@ -1071,7 +1087,11 @@ func (h *Handler) describeServicesTyped(ctx context.Context, req *describeServic
 			continue
 		}
 		h.refreshServiceCounts(ctx, clusterName, svc)
-		found = append(found, svc.forWire())
+		wire := svc.forWire()
+		if includesTags(req.Include) {
+			wire = h.withServiceTags(ctx, wire)
+		}
+		found = append(found, wire)
 	}
 	return &describeServicesResponse{Services: found, Failures: failures}, nil
 }

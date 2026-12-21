@@ -291,11 +291,16 @@ func (h *Handler) drainServiceRecord(ctx context.Context, cluster, service strin
 	// Reconcile: stop all tasks. Outside the lock — reconcile takes it.
 	h.reconcile(ctx, clusterName, serviceName)
 
-	// Re-read with updated counts.
-	if svc, _ := h.store.getService(ctx, clusterName, serviceName); svc != nil {
-		return svc, nil
+	// Re-read with updated counts. DeleteService answers DRAINING even when
+	// the reconcile above already stopped the last task and the service is
+	// INACTIVE by the time of the next Describe, as on AWS.
+	svc, _ := h.store.getService(ctx, clusterName, serviceName)
+	if svc == nil {
+		svc = edited
 	}
-	return edited, nil
+	reply := *svc
+	reply.Status = "DRAINING"
+	return &reply, nil
 }
 
 // DescribeServices handles AmazonEC2ContainerServiceV20141113.DescribeServices.
@@ -303,6 +308,7 @@ func (h *Handler) DescribeServices(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Cluster  string   `json:"cluster"`
 		Services []string `json:"services"`
+		Include  []string `json:"include"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -334,7 +340,11 @@ func (h *Handler) DescribeServices(w http.ResponseWriter, r *http.Request) {
 
 		// Recount from actual tasks for accuracy.
 		h.refreshServiceCounts(r.Context(), clusterName, svc)
-		found = append(found, svc.forWire())
+		wire := svc.forWire()
+		if includesTags(req.Include) {
+			wire = h.withServiceTags(r.Context(), wire)
+		}
+		found = append(found, wire)
 	}
 
 	// Headers must be set before the body is written; late mutation only
@@ -615,6 +625,13 @@ func (h *Handler) refreshServiceCounts(ctx context.Context, clusterName string, 
 	// during a rollout it is running the new tasks and the old ones together.
 	svc.RunningCount = running
 	svc.PendingCount = pending
+	// A deleted service is INACTIVE once its last task has stopped. Deciding it
+	// here, from the counts, rather than once at DeleteService, keeps it level-
+	// triggered: whichever reconcile or read first sees no tasks left finishes
+	// the delete, including for a service already stuck DRAINING in the store.
+	if svc.Status == "DRAINING" && running == 0 && pending == 0 {
+		svc.Status = "INACTIVE"
+	}
 	for i := range svc.Deployments {
 		c := byDeployment[svc.Deployments[i].ID]
 		if c == nil {

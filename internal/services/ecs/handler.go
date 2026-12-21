@@ -312,6 +312,7 @@ func (h *Handler) CreateCluster(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) DescribeClusters(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Clusters []string `json:"clusters"`
+		Include  []string `json:"include"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -337,7 +338,11 @@ func (h *Handler) DescribeClusters(w http.ResponseWriter, r *http.Request) {
 			protocol.WriteJSONError(w, r, aerr)
 			return
 		}
-		found = append(found, *c)
+		if includesTags(req.Include) {
+			found = append(found, h.withClusterTags(r.Context(), *c))
+		} else {
+			found = append(found, *c)
+		}
 	}
 	protocol.WriteAWSJSON(w, r, http.StatusOK, map[string]any{
 		"clusters": found,
@@ -559,7 +564,8 @@ func (h *Handler) prewarmTaskImages(td *TaskDefinition) {
 // DescribeTaskDefinition handles AmazonEC2ContainerServiceV20141113.DescribeTaskDefinition.
 func (h *Handler) DescribeTaskDefinition(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		TaskDefinition string `json:"taskDefinition"`
+		TaskDefinition string   `json:"taskDefinition"`
+		Include        []string `json:"include"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -585,7 +591,11 @@ func (h *Handler) DescribeTaskDefinition(w http.ResponseWriter, r *http.Request)
 		protocol.WriteJSONError(w, r, aerr)
 		return
 	}
-	protocol.WriteAWSJSON(w, r, http.StatusOK, map[string]any{"taskDefinition": td}, "application/x-amz-json-1.1")
+	body := map[string]any{"taskDefinition": td}
+	if includesTags(req.Include) {
+		body["tags"] = tagList(h.resourceTags(r.Context(), td.TaskDefinitionArn))
+	}
+	protocol.WriteAWSJSON(w, r, http.StatusOK, body, "application/x-amz-json-1.1")
 }
 
 // ListTaskDefinitions handles AmazonEC2ContainerServiceV20141113.ListTaskDefinitions.
