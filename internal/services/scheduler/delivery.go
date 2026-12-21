@@ -209,8 +209,8 @@ func (s *Service) deadLetter(ctx context.Context, dlqARN string, payload []byte)
 // EventBridge rule targets read the field the same way.
 func deliveryAttempts(target scheduleTarget) int {
 	retries := 0
-	if target.RetryPolicy != nil && target.RetryPolicy.MaximumRetryAttempts > 0 {
-		retries = target.RetryPolicy.MaximumRetryAttempts
+	if target.RetryPolicy != nil && target.RetryPolicy.MaximumRetryAttempts != nil && *target.RetryPolicy.MaximumRetryAttempts > 0 {
+		retries = *target.RetryPolicy.MaximumRetryAttempts
 	}
 	attempts := retries + 1
 	if attempts > maxDeliveryAttempts {
@@ -223,10 +223,10 @@ func deliveryAttempts(target scheduleTarget) int {
 // giving up on it, or 0 when the target sets no limit. AWS's field minimum is
 // 60 seconds and its default is 24 hours.
 func maximumEventAge(target scheduleTarget) time.Duration {
-	if target.RetryPolicy == nil || target.RetryPolicy.MaximumEventAgeInSeconds <= 0 {
+	if target.RetryPolicy == nil || target.RetryPolicy.MaximumEventAgeInSeconds == nil || *target.RetryPolicy.MaximumEventAgeInSeconds <= 0 {
 		return 0
 	}
-	return time.Duration(target.RetryPolicy.MaximumEventAgeInSeconds) * time.Second
+	return time.Duration(*target.RetryPolicy.MaximumEventAgeInSeconds) * time.Second
 }
 
 // deadLetterARN returns the schedule's configured dead-letter queue ARN, if any.

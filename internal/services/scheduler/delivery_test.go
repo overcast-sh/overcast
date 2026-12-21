@@ -224,7 +224,7 @@ func TestFire_retriesUpToMaximumRetryAttempts(t *testing.T) {
 	// When: the schedule fires
 	fireSchedule(s, scheduleTarget{
 		Arn:         "arn:aws:sqs:us-east-1:000000000000:missing",
-		RetryPolicy: &retryPolicy{MaximumRetryAttempts: 2},
+		RetryPolicy: &retryPolicy{MaximumRetryAttempts: intPtr(2)},
 	})
 
 	// Then: the delivery was attempted once plus the configured retries
@@ -242,7 +242,7 @@ func TestFire_retryAttemptsAreCapped(t *testing.T) {
 	// When: the schedule fires
 	fireSchedule(s, scheduleTarget{
 		Arn:         "arn:aws:sqs:us-east-1:000000000000:missing",
-		RetryPolicy: &retryPolicy{MaximumRetryAttempts: 185},
+		RetryPolicy: &retryPolicy{MaximumRetryAttempts: intPtr(185)},
 	})
 
 	// Then: the attempt count stops at the emulator's ceiling
@@ -278,7 +278,7 @@ func TestFire_stopsRetryingPastMaximumEventAge(t *testing.T) {
 	// When: the schedule fires
 	fireSchedule(s, scheduleTarget{
 		Arn:         "arn:aws:sqs:us-east-1:000000000000:missing",
-		RetryPolicy: &retryPolicy{MaximumRetryAttempts: 5, MaximumEventAgeInSeconds: 60},
+		RetryPolicy: &retryPolicy{MaximumRetryAttempts: intPtr(5), MaximumEventAgeInSeconds: intPtr(60)},
 	})
 
 	// Then: retrying stops as soon as the payload is older than the budget
@@ -450,3 +450,61 @@ func TestFire_universalTargetCallsTheActionWithTheInput(t *testing.T) {
 		t.Errorf("request body = %q", calls[0].Body)
 	}
 }
+
+func TestRetryPolicy_zeroAttemptsSurvivesTheWire(t *testing.T) {
+	// Given: a policy that sets MaximumRetryAttempts to an explicit 0
+	zero, age := 0, 86400
+	raw, err := json.Marshal(retryPolicy{MaximumRetryAttempts: &zero, MaximumEventAgeInSeconds: &age})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Then: the 0 is written, not dropped as an absent value
+	if got := string(raw); !strings.Contains(got, `"MaximumRetryAttempts":0`) {
+		t.Fatalf("encoded %s, want MaximumRetryAttempts 0 present", got)
+	}
+	var back retryPolicy
+	if err := json.Unmarshal([]byte(`{"MaximumEventAgeInSeconds":86400}`), &back); err != nil {
+		t.Fatal(err)
+	}
+	if back.MaximumRetryAttempts != nil {
+		t.Fatalf("an absent MaximumRetryAttempts decoded as %d", *back.MaximumRetryAttempts)
+	}
+	if got := deliveryAttempts(scheduleTarget{RetryPolicy: &retryPolicy{MaximumRetryAttempts: &zero}}); got != 1 {
+		t.Fatalf("MaximumRetryAttempts 0 attempts %d times, want 1", got)
+	}
+}
+
+func TestSchedule_timestampsAreEpochSeconds(t *testing.T) {
+	// Given: a schedule created at a known instant
+	ts := awsTime{time.Date(2026, 12, 21, 5, 45, 49, 389_000_000, time.UTC)}
+	start := ts
+	raw, err := json.Marshal(Schedule{Name: "s", CreationDate: ts, LastModificationDate: ts, StartDate: &start})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Then: every timestamp is a JSON number of epoch seconds, as restJson1 writes it
+	var got map[string]any
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"CreationDate", "LastModificationDate", "StartDate"} {
+		if v, ok := got[k].(float64); !ok || v != 1797831949.389 {
+			t.Errorf("%s = %#v, want number 1797831949.389", k, got[k])
+		}
+	}
+
+	// And: a request may send a number or, as earlier versions stored, an RFC 3339 string
+	for _, in := range []string{`1797831949.389`, `"2026-12-21T05:45:49.389Z"`} {
+		var back awsTime
+		if err := json.Unmarshal([]byte(in), &back); err != nil {
+			t.Fatalf("decode %s: %v", in, err)
+		}
+		if back.UnixMilli() != 1797831949389 {
+			t.Errorf("decode %s = %d ms", in, back.UnixMilli())
+		}
+	}
+}
+
+func intPtr(v int) *int { return &v }

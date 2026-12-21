@@ -197,7 +197,7 @@ func (s *Service) createScheduleGroupTyped(ctx context.Context, req *createSched
 	now := s.clk.Now()
 	g := &ScheduleGroup{
 		Name: req.Name, Arn: s.groupARN(region, req.Name), State: "ACTIVE",
-		CreationDate: now, LastModificationDate: now,
+		CreationDate: awsTime{now}, LastModificationDate: awsTime{now},
 	}
 	if err := s.saveGroup(ctx, region, g); err != nil {
 		return nil, protocol.Wrap(protocol.ErrInternalError, err)
@@ -362,9 +362,10 @@ type createScheduleRequest struct {
 	FlexibleTimeWindow         flexibleTimeWindow `json:"FlexibleTimeWindow" cbor:"FlexibleTimeWindow"`
 	Target                     scheduleTarget     `json:"Target" cbor:"Target"`
 	State                      string             `json:"State" cbor:"State"`
-	StartDate                  *time.Time         `json:"StartDate" cbor:"StartDate"`
-	EndDate                    *time.Time         `json:"EndDate" cbor:"EndDate"`
+	StartDate                  *awsTime           `json:"StartDate" cbor:"StartDate"`
+	EndDate                    *awsTime           `json:"EndDate" cbor:"EndDate"`
 	KmsKeyArn                  string             `json:"KmsKeyArn" cbor:"KmsKeyArn"`
+	ActionAfterCompletion      string             `json:"ActionAfterCompletion" cbor:"ActionAfterCompletion"`
 }
 
 func (r *createScheduleRequest) write() scheduleWrite {
@@ -412,8 +413,8 @@ func (s *Service) createScheduleTyped(ctx context.Context, req *createScheduleRe
 		ScheduleExpressionTimezone: req.ScheduleExpressionTimezone,
 		Description:                req.Description, FlexibleTimeWindow: req.FlexibleTimeWindow,
 		Target: req.Target, StartDate: req.StartDate, EndDate: req.EndDate,
-		KmsKeyArn:    req.KmsKeyArn,
-		CreationDate: now, LastModificationDate: now,
+		KmsKeyArn: req.KmsKeyArn, ActionAfterCompletion: afterCompletionOrDefault(req.ActionAfterCompletion),
+		CreationDate: awsTime{now}, LastModificationDate: awsTime{now},
 	}
 	if err := s.saveSchedule(ctx, region, sc); err != nil {
 		return nil, protocol.Wrap(protocol.ErrInternalError, err)
@@ -491,8 +492,8 @@ func (s *Service) updateScheduleTyped(ctx context.Context, req *updateScheduleRe
 		ScheduleExpressionTimezone: req.ScheduleExpressionTimezone,
 		Description:                req.Description, FlexibleTimeWindow: req.FlexibleTimeWindow,
 		Target: req.Target, StartDate: req.StartDate, EndDate: req.EndDate,
-		KmsKeyArn:    req.KmsKeyArn,
-		CreationDate: existing.CreationDate, LastModificationDate: s.clk.Now(),
+		KmsKeyArn: req.KmsKeyArn, ActionAfterCompletion: afterCompletionOrDefault(req.ActionAfterCompletion),
+		CreationDate: existing.CreationDate, LastModificationDate: awsTime{s.clk.Now()},
 	}
 
 	// The replacement carries a ScheduleExpression — AWS marks it required, and
@@ -619,7 +620,7 @@ func (s *Service) requireGroup(ctx context.Context, region, group string) *proto
 	now := s.clk.Now()
 	if err := s.saveGroup(ctx, region, &ScheduleGroup{
 		Name: defaultGroup, Arn: s.groupARN(region, defaultGroup),
-		State: "ACTIVE", CreationDate: now, LastModificationDate: now,
+		State: "ACTIVE", CreationDate: awsTime{now}, LastModificationDate: awsTime{now},
 	}); err != nil {
 		return protocol.Wrap(protocol.ErrInternalError, err)
 	}
@@ -646,6 +647,14 @@ func paginate[T any](items []T, maxResults int, nextToken string) (serviceutil.P
 		return page, protocol.Wrap(protocol.ErrInternalError, err)
 	}
 	return page, nil
+}
+
+// afterCompletionOrDefault applies AWS's default for ActionAfterCompletion.
+func afterCompletionOrDefault(v string) string {
+	if v == "" {
+		return "NONE"
+	}
+	return v
 }
 
 // groupOrDefault applies AWS's rule that an omitted GroupName means "default".
