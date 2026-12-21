@@ -4432,7 +4432,7 @@
           "operation": "DeleteService",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "Sets DRAINING, desired=0; reconciler stops excess tasks"
+          "notes": "Returns DRAINING and sets desired=0; the reconciler stops the tasks, then the service becomes INACTIVE"
         },
         {
           "operation": "DeleteTaskSet",
@@ -4462,7 +4462,7 @@
           "operation": "DescribeClusters",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "By name or ARN; returns failures for missing"
+          "notes": "By name or ARN; returns failures for missing; `include=TAGS` returns the cluster's tags"
         },
         {
           "operation": "DescribeContainerInstances",
@@ -4474,13 +4474,13 @@
           "operation": "DescribeServices",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "By name or ARN; recounts task state; returns failures for missing"
+          "notes": "By name or ARN; recounts task state; returns failures for missing; `include=TAGS` returns the service's tags"
         },
         {
           "operation": "DescribeTaskDefinition",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "By family, family:rev, or ARN"
+          "notes": "By family, family:rev, or ARN; `include=TAGS` returns the revision's tags"
         },
         {
           "operation": "DescribeTaskSets",
@@ -4981,7 +4981,7 @@
           "operation": "GetKeyRotationStatus",
           "category": "Key rotation",
           "status": "⚠️ Partial",
-          "notes": "`KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"
+          "notes": "`KeyRotationEnabled` is false by default and for asymmetric keys; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history"
         },
         {
           "operation": "VerifyMac",
@@ -5839,7 +5839,7 @@
           "operation": "DescribeDBInstances",
           "category": "DB instances",
           "status": "✅ Supported",
-          "notes": "List all or filter by DBInstanceIdentifier"
+          "notes": "List all or filter by DBInstanceIdentifier or by the `db-instance-id`, `dbi-resource-id`, `db-cluster-id` and `engine` filters; every instance carries a stable `DbiResourceId` (`db-` and 26 uppercase alphanumerics)"
         },
         {
           "operation": "DeleteDBInstance",

@@ -1655,6 +1655,20 @@ impl ServiceGroup for ScenariosIam {
                 }),
             );
         }
+        {
+            let client = self.client.clone();
+            impls.insert(
+                "iam-gen-probe:ListWorkloadIdentityProviders".to_string(),
+                Arc::new(move |ctx: TestContext| {
+                    let client = client.clone();
+                    Box::pin(async move {
+                        GROUP_IAM_GEN_PROBE
+                            .run_test(&ctx, "ListWorkloadIdentityProviders", test_iam_gen_probe_list_workload_identity_providers(&client))
+                            .await
+                    })
+                }),
+            );
+        }
         impls
     }
 
@@ -6572,7 +6586,7 @@ fn test_iam_gen_probe_get_open_id_connect_provider(client: &aws_sdk_iam::Client)
         },
         assert: vec![
             scenario::response_field(vec![
-                scenario::non_empty("$.Url"),
+                scenario::non_empty("$.IdentityCenterInstanceArn"),
             ]),
         ],
     }
@@ -6692,7 +6706,7 @@ fn test_iam_gen_probe_get_saml_provider(client: &aws_sdk_iam::Client) -> Test {
         },
         assert: vec![
             scenario::response_field(vec![
-                scenario::non_empty("$.AssertionEncryptionMode"),
+                scenario::non_empty("$.IdentityCenterInstanceArn"),
             ]),
         ],
     }
@@ -7366,6 +7380,35 @@ fn test_iam_gen_probe_list_virtual_mfa_devices(client: &aws_sdk_iam::Client) -> 
                         let capture = scenario::Capture::new();
                         let request = client
                             .list_virtual_mfa_devices()
+                            .customize()
+                            .interceptor(capture.clone());
+                        Ok(scenario::observe(request.send().await, &capture))
+                    })
+                })
+            },
+        },
+        assert: vec![
+            scenario::response_field(vec![
+                scenario::non_empty("$.IsTruncated"),
+            ]),
+        ],
+    }
+}
+
+fn test_iam_gen_probe_list_workload_identity_providers(client: &aws_sdk_iam::Client) -> Test {
+    Test {
+        call: Call {
+            op: "ListWorkloadIdentityProviders",
+            params: scenario::lit(::serde_json::json!({})),
+            export: Vec::new(),
+            invoke: {
+                let client = client.clone();
+                scenario::invoker(move |_b| {
+                    let client = client.clone();
+                    Box::pin(async move {
+                        let capture = scenario::Capture::new();
+                        let request = client
+                            .list_workload_identity_providers()
                             .customize()
                             .interceptor(capture.clone());
                         Ok(scenario::observe(request.send().await, &capture))

@@ -182,3 +182,75 @@ func TestTick_recordsTheFireTimeBeforeDelivering(t *testing.T) {
 		t.Fatalf("made %d deliveries, want 1: the last-fire time did not hold the cadence", got)
 	}
 }
+
+func TestTick_anAtScheduleFiresOnce(t *testing.T) {
+	// Given: an enabled at() schedule whose time has passed and that keeps
+	// itself after completion
+	router := &recordingRouter{}
+	s, _ := newFiringService(t, router)
+	raw, err := json.Marshal(Schedule{
+		Name: "once", GroupName: defaultGroup, State: "ENABLED",
+		ScheduleExpression:    "at(2026-08-09T11:00:00)",
+		ActionAfterCompletion: "NONE",
+		Target:                sqsTarget("q"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := s.scheduleKey("us-east-1", defaultGroup, "once")
+	if err := s.store.Set(context.Background(), nsSchedules, key, string(raw)); err != nil {
+		t.Fatal(err)
+	}
+
+	// When: the engine ticks repeatedly, as it does once a second
+	s.tick()
+	if !waitFor(5*time.Second, func() bool { return deliveredTo(router, "q") }) {
+		t.Fatal("the schedule never fired")
+	}
+	if !waitFor(5*time.Second, func() bool { return !s.getLastFire(context.Background(), key).IsZero() }) {
+		t.Fatal("the fire time was never recorded")
+	}
+	for i := 0; i < 5; i++ {
+		time.Sleep(20 * time.Millisecond)
+		s.tick()
+	}
+	time.Sleep(50 * time.Millisecond)
+
+	// Then: it fired once, and NONE leaves the schedule in place
+	if got := len(router.recorded()); got != 1 {
+		t.Fatalf("made %d deliveries for an at() schedule, want 1", got)
+	}
+	if _, ok, _ := s.store.Get(context.Background(), nsSchedules, key); !ok {
+		t.Fatal("ActionAfterCompletion NONE deleted the schedule")
+	}
+}
+
+func TestTick_anAtScheduleWithDeleteRemovesItselfAfterFiring(t *testing.T) {
+	// Given: an at() schedule that deletes itself after completion
+	router := &recordingRouter{}
+	s, _ := newFiringService(t, router)
+	raw, _ := json.Marshal(Schedule{
+		Name: "once", GroupName: defaultGroup, State: "ENABLED",
+		ScheduleExpression:    "at(2026-08-09T11:00:00)",
+		ActionAfterCompletion: "DELETE",
+		Target:                sqsTarget("q"),
+	})
+	key := s.scheduleKey("us-east-1", defaultGroup, "once")
+	if err := s.store.Set(context.Background(), nsSchedules, key, string(raw)); err != nil {
+		t.Fatal(err)
+	}
+
+	// When: it fires
+	s.tick()
+
+	// Then: it is delivered once and gone
+	if !waitFor(5*time.Second, func() bool {
+		_, ok, _ := s.store.Get(context.Background(), nsSchedules, key)
+		return !ok
+	}) {
+		t.Fatal("ActionAfterCompletion DELETE left the schedule behind")
+	}
+	if got := len(router.recorded()); got != 1 {
+		t.Fatalf("made %d deliveries, want 1", got)
+	}
+}

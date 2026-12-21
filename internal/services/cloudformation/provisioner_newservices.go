@@ -486,6 +486,9 @@ func (h *rdsDBInstanceHandler) Create(ctx context.Context, router http.Handler, 
 		"Endpoint.Address": endpointAddr,
 		"Endpoint.Port":    endpointPort,
 	}
+	if resourceID := extractXMLValue(body, "DbiResourceId"); resourceID != "" {
+		attrs["DbiResourceId"] = resourceID
+	}
 	if secretArn != "" {
 		attrs["MasterUserSecret.SecretArn"] = secretArn
 	}

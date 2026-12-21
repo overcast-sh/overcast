@@ -42,6 +42,7 @@ func (h *Handler) objectOperations() operationHandlers {
 		"GetObjectRetention":      h.GetObjectRetention,
 		"GetObjectTagging":        h.GetObjectTagging,
 		"GetObjectTorrent":        h.GetObjectTorrent,
+		"GetPart":                 h.GetPart,
 		"HeadObject":              h.HeadObject,
 		"ListObjectAnnotations":   h.ListObjectAnnotations,
 		"ListParts":               h.ListParts,

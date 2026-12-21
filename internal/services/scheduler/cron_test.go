@@ -36,6 +36,9 @@ func TestNextFireTime(t *testing.T) {
 		want     string // RFC3339, or "" when a zero time is expected
 		wantErr  bool
 	}{
+		// at: a one-time schedule fires once, never again
+		{name: "at fires at its time when never fired", expr: "at(2026-08-09T12:00:00)", want: "2026-08-09T12:00:00Z"},
+
 		// rate
 		{name: "rate fires at once when never fired", expr: "rate(1 minute)", want: now},
 		{name: "rate counts from the last firing", expr: "rate(5 minutes)",
@@ -125,5 +128,18 @@ func TestNextFireTime(t *testing.T) {
 				t.Fatalf("nextFireTime(%q) = %s, want %s", tc.expr, got.Format(time.RFC3339), tc.want)
 			}
 		})
+	}
+}
+
+func TestNextFireTime_anAtExpressionDoesNotFireAgainOnceItHas(t *testing.T) {
+	// Given: an at() schedule whose time passed and that fired half an hour later
+	lastFire := mustTime(t, "2026-08-09T12:30:00Z")
+
+	// When: the next fire time is computed
+	got, err := nextFireTime("at(2026-08-09T12:00:00)", lastFire, mustTime(t, "2026-08-09T13:00:00Z"))
+
+	// Then: there is none, which the engine reads as "do not fire"
+	if err != nil || !got.IsZero() {
+		t.Fatalf("nextFireTime = %s, %v; want the zero time", got, err)
 	}
 }

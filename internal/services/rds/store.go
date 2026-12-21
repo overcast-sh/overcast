@@ -67,12 +67,15 @@ type DBInstance struct {
 	AllocatedStorage   int       `json:"AllocatedStorage"`
 	Endpoint           *Endpoint `json:"Endpoint,omitempty"`
 	DBInstanceArn      string    `json:"DBInstanceArn"`
-	InstanceCreateTime string    `json:"InstanceCreateTime,omitempty"`
-	MultiAZ            bool      `json:"MultiAZ"`
-	StorageType        string    `json:"StorageType"`
-	Port               int       `json:"Port"`
-	DockerContainerID  string    `json:"DockerContainerID,omitempty"`
-	HostPort           int       `json:"HostPort,omitempty"`
+	// DbiResourceId is the instance's immutable resource ID, minted at create.
+	// Empty on records that predate it; read it through dbiResourceIDFor.
+	DbiResourceId      string `json:"DbiResourceId,omitempty"`
+	InstanceCreateTime string `json:"InstanceCreateTime,omitempty"`
+	MultiAZ            bool   `json:"MultiAZ"`
+	StorageType        string `json:"StorageType"`
+	Port               int    `json:"Port"`
+	DockerContainerID  string `json:"DockerContainerID,omitempty"`
+	HostPort           int    `json:"HostPort,omitempty"`
 	// DialAddress/DialPort are how *Overcast* reaches the engine container
 	// (health checks), which is not what any client is told: see dialTarget and
 	// instanceEndpointFor in endpoint.go.

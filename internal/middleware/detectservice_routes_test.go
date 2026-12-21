@@ -228,8 +228,17 @@ var registeredRouteClassification = map[string]string{
 	//   S3 Tables. The router itself dispatches these on the credential scope
 	//   (router.go's signingNameDispatch): unsigned and S3-signed traffic
 	//   reaches S3's bucket named for the root, which is what "s3" says.
-	"/buckets":   "s3",
-	"/get-table": "s3",
+	//   Athena's restJson1 roots. Dispatched on the credential scope like the
+	//   S3 Tables roots above; every SDK that speaks the wire signs for athena.
+	"/batch-get-named-queries":    "s3",
+	"/batch-get-query-executions": "s3",
+	"/data-catalogs":              "s3",
+	"/engine-versions":            "s3",
+	"/named-queries":              "s3",
+	"/query-executions":           "s3",
+	"/workgroups":                 "s3",
+	"/buckets":                    "s3",
+	"/get-table":                  "s3",
 	//   ...and the Iceberg REST catalog AWS serves beside them, dispatched
 	//   the same way. An unsigned catalog client uses its /_overcast/s3tables
 	//   mount, which is classified above.

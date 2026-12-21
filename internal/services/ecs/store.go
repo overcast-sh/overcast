@@ -50,6 +50,9 @@ type Cluster struct {
 	ActiveServicesCount               int                            `json:"activeServicesCount"`
 	CapacityProviders                 []string                       `json:"capacityProviders,omitempty"`
 	DefaultCapacityProviderStrategy   []CapacityProviderStrategyItem `json:"defaultCapacityProviderStrategy,omitempty"`
+	// Tags is set only on the copy a Describe call returns for include=TAGS;
+	// the stored record never holds them (see withClusterTags).
+	Tags []Tag `json:"tags,omitempty"`
 }
 
 // CapacityProvider represents an ECS capacity provider resource.
@@ -457,6 +460,9 @@ type ecsService struct {
 	// Service.taskSets member is a list of full TaskSet objects, not ARNs, so
 	// this is persisted but never put on the wire directly: see forWire.
 	TaskSets []string `json:"taskSets,omitempty"`
+	// Tags is set only on the copy DescribeServices returns for include=TAGS;
+	// the stored record never holds them (see withServiceTags).
+	Tags []Tag `json:"tags,omitempty"`
 }
 
 // forWire returns a copy of svc with the fields that have no direct AWS

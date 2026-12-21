@@ -291,6 +291,7 @@ type xmlDBInstance struct {
 	Endpoint             xmlEndpoint `xml:"Endpoint"`
 	AllocatedStorage     int         `xml:"AllocatedStorage"`
 	DBInstanceArn        string      `xml:"DBInstanceArn"`
+	DbiResourceId        string      `xml:"DbiResourceId"`
 	InstanceCreateTime   string      `xml:"InstanceCreateTime,omitempty"`
 	MultiAZ              bool        `xml:"MultiAZ"`
 	// Always emitted, never omitted: an SDK reads DBInstance.PubliclyAccessible
@@ -608,6 +609,7 @@ func (h *Handler) toXMLDBInstance(ctx context.Context, inst *DBInstance) xmlDBIn
 		Endpoint:             ep,
 		AllocatedStorage:     inst.AllocatedStorage,
 		DBInstanceArn:        inst.DBInstanceArn,
+		DbiResourceId:        dbiResourceIDFor(inst),
 		InstanceCreateTime:   inst.InstanceCreateTime,
 		MultiAZ:              inst.MultiAZ,
 		PubliclyAccessible:   inst.PubliclyAccessibleOrDefault(),

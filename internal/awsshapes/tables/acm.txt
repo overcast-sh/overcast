@@ -1,10 +1,25 @@
 service AWSJSON11 version=2015-12-08
 AccessDeniedException structure qerr=AccessDenied error=client code=403
 .Message ServiceErrorMessage
+AccountId string
+AccountIdList list m=AccountId
+AccountScope structure
+.AccountIds AccountIdList
+.Mode AccountScopeMode
+.OrganizationalUnitIds OrganizationalUnitIdList
+AccountScopeMode enum
+AcmCertificateArnMatch enum
+AcmCertificateArnPredicate structure
+.Match AcmCertificateArnMatch
+.Value MemberCertificateArn
+AcmCertificateExport enum
+AcmCertificateKeyPairOrigin enum
+AcmCertificateManagedBy enum
 AcmCertificateMetadata structure
 .AcmeAccountId AcmeAccountId
 .AcmeEndpointArn Arn
 .CertificateKeyPairOrigin CertificateKeyPairOrigin
+.CertificateUsage CertificateUsage
 .CreatedAt TStamp
 .ExportOption CertificateExport
 .Exported NullableBoolean
@@ -15,6 +30,7 @@ AcmCertificateMetadata structure
 .RenewalEligibility RenewalEligibility
 .RenewalStatus RenewalStatus
 .RevokedAt TStamp
+.RootHierarchyType RootHierarchyType
 .Status CertificateStatus
 .Type CertificateType
 .ValidationMethod ValidationMethod
@@ -27,9 +43,59 @@ AcmCertificateMetadataFilter union
 .InUse NullableBoolean
 .ManagedBy CertificateManagedBy
 .RenewalStatus RenewalStatus
+.RootHierarchyType RootHierarchyType
 .Status CertificateStatus
 .Type CertificateType
 .ValidationMethod ValidationMethod
+AcmCertificateOptions structure
+.Export AcmCertificateExport
+.ValidationMethod AcmValidationMethod
+AcmCertificateStatus enum
+AcmCertificateType enum
+AcmFailureReason enum
+AcmMetadataCertificate structure
+.AcmeAccountId InventoryAcmeAccountId
+.AcmeEndpointArn InventoryAcmeEndpointArn
+.CertificateAuthorityArn InventoryCertificateAuthorityArn
+.CertificateKeyPairOrigin AcmCertificateKeyPairOrigin
+.CreatedAt ~Timestamp
+.DomainName InventoryDomainName
+.ImportedAt ~Timestamp
+.InUseByCount ~Long
+.IssuedAt ~Timestamp
+.ManagedBy AcmCertificateManagedBy
+.NotAfter ~Timestamp
+.Options AcmMetadataCertificateOptions
+.RenewalEligibility AcmRenewalEligibility
+.RenewalSummary AcmRenewalSummary
+.RevocationReason AcmMetadataRevocationReason
+.RevokedAt ~Timestamp
+.Serial CertificateSerialNumber
+.Status AcmCertificateStatus
+.Type AcmCertificateType
+.UpdateSummary AcmUpdateSummary
+.UpdatedAt ~Timestamp
+AcmMetadataCertificateExport enum
+AcmMetadataCertificateOptions structure
+.Export AcmMetadataCertificateExport
+.ValidationMethod AcmMetadataValidationMethod
+AcmMetadataRevocationReason enum
+AcmMetadataValidationMethod enum
+AcmRenewalEligibility enum
+AcmRenewalStatus enum
+AcmRenewalSummary structure
+.RenewalStatus AcmRenewalStatus
+.RenewalStatusReason AcmFailureReason
+.UpdatedAt ~Timestamp
+AcmRevocationReason enum
+AcmUpdateStatus enum
+AcmUpdateSummary structure
+.RequestedAt ~Timestamp
+.Status AcmUpdateStatus
+.Type AcmUpdateType
+.UpdatedAt ~Timestamp
+AcmUpdateType enum
+AcmValidationMethod enum
 AcmeAccount structure
 .AccountUrl ~String
 .AcmeExternalAccountBindingArn AcmeExternalAccountBindingArn
@@ -122,6 +188,14 @@ AddTagsToCertificate operation in=AddTagsToCertificateRequest out=~Unit err=Inva
 AddTagsToCertificateRequest structure
 .CertificateArn Arn
 .Tags TagList
+AgentAutomationDetail structure
+.CertificateArn InventoryAcmCertificateArn
+AgentDiscoveryDetail structure
+.Port ~Integer
+.ServerName ~String
+AgentUsageDetail union
+.Automation AgentAutomationDetail
+.Discovery AgentDiscoveryDetail
 Arn string
 AvailabilityErrorMessage string
 CertificateArn string
@@ -137,6 +211,7 @@ CertificateDetail structure
 .CertificateArn Arn
 .CertificateAuthorityArn Arn
 .CertificateKeyPairOrigin CertificateKeyPairOrigin
+.CertificateUsage CertificateUsage
 .CreatedAt TStamp
 .DomainName DomainNameString
 .DomainValidationOptions DomainValidationList
@@ -156,6 +231,7 @@ CertificateDetail structure
 .RenewalSummary RenewalSummary
 .RevocationReason RevocationReason
 .RevokedAt TStamp
+.RootHierarchyType RootHierarchyType
 .Serial String
 .SignatureAlgorithm String
 .Status CertificateStatus
@@ -174,6 +250,7 @@ CertificateFilterStatement union
 .Not CertificateFilterStatement
 .Or CertificateFilterStatementList
 CertificateFilterStatementList list m=CertificateFilterStatement
+CertificateHealthSeverity enum
 CertificateKeyPairOrigin enum
 CertificateKeyPairOrigins list m=CertificateKeyPairOrigin
 CertificateManagedBy enum
@@ -188,11 +265,13 @@ CertificateSearchResult structure
 .CertificateMetadata CertificateMetadata
 .X509Attributes X509Attributes
 CertificateSearchResultList list m=CertificateSearchResult
+CertificateSerialNumber string
 CertificateStatus enum
 CertificateStatuses list m=CertificateStatus
 CertificateSummary structure
 .CertificateArn Arn
 .CertificateKeyPairOrigin CertificateKeyPairOrigin
+.CertificateUsage CertificateUsage
 .CreatedAt TStamp
 .DomainName DomainNameString
 .ExportOption CertificateExport
@@ -209,12 +288,14 @@ CertificateSummary structure
 .NotBefore TStamp
 .RenewalEligibility RenewalEligibility
 .RevokedAt TStamp
+.RootHierarchyType RootHierarchyType
 .Status CertificateStatus
 .SubjectAlternativeNameSummaries DomainList
 .Type CertificateType
 CertificateSummaryList list m=CertificateSummary
 CertificateTransparencyLoggingPreference enum
 CertificateType enum
+CertificateUsage enum
 CommonNameFilter structure
 .ComparisonOperator ComparisonOperator
 .Value FilterString
@@ -222,6 +303,7 @@ ComparisonOperator enum
 ConflictException structure error=client
 .message String
 ContactList list m=~String
+ContentHashIdentifier string
 CoralAvailabilityThrottledResource string
 CoralAvailabilityThrottlingReason string
 CreateAcmeDomainValidation operation in=CreateAcmeDomainValidationRequest out=CreateAcmeDomainValidationResponse err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ServiceQuotaExceededException,ThrottlingException,ValidationException
@@ -268,6 +350,15 @@ DeleteAcmeExternalAccountBindingRequest structure
 DeleteCertificate operation in=DeleteCertificateRequest out=~Unit err=AccessDeniedException,ConflictException,InvalidArnException,ResourceInUseException,ResourceNotFoundException,ThrottlingException,ValidationException
 DeleteCertificateRequest structure
 .CertificateArn Arn
+DeleteMemberCertificate operation in=DeleteMemberCertificateInput out=DeleteMemberCertificateOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+DeleteMemberCertificateAuthority operation in=DeleteMemberCertificateAuthorityInput out=DeleteMemberCertificateAuthorityOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+DeleteMemberCertificateAuthorityInput structure
+.CertificateAuthorityArn MemberCertificateAuthorityArn
+.PermanentDeletionTimeInDays ~Integer
+DeleteMemberCertificateAuthorityOutput structure
+DeleteMemberCertificateInput structure
+.CertificateArn MemberCertificateArn
+DeleteMemberCertificateOutput structure
 DescribeAcmeAccount operation in=DescribeAcmeAccountRequest out=DescribeAcmeAccountResponse err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
 DescribeAcmeAccountRequest structure
 .AccountUrl ~String
@@ -325,8 +416,12 @@ DnsValidationChallenge structure
 .ResourceRecord ResourceRecord
 DomainComponentList list m=String
 DomainList list m=DomainNameString
+DomainMatch enum
 DomainName string
 DomainNameString string
+DomainPredicate structure
+.Match DomainMatch
+.Value InventoryDomainName
 DomainScope structure
 .ExactDomain DomainScopeOption
 .Subdomains DomainScopeOption
@@ -388,6 +483,19 @@ Filters structure
 .keyTypes KeyAlgorithmList
 .keyUsage KeyUsageFilterList
 .managedBy CertificateManagedBy
+FindingCount long
+FindingCounts structure
+.Critical FindingCount
+.High FindingCount
+.Informational FindingCount
+.Low FindingCount
+.Medium FindingCount
+FindingId string
+FindingReason enum
+FindingRuleId enum
+FindingScope union
+.Series SeriesFindingContext
+FindingSeverity enum
 GeneralName union
 .DirectoryName DistinguishedName
 .DnsName String
@@ -412,11 +520,23 @@ GetCertificateRequest structure
 GetCertificateResponse structure
 .Certificate CertificateBody
 .CertificateChain CertificateChain
+GetInventoryConfiguration operation in=GetInventoryConfigurationInput out=GetInventoryConfigurationOutput err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException
+GetInventoryConfigurationInput structure
+GetInventoryConfigurationOutput structure
+.Configuration InventoryConfiguration
+GetInventoryInsights operation in=GetInventoryInsightsInput out=GetInventoryInsightsOutput err=AccessDeniedException,InternalServerException,ThrottlingException,ValidationException
+GetInventoryInsightsInput structure
+.RequestedAggregates InventoryAggregateRequestList
+GetInventoryInsightsOutput structure
+.Aggregates InventoryAggregateResultList
+.CertificateCount ~Long
+.UpdatedAt ~Timestamp
 HostedZoneId string
 HttpRedirect structure
 .RedirectFrom String
 .RedirectTo String
 IdempotencyToken string
+IdentityIdentifierList list m=~String
 ImportCertificate operation in=ImportCertificateRequest out=ImportCertificateResponse err=ConflictException,InvalidArnException,InvalidParameterException,InvalidTagException,LimitExceededException,ResourceNotFoundException,TagPolicyException,TooManyTagsException,ValidationException
 ImportCertificateRequest structure
 .Certificate CertificateBodyBlob
@@ -441,14 +561,193 @@ InvalidStateException structure error=client
 .message String
 InvalidTagException structure error=client
 .message String
+InventoryAccountId string
+InventoryAcmCertificateArn string
+InventoryAcmeAccountId string
+InventoryAcmeEndpointArn string
+InventoryAggregate enum
+InventoryAggregateGroup structure
+.Count ~Long
+.MaxDays ~Integer
+.MinDays ~Integer
+.Value ~String
+InventoryAggregateGroupList list m=InventoryAggregateGroup
+InventoryAggregateRequest union
+.ExpiryWindow InventoryExpiryWindowOptions
+.HighestFindingSeverity InventoryHighestFindingSeverityOptions
+.InUse InventoryInUseOptions
+.IssuanceType InventoryIssuanceTypeOptions
+.KeyAlgorithm InventoryKeyAlgorithmOptions
+.Region InventoryRegionOptions
+InventoryAggregateRequestList list m=InventoryAggregateRequest
+InventoryAggregateResult structure
+.Aggregate InventoryAggregate
+.CertificateTypeGroups InventoryCertificateTypeGroupList
+.Groups InventoryAggregateGroupList
+.OtherCount ~Long
+.Status InventoryAggregateStatus
+.UpdatedAt ~Timestamp
+InventoryAggregateResultList list m=InventoryAggregateResult
+InventoryAggregateStatus enum
+InventoryAssociationStatus enum
+InventoryBoolean boolean
+InventoryCertificate structure
+.FindingCounts FindingCounts
+.HighestFindingSeverity CertificateHealthSeverity
+.Identifier ContentHashIdentifier
+.Identity InventoryCertificateIdentity
+.MaterialType MaterialType
+.RelatedResourceCount ~Long
+.UsageCount ~Long
+.Validity ValidityWindow
+.X509Details InventoryX509Details
+InventoryCertificateAuthorityArn string
+InventoryCertificateIdentity structure
+.HasAdditionalIdentifiers InventoryBoolean
+.Identifiers IdentityIdentifierList
+.Subject ~String
+InventoryCertificateList list m=InventoryCertificate
+InventoryCertificateType enum
+InventoryCertificateTypeGroup structure
+.CertificateCount ~Long
+.CertificateType InventoryCertificateType
+.Groups InventoryAggregateGroupList
+InventoryCertificateTypeGroupList list m=InventoryCertificateTypeGroup
+InventoryConfiguration structure
+.AccountScope AccountScope
+.DataRetentionDays ~Integer
+.ExpiryNotification InventoryExpiryNotification
+.HomeRegion Region
+.InventoryTierConfiguration InventoryTierConfiguration
+.LastDeliveryStatus InventoryNotificationDeliveryStatus
+.LifecycleManagement LifecycleManagementConfiguration
+.ProvisioningStatus ProvisioningStatus
+.ProvisioningStatusReason ProvisioningStatusReason
+.RegionalScope RegionalScope
+.Status InventoryStatus
+InventoryDomainName string
+InventoryExpiryNotification structure
+.Channel InventoryNotificationChannel
+.Enabled InventoryBoolean
+.Frequency InventoryNotificationFrequency
+.LeadTimeDays ~Integer
+.TopicArn InventoryNotificationTopicArn
+InventoryExpiryWindowOptions structure
+InventoryFilterPredicate union
+.AccountId InventoryAccountId
+.AcmCertificateArn AcmCertificateArnPredicate
+.Domain DomainPredicate
+.HighestFindingSeverity CertificateHealthSeverity
+.Identifier ContentHashIdentifier
+.IssuanceType IssuanceType
+.Issuer InventoryIssuerDn
+.IssuerWords InventoryIssuerDn
+.KeyAlgorithm InventoryKeyAlgorithm
+.MaterialType MaterialType
+.NotAfter InventoryTimeRange
+.PcaCertificateArn PrivateCaCertificateArn
+.PcaCertificateAuthorityArn PrivateCaCertificateAuthorityArnPredicate
+.Region InventoryRegion
+.RelatedResourceType RelatedResourceType
+.SignatureAlgorithm InventorySignatureAlgorithm
+.UsageStatus InventoryUsageStatus
+InventoryFilterStatement union
+.And InventoryFilterStatementList
+.Filter InventoryFilterPredicate
+.Not InventoryFilterStatement
+.Or InventoryFilterStatementList
+InventoryFilterStatementList list m=InventoryFilterStatement
+InventoryFinding structure
+.Actual ~String
+.CertificateIdentifier ContentHashIdentifier
+.EvaluatedAt ~Timestamp
+.Expected ~String
+.FindingId FindingId
+.Reason FindingReason
+.Remediation ~String
+.RuleId FindingRuleId
+.Scope FindingScope
+.Severity FindingSeverity
+InventoryFindingList list m=InventoryFinding
+InventoryHighestFindingSeverityGroupBy enum
+InventoryHighestFindingSeverityOptions structure
+.GroupBy InventoryHighestFindingSeverityGroupBy
+InventoryInUseOptions structure
+InventoryIssuanceTypeOptions structure
+InventoryIssuerDn string
+InventoryKeyAlgorithm enum
+InventoryKeyAlgorithmOptions structure
+InventoryNotificationChannel enum
+InventoryNotificationDeliveryStatus structure
+.Message ~String
+.Status InventoryNotificationDeliveryStatusCode
+.UpdatedAt ~Timestamp
+InventoryNotificationDeliveryStatusCode enum
+InventoryNotificationFrequency enum
+InventoryNotificationTopicArn string
+InventoryRegion string
+InventoryRegionOptions structure
+InventoryRelatedResource structure
+.AssociationStatus InventoryAssociationStatus
+.IssuanceType IssuanceType
+.Metadata InventoryRelatedResourceMetadata
+.ResourceArn ResourceArn
+.ResourceType RelatedResourceType
+InventoryRelatedResourceList list m=InventoryRelatedResource
+InventoryRelatedResourceMetadata union
+.AcmCertificate AcmMetadataCertificate
+.PcaCertificateAuthority PrivateCaMetadataCertificateAuthority
+InventorySignatureAlgorithm string
+InventorySortOrder enum
+InventoryStatus enum
+InventoryTier enum
+InventoryTierConfiguration structure
+.ScheduledChange InventoryTierScheduledChange
+.Status InventoryTierStatus
+.Tier InventoryTier
+InventoryTierScheduledChange structure
+.EffectiveAt ~Timestamp
+.Tier InventoryTier
+InventoryTierStatus enum
+InventoryTimeRange structure
+.After ~Timestamp
+.Before ~Timestamp
+InventoryUsage structure
+.AccountId AccountId
+.AgentReported AgentUsageDetail
+.CertificateIdentifier ContentHashIdentifier
+.LastObservedAt ~Timestamp
+.Region Region
+.Target UsageTarget
+InventoryUsageList list m=InventoryUsage
+InventoryUsageStatus enum
+InventoryX509Details structure
+.IssuanceType IssuanceType
+.Issuer ~String
+.KeyAlgorithm InventoryKeyAlgorithm
+.KeySizeBits KeySizeBits
+.NotAfter ~Timestamp
+.NotBefore ~Timestamp
+.SerialNumber ~String
+.SignatureAlgorithm ~String
+.SubjectAlternativeNames SubjectAlternativeNameList
+IssuanceType enum
 KeyAlgorithm enum
 KeyAlgorithmList list m=KeyAlgorithm
+KeySizeBits integer
 KeyUsage structure
 .Name KeyUsageName
 KeyUsageFilterList list m=KeyUsageName
 KeyUsageList list m=KeyUsage
 KeyUsageName enum
 KeyUsageNames list m=KeyUsageName
+LifecycleManagement structure
+.Status LifecycleManagementStatus
+LifecycleManagementConfiguration structure
+.ProvisioningStatus ProvisioningStatus
+.ProvisioningStatusReason ProvisioningStatusReason
+.Status LifecycleManagementStatus
+LifecycleManagementStatus enum
 LimitExceededException structure error=client
 .message String
 ListAcmeAccounts operation in=ListAcmeAccountsRequest out=ListAcmeAccountsResponse err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
@@ -497,11 +796,44 @@ ListCertificatesRequest structure
 .Includes Filters
 .MaxItems MaxItems
 .NextToken NextToken
+.RootHierarchyTypes RootHierarchyTypes
 .SortBy SortBy
 .SortOrder SortOrder
 ListCertificatesResponse structure
 .CertificateSummaryList CertificateSummaryList
 .NextToken NextToken
+ListInventoryFindings operation in=ListInventoryFindingsInput out=ListInventoryFindingsOutput err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+ListInventoryFindingsInput structure
+.CertificateIdentifier ContentHashIdentifier
+.MaxResults ~Integer
+.NextToken ~String
+.Severity FindingSeverity
+ListInventoryFindingsOutput structure
+.Findings InventoryFindingList
+.HighestFindingSeverity CertificateHealthSeverity
+.NextToken ~String
+.TotalCount ~Long
+.TotalCountRelation TotalCountRelation
+ListInventoryRelatedResources operation in=ListInventoryRelatedResourcesInput out=ListInventoryRelatedResourcesOutput err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+ListInventoryRelatedResourcesInput structure
+.CertificateIdentifier ContentHashIdentifier
+.MaxResults ~Integer
+.NextToken ~String
+ListInventoryRelatedResourcesOutput structure
+.NextToken ~String
+.RelatedResources InventoryRelatedResourceList
+.TotalCount ~Long
+.TotalCountRelation TotalCountRelation
+ListInventoryUsages operation in=ListInventoryUsagesInput out=ListInventoryUsagesOutput err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+ListInventoryUsagesInput structure
+.CertificateIdentifier ContentHashIdentifier
+.MaxResults ~Integer
+.NextToken ~String
+ListInventoryUsagesOutput structure
+.NextToken ~String
+.TotalCount ~Long
+.TotalCountRelation TotalCountRelation
+.Usages InventoryUsageList
 ListTagsForCertificate operation in=ListTagsForCertificateRequest out=ListTagsForCertificateResponse err=InvalidArnException,ResourceNotFoundException,ValidationException
 ListTagsForCertificateRequest structure
 .CertificateArn Arn
@@ -513,9 +845,14 @@ ListTagsForResourceRequest structure
 ListTagsForResourceResponse structure
 .Tags TagList
 MacKey string
+MaterialType enum
 MaxItems integer
+MemberCertificateArn string
+MemberCertificateAuthorityArn string
 NextToken string
 NullableBoolean boolean
+OrganizationalUnitId string
+OrganizationalUnitIdList list m=OrganizationalUnitId
 OtherName structure
 .ObjectIdentifier String
 .Value String
@@ -527,8 +864,55 @@ PrevalidationDetails union
 PrevalidationOptions union
 .DnsPrevalidation DnsPrevalidationOptions
 PrevalidationType enum
+PrivateCaBoolean boolean
+PrivateCaCertificateArn string
+PrivateCaCertificateAuthorityArnPredicate structure
+.Relationship PrivateCaCertificateAuthorityRelationship
+.Value InventoryCertificateAuthorityArn
+PrivateCaCertificateAuthorityRelationship enum
+PrivateCaCertificateAuthorityStatus enum
+PrivateCaCertificateAuthorityType enum
+PrivateCaCertificateAuthorityUsageMode enum
+PrivateCaCrlConfiguration structure
+.CrlDistributionPointExtensionConfiguration PrivateCaCrlDistributionPointExtensionConfiguration
+.CrlType PrivateCaCrlType
+.CustomCname ~String
+.CustomPath ~String
+.Enabled PrivateCaBoolean
+.ExpirationInDays ~Integer
+.S3ObjectAcl PrivateCaS3ObjectAcl
+PrivateCaCrlDistributionPointExtensionConfiguration structure
+.OmitExtension PrivateCaBoolean
+PrivateCaCrlType enum
+PrivateCaKeyStorageSecurityStandard enum
+PrivateCaMetadataCertificateAuthority structure
+.CreatedAt ~Timestamp
+.KeyStorageSecurityStandard PrivateCaKeyStorageSecurityStandard
+.LastStateChangeAt ~Timestamp
+.NotAfter ~Timestamp
+.NotBefore ~Timestamp
+.RestorableUntil ~Timestamp
+.Serial ~String
+.Status PrivateCaMetadataCertificateAuthorityStatus
+.Type PrivateCaCertificateAuthorityType
+.UpdatedAt ~Timestamp
+.UsageMode PrivateCaCertificateAuthorityUsageMode
+PrivateCaMetadataCertificateAuthorityStatus enum
+PrivateCaOcspConfiguration structure
+.Enabled PrivateCaBoolean
+.OcspCustomCname ~String
+PrivateCaRevocationConfiguration structure
+.CrlConfiguration PrivateCaCrlConfiguration
+.OcspConfiguration PrivateCaOcspConfiguration
+PrivateCaRevocationReason enum
+PrivateCaS3ObjectAcl enum
 PrivateKey string
 PrivateKeyBlob blob
+ProvisioningStatus enum
+ProvisioningStatusReason structure
+.Code ProvisioningStatusReasonCode
+.Message ~String
+ProvisioningStatusReasonCode enum
 PublicCertificateAuthority structure
 .AllowedKeyAlgorithms PublicKeyAlgorithmList
 PublicKeyAlgorithm enum
@@ -537,7 +921,25 @@ PutAccountConfiguration operation in=PutAccountConfigurationRequest out=~Unit er
 PutAccountConfigurationRequest structure
 .ExpiryEvents ExpiryEventsConfiguration
 .IdempotencyToken IdempotencyToken
+PutInventoryConfiguration operation in=PutInventoryConfigurationInput out=PutInventoryConfigurationOutput err=AccessDeniedException,ConflictException,InternalServerException,ThrottlingException,ValidationException
+PutInventoryConfigurationInput structure
+.AccountScope AccountScope
+.DataRetentionDays ~Integer
+.ExpiryNotification InventoryExpiryNotification
+.InventoryTier InventoryTier
+.LifecycleManagement LifecycleManagement
+.RegionalScope RegionalScope
+.Status InventoryStatus
+PutInventoryConfigurationOutput structure
+.Configuration InventoryConfiguration
 RecordType enum
+Region string
+RegionList list m=Region
+RegionalScope structure
+.Mode RegionalScopeMode
+.Regions RegionList
+RegionalScopeMode enum
+RelatedResourceType enum
 RemoveTagsFromCertificate operation in=RemoveTagsFromCertificateRequest out=~Unit err=InvalidArnException,InvalidParameterException,InvalidTagException,ResourceNotFoundException,TagPolicyException,ThrottlingException,ValidationException
 RemoveTagsFromCertificateRequest structure
 .CertificateArn Arn
@@ -545,6 +947,10 @@ RemoveTagsFromCertificateRequest structure
 RenewCertificate operation in=RenewCertificateRequest out=~Unit err=InvalidArnException,RequestInProgressException,ResourceNotFoundException,ValidationException
 RenewCertificateRequest structure
 .CertificateArn Arn
+RenewMemberCertificate operation in=RenewMemberCertificateInput out=RenewMemberCertificateOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+RenewMemberCertificateInput structure
+.CertificateArn MemberCertificateArn
+RenewMemberCertificateOutput structure
 RenewalEligibility enum
 RenewalStatus enum
 RenewalSummary structure
@@ -555,12 +961,14 @@ RenewalSummary structure
 RequestCertificate operation in=RequestCertificateRequest out=RequestCertificateResponse err=InvalidArnException,InvalidDomainValidationOptionsException,InvalidParameterException,InvalidTagException,LimitExceededException,TagPolicyException,TooManyTagsException
 RequestCertificateRequest structure
 .CertificateAuthorityArn PcaArn
+.CertificateUsage CertificateUsage
 .DomainName DomainNameString
 .DomainValidationOptions DomainValidationOptionList
 .IdempotencyToken IdempotencyToken
 .KeyAlgorithm KeyAlgorithm
 .ManagedBy CertificateManagedBy
 .Options CertificateOptions
+.RootHierarchyType RootHierarchyType
 .SubjectAlternativeNames DomainList
 .Tags TagList
 .ValidationMethod ValidationMethod
@@ -573,6 +981,10 @@ ResendValidationEmailRequest structure
 .CertificateArn Arn
 .Domain DomainNameString
 .ValidationDomain DomainNameString
+ResourceArn string
+ResourceIdentifier structure
+.ResourceType UsageTargetResourceType
+.Value ~String
 ResourceInUseException structure error=client
 .message String
 ResourceNotFoundException structure error=client
@@ -581,6 +993,10 @@ ResourceRecord structure
 .Name String
 .Type RecordType
 .Value String
+RestoreMemberCertificateAuthority operation in=RestoreMemberCertificateAuthorityInput out=RestoreMemberCertificateAuthorityOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+RestoreMemberCertificateAuthorityInput structure
+.CertificateAuthorityArn MemberCertificateAuthorityArn
+RestoreMemberCertificateAuthorityOutput structure
 RevocationReason enum
 RevokeAcmeAccount operation in=RevokeAcmeAccountRequest out=~Unit err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
 RevokeAcmeAccountRequest structure
@@ -595,7 +1011,21 @@ RevokeCertificateRequest structure
 .RevocationReason RevocationReason
 RevokeCertificateResponse structure
 .CertificateArn Arn
+RevokeMemberCertificate operation in=RevokeMemberCertificateInput out=RevokeMemberCertificateOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+RevokeMemberCertificateInput structure
+.CertificateArn MemberCertificateArn
+.RevocationReason AcmRevocationReason
+RevokeMemberCertificateOutput structure
+.CertificateArn MemberCertificateArn
+RevokeMemberIssuedCertificate operation in=RevokeMemberIssuedCertificateInput out=RevokeMemberIssuedCertificateOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+RevokeMemberIssuedCertificateInput structure
+.CertificateAuthorityArn MemberCertificateAuthorityArn
+.CertificateSerial CertificateSerialNumber
+.RevocationReason PrivateCaRevocationReason
+RevokeMemberIssuedCertificateOutput structure
 RoleArn string
+RootHierarchyType enum
+RootHierarchyTypes list m=RootHierarchyType
 SearchCertificates operation in=SearchCertificatesRequest out=SearchCertificatesResponse err=AccessDeniedException,ThrottlingException,ValidationException
 SearchCertificatesRequest structure
 .FilterStatement CertificateFilterStatement
@@ -608,16 +1038,34 @@ SearchCertificatesResponse structure
 .Results CertificateSearchResultList
 SearchCertificatesSortBy enum
 SearchCertificatesSortOrder enum
+SearchInventory operation in=SearchInventoryInput out=SearchInventoryOutput err=AccessDeniedException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+SearchInventoryInput structure
+.Filter InventoryFilterStatement
+.MaxResults ~Integer
+.NextToken ~String
+.SortBy SortField
+.SortOrder InventorySortOrder
+SearchInventoryOutput structure
+.Certificates InventoryCertificateList
+.NextToken ~String
+.TotalCount ~Long
+.TotalCountRelation TotalCountRelation
 SearchMaxResults integer
 SerialNumber string
+SeriesFindingContext structure
+.AccountId AccountId
+.CertificateArn MemberCertificateArn
+.Region Region
 ServiceErrorMessage string
 ServiceQuotaExceededException structure error=client
 .message String
 SortBy enum
+SortField enum
 SortOrder enum
 String string
 SubjectAlternativeNameFilter union
 .DnsName DnsNameFilter
+SubjectAlternativeNameList list m=~String
 SubjectFilter union
 .CommonName CommonNameFilter
 TStamp timestamp
@@ -647,6 +1095,7 @@ TimestampRange structure
 .Start TStamp
 TooManyTagsException structure error=client
 .message String
+TotalCountRelation enum
 UntagResource operation in=UntagResourceRequest out=~Unit err=ResourceNotFoundException,ValidationException
 UntagResourceRequest structure
 .ResourceArn Arn
@@ -665,6 +1114,17 @@ UpdateCertificateOptions operation in=UpdateCertificateOptionsRequest out=~Unit 
 UpdateCertificateOptionsRequest structure
 .CertificateArn Arn
 .Options CertificateOptions
+UpdateMemberCertificateAuthority operation in=UpdateMemberCertificateAuthorityInput out=UpdateMemberCertificateAuthorityOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+UpdateMemberCertificateAuthorityInput structure
+.CertificateAuthorityArn MemberCertificateAuthorityArn
+.RevocationConfiguration PrivateCaRevocationConfiguration
+.Status PrivateCaCertificateAuthorityStatus
+UpdateMemberCertificateAuthorityOutput structure
+UpdateMemberCertificateOptions operation in=UpdateMemberCertificateOptionsInput out=UpdateMemberCertificateOptionsOutput err=AccessDeniedException,ConflictException,InternalServerException,ResourceNotFoundException,ThrottlingException,ValidationException
+UpdateMemberCertificateOptionsInput structure
+.CertificateArn MemberCertificateArn
+.Options AcmCertificateOptions
+UpdateMemberCertificateOptionsOutput structure
 UpdateStatus enum
 UpdateSummary structure
 .DomainValidationMethodUpdateSummary DomainValidationMethodUpdateSummary
@@ -673,6 +1133,10 @@ UpdateSummary structure
 .Type UpdateType
 .UpdatedAt TStamp
 UpdateType enum
+UsageTarget union
+.Arn ResourceArn
+.ResourceIdentifier ResourceIdentifier
+UsageTargetResourceType enum
 ValidationChallenge union
 .DnsValidationChallenge DnsValidationChallenge
 .EmailValidationChallenge EmailValidationChallenge
@@ -685,6 +1149,9 @@ ValidationException structure qerr=ValidationError error=client code=400
 .message ValidationExceptionMessage
 ValidationExceptionMessage string
 ValidationMethod enum
+ValidityWindow structure
+.NotAfter ~Timestamp
+.NotBefore ~Timestamp
 X509AttributeFilter union
 .ExtendedKeyUsage ExtendedKeyUsageName
 .KeyAlgorithm KeyAlgorithm

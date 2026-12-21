@@ -63,5 +63,5 @@ func (s *Service) Operations() []op.Operation {
 }
 
 func (s *Service) SupportedProtocols() []codec.Codec {
-	return []codec.Codec{codec.JSON10, codec.JSON11, codec.RPCv2CBOR}
+	return []codec.Codec{codec.JSON10, codec.JSON11, codec.RESTJSON, codec.RPCv2CBOR}
 }

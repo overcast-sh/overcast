@@ -42,13 +42,13 @@ Any credentials work; with none configured, run `eval "$(overcast env)"` first
 | Area | Behaviour |
 | --- | --- |
 | Schedules and groups | Full CRUD and tagging. `default` is auto-seeded and cannot be deleted; deleting a group deletes the schedules in it, as AWS does. |
-| Expressions | `rate(...)`, `at(...)` and AWS's six-field `cron(...)` — the same parser [EventBridge rules](./eventbridge.md#gotchas) use, down to the refusal of the five-field Unix form. |
+| Expressions | `rate(...)`, `at(...)` and AWS's six-field `cron(...)` — the same parser [EventBridge rules](./eventbridge.md#gotchas) use, down to the refusal of the five-field Unix form. An `at(...)` schedule fires once; `ActionAfterCompletion` `DELETE` then removes it and `NONE` (the default) keeps it. |
 | Engine | A 1-second ticker hands each due schedule to a pool of delivery workers, so a slow or retrying target delays only its own schedule. A schedule is never in flight twice, so its firings stay in order. |
 | Targets | Lambda, SQS, SNS, Step Functions, Kinesis, Firehose, ECS `RunTask` and EventBridge event buses — through the same dispatcher EventBridge rules and Pipes use, so a target ARN behaves identically wherever it is used. |
 | Universal targets | `arn:aws:scheduler:::aws-sdk:<service>:<action>` calls the action in-process with `Target.Input` as its parameters, for example `aws-sdk:rds:stopDBInstance` with `{"DBInstanceIdentifier":"db"}` or `aws-sdk:ecs:updateService` with `{"Cluster":"c","Service":"s","DesiredCount":0}`. The call runs over the service's own protocol, through the dispatcher Step Functions `aws-sdk:` integrations use. A service Overcast does not emulate and an event-stream action are refused at create. An action the emulated service has not implemented is accepted, and fails when the schedule fires. |
 | Target parameters | `SqsParameters.MessageGroupId`, `KinesisParameters.PartitionKey`, `EventBridgeParameters` (`Source`, `DetailType`), and `EcsParameters` (`TaskDefinitionArn`, `TaskCount`, `LaunchType`, `PlatformVersion`, `Group`, `NetworkConfiguration`). |
 | Payload | `Target.Input` is delivered verbatim; a target with none receives a generated `{"source":"aws.scheduler","time":…,"id":…}` envelope. |
-| Retries | `RetryPolicy.MaximumRetryAttempts` and `MaximumEventAgeInSeconds`, with a `DeadLetterConfig` SQS queue after the final failed attempt. |
+| Retries | `RetryPolicy.MaximumRetryAttempts` and `MaximumEventAgeInSeconds`, with a `DeadLetterConfig` SQS queue after the final failed attempt. An explicit `MaximumRetryAttempts` of `0` is stored and returned as set. |
 | Pagination | `MaxResults` (1–100) and `NextToken` on both list operations; `NamePrefix` and `State` filters on `ListSchedules`. |
 
 ## Differences from AWS

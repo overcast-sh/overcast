@@ -81,7 +81,7 @@ All 37 listed operations are implemented. Back to [KMS](../kms.md).
 | ---------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `EnableKeyRotation`    | ⚠️ Partial   | Symmetric keys only (asymmetric: UnsupportedOperationException); `RotationPeriodInDays` 90-2560, default 365; the setting is stored but key material is never rotated | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html)    |
 | `DisableKeyRotation`   | ✅ Supported | Symmetric keys only                                                                                                                                                   | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_DisableKeyRotation.html)   |
-| `GetKeyRotationStatus` | ⚠️ Partial   | `KeyRotationEnabled` is false by default; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history                          | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html) |
+| `GetKeyRotationStatus` | ⚠️ Partial   | `KeyRotationEnabled` is false by default and for asymmetric keys; returns `RotationPeriodInDays` and a computed `NextRotationDate` when enabled; no rotation history  | [docs](https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html) |
 
 ### Tags
 

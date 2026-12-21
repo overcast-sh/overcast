@@ -102,6 +102,24 @@ func (h *Handler) GetBucketAbac(w http.ResponseWriter, r *http.Request) {
 	protocol.NotImplementedXML(w, r)
 }
 
+// GetBucketDefaultStorageClass handles GET /{bucket}?default-storage-class
+// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketDefaultStorageClass.html
+func (h *Handler) GetBucketDefaultStorageClass(w http.ResponseWriter, r *http.Request) {
+	protocol.NotImplementedXML(w, r)
+}
+
+// PutBucketDefaultStorageClass handles PUT /{bucket}?default-storage-class
+// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html
+func (h *Handler) PutBucketDefaultStorageClass(w http.ResponseWriter, r *http.Request) {
+	protocol.NotImplementedXML(w, r)
+}
+
+// GetPart handles GET /{bucket}/{key}?part
+// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPart.html
+func (h *Handler) GetPart(w http.ResponseWriter, r *http.Request) {
+	protocol.NotImplementedXML(w, r)
+}
+
 // GetBucketMetadataConfiguration handles GET /{bucket}?metadataConfiguration
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketMetadataConfiguration.html
 func (h *Handler) GetBucketMetadataConfiguration(w http.ResponseWriter, r *http.Request) {

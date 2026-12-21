@@ -107,6 +107,7 @@ import software.amazon.awssdk.services.iam.model.ListUserPoliciesRequest;
 import software.amazon.awssdk.services.iam.model.ListUserTagsRequest;
 import software.amazon.awssdk.services.iam.model.ListUsersRequest;
 import software.amazon.awssdk.services.iam.model.ListVirtualMfaDevicesRequest;
+import software.amazon.awssdk.services.iam.model.ListWorkloadIdentityProvidersRequest;
 import software.amazon.awssdk.services.iam.model.PutGroupPolicyRequest;
 import software.amazon.awssdk.services.iam.model.PutRolePermissionsBoundaryRequest;
 import software.amazon.awssdk.services.iam.model.PutRolePolicyRequest;
@@ -278,7 +279,8 @@ public final class ScenariosIamGen implements ServiceGroup {
                 Map.entry("iam-gen-probe:ListServerCertificates", this::testIamGenProbeListServerCertificates),
                 Map.entry("iam-gen-probe:ListServiceSpecificCredentials", this::testIamGenProbeListServiceSpecificCredentials),
                 Map.entry("iam-gen-probe:ListSigningCertificates", this::testIamGenProbeListSigningCertificates),
-                Map.entry("iam-gen-probe:ListVirtualMFADevices", this::testIamGenProbeListVirtualMFADevices));
+                Map.entry("iam-gen-probe:ListVirtualMFADevices", this::testIamGenProbeListVirtualMFADevices),
+                Map.entry("iam-gen-probe:ListWorkloadIdentityProviders", this::testIamGenProbeListWorkloadIdentityProviders));
     }
 
     @Override
@@ -2160,7 +2162,7 @@ public final class ScenariosIamGen implements ServiceGroup {
                         r -> cl().getOpenIDConnectProvider((GetOpenIdConnectProviderRequest) r)),
                 List.of(
                         Clause.responseField(
-                                Check.nonEmpty("$.Url")
+                                Check.nonEmpty("$.IdentityCenterInstanceArn")
                         )
                 ));
     }
@@ -2216,7 +2218,7 @@ public final class ScenariosIamGen implements ServiceGroup {
                         r -> cl().getSAMLProvider((GetSamlProviderRequest) r)),
                 List.of(
                         Clause.responseField(
-                                Check.nonEmpty("$.AssertionEncryptionMode")
+                                Check.nonEmpty("$.IdentityCenterInstanceArn")
                         )
                 ));
     }
@@ -2529,6 +2531,19 @@ public final class ScenariosIamGen implements ServiceGroup {
                         b -> ListVirtualMfaDevicesRequest.builder()
                                 .build(),
                         r -> cl().listVirtualMFADevices((ListVirtualMfaDevicesRequest) r)),
+                List.of(
+                        Clause.responseField(
+                                Check.nonEmpty("$.IsTruncated")
+                        )
+                ));
+    }
+
+    private void testIamGenProbeListWorkloadIdentityProviders(TestContext t) {
+        GROUP_IAM_GEN_PROBE.runTest(t, "ListWorkloadIdentityProviders",
+                new Call("ListWorkloadIdentityProviders", "{}",
+                        b -> ListWorkloadIdentityProvidersRequest.builder()
+                                .build(),
+                        r -> cl().listWorkloadIdentityProviders((ListWorkloadIdentityProvidersRequest) r)),
                 List.of(
                         Clause.responseField(
                                 Check.nonEmpty("$.IsTruncated")

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"strings"
 	"testing"
+	"time"
 
 	"github.com/overcast-sh/overcast/tests/helpers"
 )
@@ -126,15 +126,15 @@ func TestCreateSchedule_keepsStartAndEndDate(t *testing.T) {
 	defer get.Body.Close()
 	helpers.AssertStatus(t, get, http.StatusOK)
 	var stored struct {
-		StartDate string `json:"StartDate"`
-		EndDate   string `json:"EndDate"`
+		StartDate float64 `json:"StartDate"`
+		EndDate   float64 `json:"EndDate"`
 	}
 	helpers.DecodeJSON(t, get, &stored)
-	if !strings.HasPrefix(stored.StartDate, "2030-01-01") {
-		t.Errorf("expected StartDate to survive, got %q", stored.StartDate)
+	if want := float64(time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC).Unix()); stored.StartDate != want {
+		t.Errorf("expected StartDate %v (2030-01-01 as epoch seconds), got %v", want, stored.StartDate)
 	}
-	if !strings.HasPrefix(stored.EndDate, "2031-01-01") {
-		t.Errorf("expected EndDate to survive, got %q", stored.EndDate)
+	if want := float64(time.Date(2031, 1, 1, 0, 0, 0, 0, time.UTC).Unix()); stored.EndDate != want {
+		t.Errorf("expected EndDate %v (2031-01-01 as epoch seconds), got %v", want, stored.EndDate)
 	}
 }
 

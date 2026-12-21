@@ -39,12 +39,12 @@
     <PackageReference Include="AWSSDK.Batch" Version="4.0.102.3" />
     <PackageReference Include="AWSSDK.CloudWatchLogs" Version="4.0.0" />
     <PackageReference Include="AWSSDK.CognitoIdentityProvider" Version="4.0.0" />
-    <PackageReference Include="AWSSDK.Core" Version="4.0.102.3" />
+    <PackageReference Include="AWSSDK.Core" Version="4.1.100.2" />
     <PackageReference Include="AWSSDK.DynamoDBv2" Version="4.0.0" />
     <PackageReference Include="AWSSDK.ECR" Version="4.0.0" />
     <PackageReference Include="AWSSDK.ElasticLoadBalancing" Version="4.0.100.12" />
     <PackageReference Include="AWSSDK.EventBridge" Version="4.0.0" />
-    <PackageReference Include="AWSSDK.IdentityManagement" Version="4.0.103.4" />
+    <PackageReference Include="AWSSDK.IdentityManagement" Version="4.1.100.2" />
     <PackageReference Include="AWSSDK.KeyManagementService" Version="4.0.0" />
     <PackageReference Include="AWSSDK.Kinesis" Version="4.0.0" />
     <PackageReference Include="AWSSDK.Lambda" Version="4.0.0" />
