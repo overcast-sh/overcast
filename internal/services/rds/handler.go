@@ -606,7 +606,7 @@ func (h *Handler) toXMLDBInstance(ctx context.Context, inst *DBInstance) xmlDBIn
 		ep = xmlEndpoint{Address: address, Port: port}
 	}
 	var maxAllocated *int
-	if inst.MaxAllocatedStorage != nil && *inst.MaxAllocatedStorage > inst.AllocatedStorage {
+	if inst.MaxAllocatedStorage != nil && *inst.MaxAllocatedStorage > 0 {
 		mas := *inst.MaxAllocatedStorage
 		maxAllocated = &mas
 	}

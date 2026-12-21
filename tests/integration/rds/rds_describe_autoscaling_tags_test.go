@@ -116,3 +116,71 @@ func TestDBInstance_maxAllocatedStorageAndTagListRoundTrip(t *testing.T) {
 	assert.Nil(t, none.MaxAllocatedStorage)
 	assert.Empty(t, none.TagList)
 }
+
+func createMASInstance(t *testing.T, srv *helpers.TestServer, id string, extra url.Values) *http.Response {
+	t.Helper()
+	v := url.Values{
+		"DBInstanceIdentifier": []string{id},
+		"DBInstanceClass":      []string{"db.t3.micro"},
+		"Engine":               []string{"mysql"},
+		"MasterUsername":       []string{"admin"},
+		"MasterUserPassword":   []string{"Password1!"},
+		"AllocatedStorage":     []string{"20"},
+	}
+	for k, vs := range extra {
+		v[k] = vs
+	}
+	return rdsQuery(t, srv, "CreateDBInstance", v)
+}
+
+// A ceiling below the allocated storage is refused at create, as AWS does.
+func TestCreateDBInstance_rejectsMaxAllocatedStorageBelowAllocated(t *testing.T) {
+	srv := helpers.NewTestServer(t)
+	resp := createMASInstance(t, srv, "mas-bad", url.Values{"MaxAllocatedStorage": []string{"10"}})
+	defer resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusBadRequest)
+	var out struct {
+		Code string `xml:"Error>Code"`
+	}
+	decodeXML(t, resp, &out)
+	assert.Equal(t, "InvalidParameterCombination", out.Code)
+}
+
+// ModifyDBInstance validates against the effective storage and ceiling, and
+// MaxAllocatedStorage=0 explicitly turns autoscaling off.
+func TestModifyDBInstance_maxAllocatedStorageValidationAndDisable(t *testing.T) {
+	srv := helpers.NewTestServer(t)
+	resp := createMASInstance(t, srv, "mas-mod", url.Values{"MaxAllocatedStorage": []string{"50"}})
+	resp.Body.Close()
+	helpers.AssertStatus(t, resp, http.StatusOK)
+
+	modify := func(k, v string) *http.Response {
+		return rdsQuery(t, srv, "ModifyDBInstance", url.Values{
+			"DBInstanceIdentifier": []string{"mas-mod"},
+			"ApplyImmediately":     []string{"true"},
+			k:                      []string{v},
+		})
+	}
+	for _, c := range [][2]string{{"MaxAllocatedStorage", "10"}, {"AllocatedStorage", "60"}} {
+		r := modify(c[0], c[1])
+		helpers.AssertStatus(t, r, http.StatusBadRequest)
+		var out struct {
+			Code string `xml:"Error>Code"`
+		}
+		decodeXML(t, r, &out)
+		r.Body.Close()
+		assert.Equal(t, "InvalidParameterCombination", out.Code, c[0])
+	}
+	// Rejected requests changed nothing.
+	require.NotNil(t, describeInstance(t, srv, "mas-mod").MaxAllocatedStorage)
+
+	r := modify("MaxAllocatedStorage", "0")
+	r.Body.Close()
+	helpers.AssertStatus(t, r, http.StatusOK)
+	assert.Nil(t, describeInstance(t, srv, "mas-mod").MaxAllocatedStorage)
+
+	// With autoscaling off, growing AllocatedStorage is fine.
+	r = modify("AllocatedStorage", "60")
+	r.Body.Close()
+	helpers.AssertStatus(t, r, http.StatusOK)
+}

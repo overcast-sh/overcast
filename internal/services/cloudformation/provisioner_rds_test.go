@@ -61,6 +61,8 @@ type fakeRDS struct {
 	// createForm is the form of the last CreateDBInstance, for asserting which
 	// template properties actually reached the API.
 	createForm url.Values
+	// modifyForm is the form of the last ModifyDBInstance.
+	modifyForm url.Values
 	events     []string // DescribeEvents messages, oldest first
 }
 
@@ -96,11 +98,13 @@ func (f *fakeRDS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch action := r.Form.Get("Action"); action {
 	case "CreateDBInstance", "ModifyDBInstance":
 		id := r.Form.Get("DBInstanceIdentifier")
+		f.mu.Lock()
 		if action == "CreateDBInstance" {
-			f.mu.Lock()
 			f.createForm = r.Form
-			f.mu.Unlock()
+		} else {
+			f.modifyForm = r.Form
 		}
+		f.mu.Unlock()
 		fmt.Fprintf(w, `<%sResponse><%sResult><DBInstance>`+
 			`<DBInstanceIdentifier>%s</DBInstanceIdentifier>`+
 			`<DBInstanceStatus>creating</DBInstanceStatus>`+
@@ -453,5 +457,52 @@ func TestRDSStatusOutcome_awsStatusVocabulary(t *testing.T) {
 				t.Errorf("rdsOutcome(%q) = %v, want %v", tc.status, got, tc.want)
 			}
 		})
+	}
+}
+
+// MaxAllocatedStorage reaches RDS on create and on update, and a template that
+// drops it sends 0, which is how RDS turns storage autoscaling off.
+func TestRDSDBInstance_forwardsMaxAllocatedStorage(t *testing.T) {
+	f := &fakeRDS{}
+	p, rCtx := newTestProvisioner(t, f)
+	props := rdsInstanceProps("appdb")
+	props["MaxAllocatedStorage"] = 100
+
+	if _, err := p.provisionResource(context.Background(), "Database",
+		TemplateResource{Type: "AWS::RDS::DBInstance"}, props, rCtx); err != nil {
+		t.Fatalf("provisionResource: %v", err)
+	}
+	f.mu.Lock()
+	got := f.createForm.Get("MaxAllocatedStorage")
+	f.mu.Unlock()
+	if got != "100" {
+		t.Errorf("create MaxAllocatedStorage = %q, want 100", got)
+	}
+
+	updated := rdsInstanceProps("appdb")
+	updated["MaxAllocatedStorage"] = 200
+	old := &StackResource{PhysicalID: "appdb", Properties: props}
+	if _, err := p.updateResource(context.Background(), "Database",
+		TemplateResource{Type: "AWS::RDS::DBInstance"}, updated, "appdb", old, rCtx); err != nil {
+		t.Fatalf("updateResource: %v", err)
+	}
+	f.mu.Lock()
+	got = f.modifyForm.Get("MaxAllocatedStorage")
+	f.mu.Unlock()
+	if got != "200" {
+		t.Errorf("update MaxAllocatedStorage = %q, want 200", got)
+	}
+
+	dropped := rdsInstanceProps("appdb")
+	old = &StackResource{PhysicalID: "appdb", Properties: updated}
+	if _, err := p.updateResource(context.Background(), "Database",
+		TemplateResource{Type: "AWS::RDS::DBInstance"}, dropped, "appdb", old, rCtx); err != nil {
+		t.Fatalf("updateResource: %v", err)
+	}
+	f.mu.Lock()
+	got = f.modifyForm.Get("MaxAllocatedStorage")
+	f.mu.Unlock()
+	if got != "0" {
+		t.Errorf("dropped property sent MaxAllocatedStorage = %q, want 0", got)
 	}
 }

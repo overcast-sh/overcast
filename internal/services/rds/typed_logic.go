@@ -462,6 +462,9 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 	if allocatedStorage == 0 {
 		allocatedStorage = 20
 	}
+	if aerr := validateMaxAllocatedStorage(req.MaxAllocatedStorage, allocatedStorage); aerr != nil {
+		return nil, aerr
+	}
 
 	if port == 0 {
 		port = defaultPorts[engine]
@@ -583,9 +586,8 @@ func (h *Handler) createDBInstanceTyped(ctx context.Context, req *createDBInstan
 		CopyTagsToSnapshot:              req.CopyTagsToSnapshot != nil && *req.CopyTagsToSnapshot,
 		VpcSecurityGroupIds:             req.VpcSecurityGroupIds,
 	}
-	if req.MaxAllocatedStorage != nil {
-		mas := *req.MaxAllocatedStorage
-		inst.MaxAllocatedStorage = &mas
+	if mas := autoscalingCeiling(req.MaxAllocatedStorage); mas != nil {
+		inst.MaxAllocatedStorage = mas
 	}
 
 	if aerr := h.store.putDBInstance(ctx, inst); aerr != nil {
@@ -1060,6 +1062,9 @@ func (h *Handler) modifyDBInstanceTyped(ctx context.Context, req *modifyDBInstan
 	// hold a record lock across, so it happens here on a snapshot — the record
 	// it reads only decides whether the password is really changing and how to
 	// reach the container. The new value is written with everything else below.
+	if req.MaxAllocatedStorage != nil && *req.MaxAllocatedStorage < 0 {
+		return nil, errInvalidParameterValue("MaxAllocatedStorage must not be negative")
+	}
 	passwordToApply, manageAfter, secretARNAfter, kmsKeyIDAfter, mErr := h.modifyDBInstanceMasterSecret(ctx, id, req)
 	if mErr != nil {
 		return nil, mErr
@@ -1069,6 +1074,9 @@ func (h *Handler) modifyDBInstanceTyped(ctx context.Context, req *modifyDBInstan
 	var placementChanged bool
 	var retiredSecretARN string
 	inst, aerr := h.mutateInstance(ctx, id, func(inst *DBInstance) *protocol.AWSError {
+		if aerr := validateModifiedStorage(inst, req); aerr != nil {
+			return aerr
+		}
 		if passwordToApply != "" {
 			inst.MasterUserPassword = passwordToApply
 		}
@@ -1086,9 +1094,10 @@ func (h *Handler) modifyDBInstanceTyped(ctx context.Context, req *modifyDBInstan
 		if req.AllocatedStorage != 0 {
 			inst.AllocatedStorage = req.AllocatedStorage
 		}
+		// 0 is the documented way to turn storage autoscaling off, so it
+		// clears the ceiling rather than storing a zero.
 		if req.MaxAllocatedStorage != nil {
-			mas := *req.MaxAllocatedStorage
-			inst.MaxAllocatedStorage = &mas
+			inst.MaxAllocatedStorage = autoscalingCeiling(req.MaxAllocatedStorage)
 		}
 		if req.EngineVersion != "" {
 			if req.EngineVersion != inst.EngineVersion {
@@ -2005,4 +2014,50 @@ func (h *Handler) stopDBClusterTyped(ctx context.Context, req *stopDBClusterReq)
 		},
 		ResponseMetadata: protocol.ResponseMetadata{RequestID: protocol.RequestIDFromContext(ctx)},
 	}, nil
+}
+
+// autoscalingCeiling turns a MaxAllocatedStorage request value into the stored
+// ceiling. Zero (and absence) mean storage autoscaling is off, so nothing is
+// stored.
+func autoscalingCeiling(v *int) *int {
+	if v == nil || *v <= 0 {
+		return nil
+	}
+	c := *v
+	return &c
+}
+
+// validateMaxAllocatedStorage rejects a ceiling below the allocated storage,
+// with the error AWS gives. Zero disables autoscaling and is always valid;
+// equal to the allocated storage is accepted, as AWS documents "greater than
+// or equal to".
+func validateMaxAllocatedStorage(maxAllocated *int, allocated int) *protocol.AWSError {
+	if maxAllocated == nil {
+		return nil
+	}
+	if *maxAllocated < 0 {
+		return errInvalidParameterValue("MaxAllocatedStorage must not be negative")
+	}
+	if *maxAllocated > 0 && *maxAllocated < allocated {
+		return errInvalidParameterCombination("Max storage size must be greater than storage size")
+	}
+	return nil
+}
+
+// validateModifiedStorage checks a ModifyDBInstance request against the
+// instance it will change: the effective allocated storage (requested, else
+// stored) against the effective ceiling (requested, else stored).
+func validateModifiedStorage(inst *DBInstance, req *modifyDBInstanceReq) *protocol.AWSError {
+	allocated := inst.AllocatedStorage
+	if req.AllocatedStorage != 0 {
+		allocated = req.AllocatedStorage
+	}
+	ceiling := inst.MaxAllocatedStorage
+	if req.MaxAllocatedStorage != nil {
+		ceiling = autoscalingCeiling(req.MaxAllocatedStorage)
+	}
+	if req.MaxAllocatedStorage == nil && req.AllocatedStorage == 0 {
+		return nil
+	}
+	return validateMaxAllocatedStorage(ceiling, allocated)
 }
