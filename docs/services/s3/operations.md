@@ -1,6 +1,6 @@
 ---
 title: "S3 operations"
-description: "Every S3 operation Overcast declares — 53 of 60 implemented — with status, behaviour notes and a link to the AWS API reference for each."
+description: "Every S3 operation Overcast declares — 55 of 62 implemented — with status, behaviour notes and a link to the AWS API reference for each."
 section: "Service Reference"
 tags:
   - docs
@@ -13,13 +13,13 @@ tags:
 
 # S3 operations
 
-53 of 60 listed operations are implemented. Back to [S3](../s3.md).
+55 of 62 listed operations are implemented. Back to [S3](../s3.md).
 
 ## Summary
 
 | Category          | ✅ Supported | ⚠️ Partial | ❌ Unsupported |
 | ----------------- | ------------ | ---------- | -------------- |
-| Buckets           | 8            | 7          |                |
+| Buckets           | 9            | 8          |                |
 | CORS              | 1            | 2          |                |
 | Website           | 1            | 2          |                |
 | Objects           | 11           |            | 3              |
@@ -36,23 +36,25 @@ tags:
 
 ### Buckets
 
-| Operation                          | Status       | Notes                                                                                       | AWS Docs                                                                                          |
-| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `CreateBucket`                     | ✅ Supported | Account regional namespaces via x-amz-bucket-namespace: account-regional                    | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html)                     |
-| `DeleteBucket`                     | ✅ Supported | Bucket must be empty                                                                        | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucket.html)                     |
-| `HeadBucket`                       | ✅ Supported |                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadBucket.html)                       |
-| `ListBuckets`                      | ✅ Supported |                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html)                      |
-| `GetBucketLocation`                | ✅ Supported |                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLocation.html)                |
-| `GetBucketEncryption`              | ✅ Supported | Returns default SSE-S3 config; stores AES256/KMS bucket encryption rules                    | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketEncryption.html)              |
-| `PutBucketEncryption`              | ✅ Supported | Stores AES256/KMS bucket encryption rules                                                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html)              |
-| `DeleteBucketEncryption`           | ✅ Supported |                                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketEncryption.html)           |
-| `GetBucketAccelerateConfiguration` | ⚠️ Partial   | Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAccelerateConfiguration.html) |
-| `GetBucketRequestPayment`          | ⚠️ Partial   | Always BucketOwner                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketRequestPayment.html)          |
-| `GetBucketLogging`                 | ⚠️ Partial   | Always an empty BucketLoggingStatus; no server access logging is configured                 | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLogging.html)                 |
-| `GetBucketReplication`             | ⚠️ Partial   | Always 404 ReplicationConfigurationNotFoundError; replication is not configurable           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketReplication.html)             |
-| `GetObjectLockConfiguration`       | ⚠️ Partial   | Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable            | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectLockConfiguration.html)       |
-| `GetBucketOwnershipControls`       | ⚠️ Partial   | Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketOwnershipControls.html)       |
-| `GetPublicAccessBlock`             | ⚠️ Partial   | Always 404 NoSuchPublicAccessBlockConfiguration; the block is not configurable              | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html)             |
+| Operation                          | Status       | Notes                                                                                                                                                         | AWS Docs                                                                                          |
+| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `CreateBucket`                     | ✅ Supported | Account regional namespaces via x-amz-bucket-namespace: account-regional                                                                                      | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateBucket.html)                     |
+| `DeleteBucket`                     | ✅ Supported | Bucket must be empty                                                                                                                                          | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucket.html)                     |
+| `HeadBucket`                       | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadBucket.html)                       |
+| `ListBuckets`                      | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html)                      |
+| `GetBucketLocation`                | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLocation.html)                |
+| `GetBucketEncryption`              | ✅ Supported | Returns default SSE-S3 config; stores AES256/KMS bucket encryption rules                                                                                      | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketEncryption.html)              |
+| `PutBucketEncryption`              | ✅ Supported | Stores AES256/KMS bucket encryption rules                                                                                                                     | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketEncryption.html)              |
+| `DeleteBucketEncryption`           | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketEncryption.html)           |
+| `GetBucketAccelerateConfiguration` | ⚠️ Partial   | Always an empty configuration, as a bucket that never enabled Transfer Acceleration answers                                                                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketAccelerateConfiguration.html) |
+| `GetBucketRequestPayment`          | ⚠️ Partial   | Always BucketOwner                                                                                                                                            | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketRequestPayment.html)          |
+| `GetBucketLogging`                 | ⚠️ Partial   | Always an empty BucketLoggingStatus; no server access logging is configured                                                                                   | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLogging.html)                 |
+| `GetBucketReplication`             | ⚠️ Partial   | Always 404 ReplicationConfigurationNotFoundError; replication is not configurable                                                                             | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketReplication.html)             |
+| `GetObjectLockConfiguration`       | ⚠️ Partial   | Always 404 ObjectLockConfigurationNotFoundError; Object Lock is not configurable                                                                              | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObjectLockConfiguration.html)       |
+| `GetBucketOwnershipControls`       | ⚠️ Partial   | Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable                                                                            | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketOwnershipControls.html)       |
+| `GetPublicAccessBlock`             | ⚠️ Partial   | Returns the four settings PutPublicAccessBlock stored, 404 NoSuchPublicAccessBlockConfiguration until then; the settings are not enforced on ACLs or policies | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html)             |
+| `PutPublicAccessBlock`             | ⚠️ Partial   | Stores the four settings; they are not enforced on ACLs or policies                                                                                           | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutPublicAccessBlock.html)             |
+| `DeletePublicAccessBlock`          | ✅ Supported |                                                                                                                                                               | [docs](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.html)          |
 
 ### CORS
 

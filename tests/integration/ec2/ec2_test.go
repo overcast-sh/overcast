@@ -2774,7 +2774,7 @@ func TestVpc_fullLifecycle(t *testing.T) {
 
 // ─── AttachInternetGateway state verification ────────────────────────────────
 
-func TestAttachInternetGateway_stateIsAttached(t *testing.T) {
+func TestAttachInternetGateway_stateIsAvailable(t *testing.T) {
 	// Given: a VPC and an internet gateway
 	srv := helpers.NewTestServer(t)
 	cr := ec2Query(t, srv, "CreateVpc", url.Values{"CidrBlock": []string{"10.0.0.0/16"}})
@@ -2805,7 +2805,8 @@ func TestAttachInternetGateway_stateIsAttached(t *testing.T) {
 	defer attachResp.Body.Close()
 	helpers.AssertStatus(t, attachResp, http.StatusOK)
 
-	// Then: the attachment state is "attached" (not "available")
+	// Then: the attachment state is "available", which AWS reports and the
+	// Terraform provider waits for
 	descResp := ec2Query(t, srv, "DescribeInternetGateways", url.Values{
 		"InternetGatewayId.1": []string{igw.InternetGateway.InternetGatewayID},
 	})
@@ -2827,8 +2828,8 @@ func TestAttachInternetGateway_stateIsAttached(t *testing.T) {
 	if len(atts) == 0 {
 		t.Fatal("expected at least one attachment")
 	}
-	if atts[0].State != "attached" {
-		t.Errorf("expected attachment state 'attached', got %q", atts[0].State)
+	if atts[0].State != "available" {
+		t.Errorf("expected attachment state 'available', got %q", atts[0].State)
 	}
 	if atts[0].VpcID != vpc.Vpc.VpcID {
 		t.Errorf("expected attachment vpcId=%s, got %q", vpc.Vpc.VpcID, atts[0].VpcID)
@@ -3247,7 +3248,7 @@ func TestVpcWithIGW_fullLifecycle(t *testing.T) {
 	defer attachResp.Body.Close()
 	helpers.AssertStatus(t, attachResp, http.StatusOK)
 
-	// Verify attachment state is "attached"
+	// Verify attachment state is "available"
 	descIGW := ec2Query(t, srv, "DescribeInternetGateways", url.Values{
 		"Filter.1.Name":    []string{"attachment.vpc-id"},
 		"Filter.1.Value.1": []string{vpc.Vpc.VpcID},
@@ -3267,8 +3268,8 @@ func TestVpcWithIGW_fullLifecycle(t *testing.T) {
 	if len(igwDesc.InternetGatewaySet) != 1 {
 		t.Fatalf("expected 1 IGW filtered by VPC, got %d", len(igwDesc.InternetGatewaySet))
 	}
-	if igwDesc.InternetGatewaySet[0].Attachments[0].State != "attached" {
-		t.Errorf("expected state=attached, got %q", igwDesc.InternetGatewaySet[0].Attachments[0].State)
+	if igwDesc.InternetGatewaySet[0].Attachments[0].State != "available" {
+		t.Errorf("expected state=available, got %q", igwDesc.InternetGatewaySet[0].Attachments[0].State)
 	}
 
 	// Step 4: Detach the internet gateway
@@ -4078,7 +4079,7 @@ func TestCreateVpc_sharedStrategy_acceptsOverlap(t *testing.T) {
 	helpers.AssertStatus(t, r2, http.StatusOK)
 }
 
-func TestDescribeVpcs_networkStatusTag(t *testing.T) {
+func TestDescribeVpcs_hasNoSyntheticNetworkStatusTag(t *testing.T) {
 	// Given: a VPC exists
 	srv := helpers.NewTestServer(t)
 	cr := ec2Query(t, srv, "CreateVpc", url.Values{"CidrBlock": []string{"10.0.0.0/16"}})
@@ -4089,11 +4090,11 @@ func TestDescribeVpcs_networkStatusTag(t *testing.T) {
 	resp := ec2Query(t, srv, "DescribeVpcs", nil)
 	defer resp.Body.Close()
 
-	// Then: the response contains the synthetic overcast:network-status tag
+	// Then: no synthetic tag is rendered (Terraform would plan it away on every VPC)
 	helpers.AssertStatus(t, resp, http.StatusOK)
 	body := string(readBody(t, resp))
-	if !strings.Contains(body, "overcast:network-status") {
-		t.Errorf("expected overcast:network-status tag in DescribeVpcs response, got: %s", body)
+	if strings.Contains(body, "overcast:network-status") {
+		t.Errorf("DescribeVpcs must not render overcast:network-status, got: %s", body)
 	}
 }
 

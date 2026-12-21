@@ -12,6 +12,8 @@ package s3
 // missing bucket is NoSuchBucket rather than the configuration's own error.
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/xml"
 	"net/http"
 
@@ -69,9 +71,12 @@ func bucketConfigurationNotFound(code, message string) *protocol.AWSError {
 
 // ---- Handlers --------------------------------------------------------------
 
-// bucketOwner is the owner ListBuckets reports: the account.
+// bucketOwner is the owner the bucket reads report: the account, under the
+// 64-hex canonical user id S3 uses. The id is the SHA-256 of the account id, so
+// it is the same on every call and every restart.
 func (h *Handler) bucketOwner() ownerXML {
-	return ownerXML{ID: h.cfg.AccountID, DisplayName: "overcast"}
+	sum := sha256.Sum256([]byte(h.cfg.AccountID))
+	return ownerXML{ID: hex.EncodeToString(sum[:]), DisplayName: "overcast"}
 }
 
 // bucketExists answers NoSuchBucket itself and reports whether the bucket
@@ -169,14 +174,4 @@ func (h *Handler) GetBucketOwnershipControls(w http.ResponseWriter, r *http.Requ
 	}
 	protocol.WriteXMLError(w, r, bucketConfigurationNotFound(
 		"OwnershipControlsNotFoundError", "The bucket ownership controls were not found"))
-}
-
-// GetPublicAccessBlock handles GET /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html
-func (h *Handler) GetPublicAccessBlock(w http.ResponseWriter, r *http.Request) {
-	if !h.bucketExists(w, r) {
-		return
-	}
-	protocol.WriteXMLError(w, r, bucketConfigurationNotFound(
-		"NoSuchPublicAccessBlockConfiguration", "The public access block configuration was not found"))
 }

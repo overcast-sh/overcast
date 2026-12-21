@@ -1,12 +1,12 @@
 {
   "generated_by": "go run -tags dev ./cmd/capgen --write-docs",
-  "total_ops": 1648,
+  "total_ops": 1650,
   "services": [
     {
       "service": "s3",
       "display_name": "S3",
-      "total_ops": 60,
-      "implemented_ops": 53,
+      "total_ops": 62,
+      "implemented_ops": 55,
       "operations": [
         {
           "operation": "CreateBucket",
@@ -92,7 +92,18 @@
           "operation": "GetPublicAccessBlock",
           "category": "Buckets",
           "status": "⚠️ Partial",
-          "notes": "Always 404 NoSuchPublicAccessBlockConfiguration; the block is not configurable"
+          "notes": "Returns the four settings PutPublicAccessBlock stored, 404 NoSuchPublicAccessBlockConfiguration until then; the settings are not enforced on ACLs or policies"
+        },
+        {
+          "operation": "PutPublicAccessBlock",
+          "category": "Buckets",
+          "status": "⚠️ Partial",
+          "notes": "Stores the four settings; they are not enforced on ACLs or policies"
+        },
+        {
+          "operation": "DeletePublicAccessBlock",
+          "category": "Buckets",
+          "status": "✅ Supported"
         },
         {
           "operation": "GetBucketCors",
@@ -3356,7 +3367,7 @@
           "operation": "DescribeNetworkInterfaces",
           "category": "General",
           "status": "✅ Supported",
-          "notes": "Selects by NetworkInterfaceId.N, raising InvalidNetworkInterfaceID.NotFound for an ID the region does not hold and InvalidNetworkInterfaceId.Malformed for one that is not an ID; Filters: availability-zone, description, mac-address, network-interface-id, status, subnet-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
+          "notes": "Selects by NetworkInterfaceId.N, raising InvalidNetworkInterfaceID.NotFound for an ID the region does not hold and InvalidNetworkInterfaceId.Malformed for one that is not an ID; Filters: availability-zone, description, group-id, mac-address, network-interface-id, status, subnet-id, vpc-id, tag:\u003ckey\u003e, tag-key, tag-value"
         },
         {
           "operation": "DescribeRegions",

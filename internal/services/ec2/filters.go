@@ -539,6 +539,7 @@ var networkInterfaceFilters = declareFilters(filterSpec[*NetworkInterface]{
 	attrs: map[string]filterAttr[*NetworkInterface]{
 		"availability-zone":    attr(func(eni *NetworkInterface) string { return eni.AvailabilityZone }),
 		"description":          attr(func(eni *NetworkInterface) string { return eni.Description }),
+		"group-id":             listAttr(func(eni *NetworkInterface) []string { return eni.GroupIDs }),
 		"mac-address":          attr(func(eni *NetworkInterface) string { return eni.MacAddress }),
 		"network-interface-id": attr(func(eni *NetworkInterface) string { return eni.NetworkInterfaceID }),
 		"status":               attr(func(eni *NetworkInterface) string { return eni.Status }),

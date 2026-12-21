@@ -666,13 +666,7 @@ func (h *Handler) describeVpcs(ctx context.Context, q describeQuery) (*xmlDescri
 		if !requested.has(v.VpcID) || !filters.matches(v) {
 			continue
 		}
-		ns := v.NetworkStatus
-		if ns == "" {
-			ns = vpcNetworkStatusOK
-		}
-		// The network-status tag is Overcast's own diagnostic, not the caller's,
-		// so it is merged in rather than replacing what they set.
-		vpcTags, ok := tags.keepWith(v.VpcID, Tag{Key: vpcNetworkStatusTag, Value: ns})
+		vpcTags, ok := tags.keep(v.VpcID)
 		if !ok {
 			continue
 		}
@@ -904,6 +898,10 @@ func (h *Handler) CreateSecurityGroup(w http.ResponseWriter, r *http.Request) {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)
 		return
 	}
+	if aerr := h.rejectDuplicateGroupName(r.Context(), name, vpcID); aerr != nil {
+		protocol.WriteEC2QueryXMLError(w, r, aerr)
+		return
+	}
 	groupID := fmt.Sprintf("sg-%s", shortID())
 	sg := &SecurityGroup{
 		GroupID:     groupID,
@@ -932,6 +930,23 @@ func (h *Handler) CreateSecurityGroup(w http.ResponseWriter, r *http.Request) {
 		GroupID:   groupID,
 		TagSet:    typedTagsOf(tags),
 	})
+}
+
+// rejectDuplicateGroupName refuses a second security group of the same name in
+// a VPC with InvalidGroup.Duplicate, as AWS does. That includes "default", which
+// every VPC already holds.
+func (h *Handler) rejectDuplicateGroupName(ctx context.Context, name, vpcID string) *protocol.AWSError {
+	groups, aerr := h.store.listSecurityGroups(ctx)
+	if aerr != nil {
+		return aerr
+	}
+	for _, g := range groups {
+		if g.GroupName == name && g.VpcID == vpcID {
+			return ec2err("InvalidGroup.Duplicate",
+				fmt.Sprintf("The security group '%s' already exists for VPC '%s'", name, vpcID), http.StatusBadRequest)
+		}
+	}
+	return nil
 }
 
 // ── DeleteSecurityGroup ──────────────────────────────────────────────────────

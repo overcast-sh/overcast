@@ -2580,7 +2580,6 @@ func TestS3_UnimplementedOperations_return501(t *testing.T) {
 		{"PutBucketAccelerateConfiguration", http.MethodPut, "/stub-bucket?accelerate"},
 		{"PutBucketRequestPayment", http.MethodPut, "/stub-bucket?requestPayment"},
 		{"PutBucketOwnershipControls", http.MethodPut, "/stub-bucket?ownershipControls"},
-		{"PutPublicAccessBlock", http.MethodPut, "/stub-bucket?publicAccessBlock"},
 		{"PutBucketAnalyticsConfiguration", http.MethodPut, "/stub-bucket?analytics"},
 		{"PutBucketIntelligentTieringConfiguration", http.MethodPut, "/stub-bucket?intelligent-tiering"},
 		{"PutBucketInventoryConfiguration", http.MethodPut, "/stub-bucket?inventory"},
@@ -2598,7 +2597,6 @@ func TestS3_UnimplementedOperations_return501(t *testing.T) {
 		{"DeleteBucketInventoryConfiguration", http.MethodDelete, "/stub-bucket?inventory"},
 		{"DeleteBucketMetricsConfiguration", http.MethodDelete, "/stub-bucket?metrics"},
 		{"DeleteBucketOwnershipControls", http.MethodDelete, "/stub-bucket?ownershipControls"},
-		{"DeletePublicAccessBlock", http.MethodDelete, "/stub-bucket?publicAccessBlock"},
 		{"DeleteBucketMetadataConfiguration", http.MethodDelete, "/stub-bucket?metadataConfiguration"},
 		{"DeleteBucketMetadataTableConfiguration", http.MethodDelete, "/stub-bucket?metadataTable"},
 

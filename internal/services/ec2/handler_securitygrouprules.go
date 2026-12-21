@@ -117,22 +117,93 @@ func (h *Handler) describeSecurityGroupRules(ctx context.Context, q describeQuer
 		if !ok {
 			continue
 		}
-		items = append(items, xmlSecurityGroupRule{
-			SecurityGroupRuleID: rule.id,
-			GroupID:             rule.groupID,
-			GroupOwnerID:        h.cfg.AccountID,
-			IsEgress:            rule.egress,
-			IPProtocol:          rule.perm.IpProtocol,
-			FromPort:            rule.perm.FromPort,
-			ToPort:              rule.perm.ToPort,
-			CidrIPv4:            rule.cidr.CidrIp,
-			Description:         rule.cidr.Description,
-			TagSet:              xmlTagsOf(tags),
-		})
+		item := h.ruleXML(rule)
+		item.TagSet = xmlTagsOf(tags)
+		items = append(items, item)
 	}
 	return &xmlDescribeSecurityGroupRulesResponse{
 		Xmlns:            ec2XMLNS,
 		RequestID:        protocol.RequestIDFromContext(ctx),
 		SecurityGroupSet: items,
 	}, nil
+}
+
+// ruleXML renders one rule the way DescribeSecurityGroupRules does, without tags.
+func (h *Handler) ruleXML(rule *securityGroupRuleView) xmlSecurityGroupRule {
+	from, to := rule.perm.FromPort, rule.perm.ToPort
+	if rule.perm.IpProtocol == "-1" {
+		// An all-protocols rule has no ports; AWS reports both as -1.
+		from, to = -1, -1
+	}
+	return xmlSecurityGroupRule{
+		SecurityGroupRuleID: rule.id,
+		GroupID:             rule.groupID,
+		GroupOwnerID:        h.cfg.AccountID,
+		IsEgress:            rule.egress,
+		IPProtocol:          rule.perm.IpProtocol,
+		FromPort:            from,
+		ToPort:              to,
+		CidrIPv4:            rule.cidr.CidrIp,
+		Description:         rule.cidr.Description,
+	}
+}
+
+// authorizedRules returns the rules a just-authorized set of permissions
+// created, one per CIDR, with the same ids DescribeSecurityGroupRules derives.
+// The Terraform provider reads them from the Authorize response to find the
+// rule it made.
+func (h *Handler) authorizedRules(groupID string, egress bool, perms []IpPermission) []xmlSecurityGroupRule {
+	var out []xmlSecurityGroupRule
+	for _, p := range perms {
+		for _, c := range p.IpRanges {
+			out = append(out, h.ruleXML(&securityGroupRuleView{
+				id: securityGroupRuleID(groupID, egress, p, c.CidrIp), groupID: groupID, egress: egress, perm: p, cidr: c,
+			}))
+		}
+	}
+	return out
+}
+
+// revokeRules removes what a Revoke call names from the group's ingress or
+// egress side. The call names either permissions or rule ids, as on AWS; the
+// Terraform provider revokes by id. A rule is one CIDR of a permission, so
+// removing it leaves the permission's other CIDRs in place.
+func revokeRules(sg *SecurityGroup, egress bool, perms []IpPermission, ruleIDs []string) *protocol.AWSError {
+	side := &sg.IpPermissions
+	if egress {
+		side = &sg.IpPermissionsEgress
+	}
+	if len(perms) == 0 && len(ruleIDs) == 0 {
+		return ec2err("MissingParameter", "IpPermissions are required", http.StatusBadRequest)
+	}
+	for _, revoke := range perms {
+		if !removePermission(side, revoke) {
+			return ec2err("InvalidPermission.NotFound", "The specified rule does not exist in this security group", http.StatusBadRequest)
+		}
+	}
+	for _, id := range ruleIDs {
+		if !removeRuleByID(side, sg.GroupID, egress, id) {
+			return ec2err("InvalidSecurityGroupRuleId.NotFound",
+				fmt.Sprintf("The security group rule ID '%s' does not exist", id), http.StatusBadRequest)
+		}
+	}
+	return nil
+}
+
+func removeRuleByID(perms *[]IpPermission, groupID string, egress bool, id string) bool {
+	for i, p := range *perms {
+		for j, c := range p.IpRanges {
+			if securityGroupRuleID(groupID, egress, p, c.CidrIp) != id {
+				continue
+			}
+			ranges := append(append([]IpRange{}, p.IpRanges[:j]...), p.IpRanges[j+1:]...)
+			if len(ranges) == 0 {
+				*perms = append((*perms)[:i], (*perms)[i+1:]...)
+			} else {
+				(*perms)[i].IpRanges = ranges
+			}
+			return true
+		}
+	}
+	return false
 }

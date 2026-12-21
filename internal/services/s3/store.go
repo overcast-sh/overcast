@@ -99,6 +99,9 @@ type Bucket struct {
 	CORSRules        []CORSRule             `json:"cors_rules,omitempty"`
 	Policy           string                 `json:"policy,omitempty"`
 	EncryptionRules  []BucketEncryptionRule `json:"encryption_rules,omitempty"`
+	// PublicAccessBlock is the bucket's PutPublicAccessBlock configuration;
+	// nil means none is set, which Get answers with 404.
+	PublicAccessBlock *PublicAccessBlock `json:"public_access_block,omitempty"`
 
 	// Namespace is the S3 namespace this bucket was created in:
 	// "account-regional", or "" for the global namespace (also the decode of
@@ -826,4 +829,12 @@ func errNoSuchUpload(uploadID string) *protocol.AWSError {
 		Message:    fmt.Sprintf("The specified upload does not exist: %s", uploadID),
 		HTTPStatus: http.StatusNotFound,
 	}
+}
+
+// PublicAccessBlock holds the four settings of a bucket's public access block.
+type PublicAccessBlock struct {
+	BlockPublicAcls       bool `json:"block_public_acls"`
+	IgnorePublicAcls      bool `json:"ignore_public_acls"`
+	BlockPublicPolicy     bool `json:"block_public_policy"`
+	RestrictPublicBuckets bool `json:"restrict_public_buckets"`
 }

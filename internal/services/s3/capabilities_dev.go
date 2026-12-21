@@ -38,7 +38,11 @@ func init() {
 		capabilities.Capability{Service: "s3", Operation: "GetBucketOwnershipControls", Category: "Buckets",
 			Status: capabilities.StatusPartial, Notes: "Always 404 OwnershipControlsNotFoundError; ownership controls are not configurable"},
 		capabilities.Capability{Service: "s3", Operation: "GetPublicAccessBlock", Category: "Buckets",
-			Status: capabilities.StatusPartial, Notes: "Always 404 NoSuchPublicAccessBlockConfiguration; the block is not configurable"},
+			Status: capabilities.StatusPartial, Notes: "Returns the four settings PutPublicAccessBlock stored, 404 NoSuchPublicAccessBlockConfiguration until then; the settings are not enforced on ACLs or policies"},
+		capabilities.Capability{Service: "s3", Operation: "PutPublicAccessBlock", Category: "Buckets",
+			Status: capabilities.StatusPartial, Notes: "Stores the four settings; they are not enforced on ACLs or policies"},
+		capabilities.Capability{Service: "s3", Operation: "DeletePublicAccessBlock", Category: "Buckets",
+			Status: capabilities.StatusSupported},
 
 		// CORS
 		capabilities.Capability{Service: "s3", Operation: "GetBucketCors", Category: "CORS",

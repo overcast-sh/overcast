@@ -82,7 +82,7 @@ Shorter overview: the [service reference index](./services/README.md).
 
 | Service              | Doc                                                 | Ops | Coverage tier                 |
 | -------------------- | --------------------------------------------------- | --- | ----------------------------- |
-| S3                   | [s3.md](./services/s3.md)                           | 60  | Comprehensive / broad support |
+| S3                   | [s3.md](./services/s3.md)                           | 62  | Comprehensive / broad support |
 | SQS                  | [sqs.md](./services/sqs.md)                         | 21  | Comprehensive / broad support |
 | DynamoDB             | [dynamodb.md](./services/dynamodb.md)               | 28  | Comprehensive / broad support |
 | Lambda               | [lambda.md](./services/lambda.md)                   | 64  | Comprehensive / broad support |

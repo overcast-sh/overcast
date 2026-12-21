@@ -127,7 +127,7 @@ func (h *Handler) ListObjectVersions(w http.ResponseWriter, r *http.Request) {
 
 	entries, truncated := trimListPage(entries, maxKeys)
 
-	owner := ownerXML{ID: h.cfg.AccountID, DisplayName: "overcast"}
+	owner := h.bucketOwner()
 	resp := &listVersionsResult{
 		Xmlns:           s3XMLNamespace,
 		Name:            bucket,

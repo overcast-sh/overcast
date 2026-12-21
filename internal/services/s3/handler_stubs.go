@@ -186,12 +186,6 @@ func (h *Handler) PutBucketOwnershipControls(w http.ResponseWriter, r *http.Requ
 	protocol.NotImplementedXML(w, r)
 }
 
-// PutPublicAccessBlock handles PUT /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutPublicAccessBlock.html
-func (h *Handler) PutPublicAccessBlock(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
 // PutBucketAnalyticsConfiguration handles PUT /{bucket}?analytics
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketAnalyticsConfiguration.html
 func (h *Handler) PutBucketAnalyticsConfiguration(w http.ResponseWriter, r *http.Request) {
@@ -302,12 +296,6 @@ func (h *Handler) DeleteBucketMetricsConfiguration(w http.ResponseWriter, r *htt
 // DeleteBucketOwnershipControls handles DELETE /{bucket}?ownershipControls
 // AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteBucketOwnershipControls.html
 func (h *Handler) DeleteBucketOwnershipControls(w http.ResponseWriter, r *http.Request) {
-	protocol.NotImplementedXML(w, r)
-}
-
-// DeletePublicAccessBlock handles DELETE /{bucket}?publicAccessBlock
-// AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeletePublicAccessBlock.html
-func (h *Handler) DeletePublicAccessBlock(w http.ResponseWriter, r *http.Request) {
 	protocol.NotImplementedXML(w, r)
 }
 

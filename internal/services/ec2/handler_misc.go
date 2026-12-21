@@ -159,9 +159,15 @@ func (h *Handler) describeVpcAttribute(ctx context.Context, vpcID, attr string) 
 	case "enableNetworkAddressUsageMetrics":
 		// Off for every VPC until ModifyVpcAttribute turns it on.
 		resp.EnableNetworkAddressUsageMetrics = &xmlAttributeVal{Value: vpc.EnableNetworkAddressUsageMetrics}
+	case "":
+		return nil, &protocol.AWSError{
+			Code:       "MissingParameter",
+			Message:    "The request must contain the parameter Attribute",
+			HTTPStatus: http.StatusBadRequest,
+		}
 	default:
-		// AWS enumerates the three attributes above; anything else, including
-		// an empty Attribute, is refused rather than answered with no value.
+		// AWS enumerates the three attributes above; anything else is
+		// refused rather than answered with no value.
 		return nil, &protocol.AWSError{
 			Code:       "InvalidParameterValue",
 			Message:    fmt.Sprintf("Value (%s) for parameter attribute is invalid. Unknown attribute.", attr),
@@ -337,6 +343,7 @@ func (h *Handler) CreateNetworkInterface(w http.ResponseWriter, r *http.Request)
 		PrivateIPAddress:   realPrivateIP,
 		Status:             "available",
 		MacAddress:         mac,
+		GroupIDs:           parseIndexedParam(r, "SecurityGroupId"),
 	}
 	if aerr := h.store.putNetworkInterface(r.Context(), eni); aerr != nil {
 		protocol.WriteEC2QueryXMLError(w, r, aerr)

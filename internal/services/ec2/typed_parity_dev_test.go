@@ -383,7 +383,7 @@ func seedParityFixture(t *testing.T, h *Handler) {
 
 	fail("putIGW", h.store.putInternetGateway(ctx, &InternetGateway{
 		InternetGatewayID: igwParity,
-		Attachments:       []IGWAttachment{{VpcID: vpcParityA, State: "attached"}},
+		Attachments:       []IGWAttachment{{VpcID: vpcParityA, State: "available"}},
 	}))
 	fail("putNetworkAcl", h.store.putNetworkAcl(ctx, &NetworkAcl{NetworkAclID: aclParity, VpcID: vpcParityA, IsDefault: true}))
 	fail("putIGW other", h.store.putInternetGateway(ctx, &InternetGateway{InternetGatewayID: "igw-parity-detached"}))

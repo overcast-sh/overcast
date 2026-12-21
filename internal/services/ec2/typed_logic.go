@@ -121,13 +121,15 @@ type authorizeSGEgressReq struct {
 }
 
 type revokeSGIngressReq struct {
-	GroupID       string         `json:"GroupId"`
-	IpPermissions []IpPermission `json:"IpPermissions"`
+	GroupID              string         `json:"GroupId"`
+	IpPermissions        []IpPermission `json:"IpPermissions"`
+	SecurityGroupRuleIDs []string       `json:"SecurityGroupRuleId"`
 }
 
 type revokeSGEgressReq struct {
-	GroupID       string         `json:"GroupId"`
-	IpPermissions []IpPermission `json:"IpPermissions"`
+	GroupID              string         `json:"GroupId"`
+	IpPermissions        []IpPermission `json:"IpPermissions"`
+	SecurityGroupRuleIDs []string       `json:"SecurityGroupRuleId"`
 }
 
 type describeSecurityGroupsReq struct {
@@ -392,6 +394,7 @@ type deleteVpnGatewayReq struct {
 type createNetworkInterfaceReq struct {
 	SubnetID          string                `json:"SubnetId"`
 	Description       string                `json:"Description"`
+	SecurityGroupIDs  []string              `json:"SecurityGroupId"`
 	TagSpecifications []ec2TagSpecification `json:"TagSpecification"`
 }
 
@@ -548,17 +551,19 @@ type deleteSGResp struct {
 }
 
 type authorizeSGIngressResp struct {
-	XMLName   struct{} `xml:"AuthorizeSecurityGroupIngressResponse"`
-	Xmlns     string   `xml:"xmlns,attr"`
-	RequestID string   `xml:"requestId"`
-	Return    bool     `xml:"return"`
+	XMLName   struct{}               `xml:"AuthorizeSecurityGroupIngressResponse"`
+	Xmlns     string                 `xml:"xmlns,attr"`
+	RequestID string                 `xml:"requestId"`
+	Return    bool                   `xml:"return"`
+	RuleSet   []xmlSecurityGroupRule `xml:"securityGroupRuleSet>item,omitempty"`
 }
 
 type authorizeSGEgressResp struct {
-	XMLName   struct{} `xml:"AuthorizeSecurityGroupEgressResponse"`
-	Xmlns     string   `xml:"xmlns,attr"`
-	RequestID string   `xml:"requestId"`
-	Return    bool     `xml:"return"`
+	XMLName   struct{}               `xml:"AuthorizeSecurityGroupEgressResponse"`
+	Xmlns     string                 `xml:"xmlns,attr"`
+	RequestID string                 `xml:"requestId"`
+	Return    bool                   `xml:"return"`
+	RuleSet   []xmlSecurityGroupRule `xml:"securityGroupRuleSet>item,omitempty"`
 }
 
 type revokeSGIngressResp struct {
@@ -1086,7 +1091,7 @@ func (h *Handler) createSubnetTyped(ctx context.Context, req *createSubnetReq) (
 	if az == "" {
 		az = h.cfg.Region + "a"
 	}
-	subnet := &Subnet{SubnetID: subnetID, VpcID: req.VpcID, CidrBlock: req.CidrBlock, AvailabilityZone: az, State: "available"}
+	subnet := &Subnet{SubnetID: subnetID, VpcID: req.VpcID, CidrBlock: req.CidrBlock, AvailabilityZone: az, State: igwAttachmentAttached}
 	if aerr := h.store.putSubnet(ctx, subnet); aerr != nil {
 		return nil, aerr
 	}
@@ -1140,6 +1145,9 @@ func (h *Handler) createSecurityGroupTyped(ctx context.Context, req *createSecur
 	// rejected tag must fail the call rather than leave a security group
 	// behind (#1196).
 	if aerr := validateTagSpecifications(tags); aerr != nil {
+		return nil, aerr
+	}
+	if aerr := h.rejectDuplicateGroupName(ctx, req.GroupName, req.VpcID); aerr != nil {
 		return nil, aerr
 	}
 	groupID := fmt.Sprintf("sg-%s", shortID())
@@ -1211,6 +1219,7 @@ func (h *Handler) authorizeSGIngressTyped(ctx context.Context, req *authorizeSGI
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(ctx),
 		Return:    true,
+		RuleSet:   h.authorizedRules(req.GroupID, false, req.IpPermissions),
 	}, nil
 }
 
@@ -1233,6 +1242,7 @@ func (h *Handler) authorizeSGEgressTyped(ctx context.Context, req *authorizeSGEg
 		Xmlns:     ec2XMLNS,
 		RequestID: protocol.RequestIDFromContext(ctx),
 		Return:    true,
+		RuleSet:   h.authorizedRules(req.GroupID, true, req.IpPermissions),
 	}, nil
 }
 
@@ -1240,17 +1250,12 @@ func (h *Handler) revokeSGIngressTyped(ctx context.Context, req *revokeSGIngress
 	if req.GroupID == "" {
 		return nil, ec2err("MissingParameter", "GroupId is required", http.StatusBadRequest)
 	}
-	if len(req.IpPermissions) == 0 {
-		return nil, ec2err("MissingParameter", "IpPermissions are required", http.StatusBadRequest)
-	}
 	sg, aerr := h.store.getSecurityGroup(ctx, req.GroupID)
 	if aerr != nil {
 		return nil, aerr
 	}
-	for _, revoke := range req.IpPermissions {
-		if !removePermission(&sg.IpPermissions, revoke) {
-			return nil, ec2err("InvalidPermission.NotFound", "The specified rule does not exist in this security group", http.StatusBadRequest)
-		}
+	if aerr := revokeRules(sg, false, req.IpPermissions, req.SecurityGroupRuleIDs); aerr != nil {
+		return nil, aerr
 	}
 	if aerr := h.store.putSecurityGroup(ctx, sg); aerr != nil {
 		return nil, aerr
@@ -1266,17 +1271,12 @@ func (h *Handler) revokeSGEgressTyped(ctx context.Context, req *revokeSGEgressRe
 	if req.GroupID == "" {
 		return nil, ec2err("MissingParameter", "GroupId is required", http.StatusBadRequest)
 	}
-	if len(req.IpPermissions) == 0 {
-		return nil, ec2err("MissingParameter", "IpPermissions are required", http.StatusBadRequest)
-	}
 	sg, aerr := h.store.getSecurityGroup(ctx, req.GroupID)
 	if aerr != nil {
 		return nil, aerr
 	}
-	for _, revoke := range req.IpPermissions {
-		if !removePermission(&sg.IpPermissionsEgress, revoke) {
-			return nil, ec2err("InvalidPermission.NotFound", "The specified rule does not exist in this security group", http.StatusBadRequest)
-		}
+	if aerr := revokeRules(sg, true, req.IpPermissions, req.SecurityGroupRuleIDs); aerr != nil {
+		return nil, aerr
 	}
 	if aerr := h.store.putSecurityGroup(ctx, sg); aerr != nil {
 		return nil, aerr
@@ -1884,7 +1884,7 @@ func (h *Handler) attachIGWTyped(ctx context.Context, req *attachIGWReq) (*attac
 	// Network first, record second, under one lock — see changeVPCGateway
 	// (#1569).
 	if aerr := h.changeVPCGateway(ctx, req.VpcID, true, func() *protocol.AWSError {
-		igw.Attachments = append(igw.Attachments, IGWAttachment{VpcID: req.VpcID, State: "attached"})
+		igw.Attachments = append(igw.Attachments, IGWAttachment{VpcID: req.VpcID, State: igwAttachmentAttached})
 		return h.store.putInternetGateway(ctx, igw)
 	}); aerr != nil {
 		return nil, aerr
@@ -2500,6 +2500,7 @@ func (h *Handler) createNetworkInterfaceTyped(ctx context.Context, req *createNe
 		PrivateIPAddress:   realPrivateIP,
 		Status:             "available",
 		MacAddress:         mac,
+		GroupIDs:           req.SecurityGroupIDs,
 	}
 	if aerr := h.store.putNetworkInterface(ctx, eni); aerr != nil {
 		return nil, aerr

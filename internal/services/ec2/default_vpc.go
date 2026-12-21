@@ -142,7 +142,7 @@ func (h *Handler) seedDefaultVPC(ctx context.Context) (*VPC, *protocol.AWSError)
 	igwID := fmt.Sprintf("igw-%s", shortID())
 	if aerr := h.store.putInternetGateway(ctx, &InternetGateway{
 		InternetGatewayID: igwID,
-		Attachments:       []IGWAttachment{{VpcID: vpc.VpcID, State: "attached"}},
+		Attachments:       []IGWAttachment{{VpcID: vpc.VpcID, State: igwAttachmentAttached}},
 	}); aerr != nil {
 		return nil, aerr
 	}

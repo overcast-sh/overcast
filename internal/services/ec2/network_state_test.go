@@ -90,7 +90,7 @@ func TestVPCNetworkInternal_noneIgnoresTheGateway(t *testing.T) {
 	vpc := &VPC{VpcID: "vpc-gw", CidrBlock: "10.9.0.0/16"}
 	igw := &InternetGateway{
 		InternetGatewayID: "igw-1",
-		Attachments:       []IGWAttachment{{VpcID: "vpc-gw", State: "attached"}},
+		Attachments:       []IGWAttachment{{VpcID: "vpc-gw", State: "available"}},
 	}
 	if aerr := h.store.putInternetGateway(ctx, igw); aerr != nil {
 		t.Fatal(aerr.Message)

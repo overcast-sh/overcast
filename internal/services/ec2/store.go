@@ -706,6 +706,16 @@ type IGWAttachment struct {
 	State string `json:"State"`
 }
 
+// igwAttachmentAttached is the state AWS reports for a gateway attached to a
+// VPC: "available", the one the Terraform provider waits for.
+const igwAttachmentAttached = "available"
+
+// isAttached reports whether the gateway is attached. Records written before
+// the state was "available" hold "attached", and still count.
+func (a IGWAttachment) isAttached() bool {
+	return a.State == igwAttachmentAttached || a.State == "attached"
+}
+
 func (s *ec2Store) putInternetGateway(ctx context.Context, igw *InternetGateway) *protocol.AWSError {
 	raw, err := json.Marshal(igw)
 	if err != nil {
@@ -1095,6 +1105,10 @@ type NetworkInterface struct {
 	PrivateIPAddress   string `json:"PrivateIpAddress"`
 	Status             string `json:"Status"`
 	MacAddress         string `json:"MacAddress"`
+	// GroupIDs are the security groups the interface was created with; a
+	// group cannot be deleted while one is still in use, so Terraform's
+	// destroy filters interfaces on them.
+	GroupIDs []string `json:"GroupIds,omitempty"`
 }
 
 func (s *ec2Store) putNetworkInterface(ctx context.Context, eni *NetworkInterface) *protocol.AWSError {
